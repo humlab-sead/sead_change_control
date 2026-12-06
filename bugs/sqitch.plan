@@ -31,10 +31,12 @@
 20240602_DML_RRB_KOCH_UPDATE 2024-06-02T10:37:26Z Roger Mähler <roger.mahler@umu.se> # # https://github.com/humlab-sead/sead_change_control/issues/116: No value in descriptive text field.
 
 @2024.12 2024-11-29T12:00:00Z Roger Mähler <roger.mahler@umu.se> # 2024 December release
-
-@2026.04 2026-04-02T11:00:39Z Johan von Boer <johan.von.boer@umu.se> # April
-@2026.10 2026-10-05T15:06:15Z Johan von Boer <johan.von.boer@umu.se> # October 2026 release (timeline in plain years BP)
 @2025.02 2025-01-29T12:00:00Z Roger Mähler <roger.mahler@umu.se> # 2025 February release
 @2026.02 2026-02-10T13:49:44Z Roger Mähler <roger.mahler@umu.se> # February
+@2026.04 2026-04-02T11:00:39Z Johan von Boer <johan.von.boer@umu.se> # April
 
 20261030_DML_REALIGN_BUGS_SITE_IDS 2026-10-30T22:07:12Z Johan von Boer <johan.von.boer@umu.se> # https://github.com/humlab-sead/sead_change_control/issues/460: Realign 2023 Bugs site IDs from the reviewed site_id_map.tsv crosswalk; preserve a no-op on databases built from the corrected Track A payload.
+
+@2026.10 2026-10-05T15:06:15Z Johan von Boer <johan.von.boer@umu.se> # October 2026 release (timeline in plain years BP)
+
+

@@ -4,12 +4,12 @@
 
 **Goal:** Confirm that the finalized correction works on staging and in a full-plan rebuild, and record the evidence for release review.
 
-**Plan readiness:** **Blocked.** The phase plan marks Phase 5 as requiring explicit approvals that do not exist yet:
+**Plan readiness:** **Validated, with one condition.** On 2026-12-06 the user gave the approvals the phase plan requires (recorded in [PHASE_5_VALIDATION.md](./data/PHASE_5_VALIDATION.md)). The condition: the uncommitted `bugs/sqitch.plan` edit (see `T1.2`) must be committed before deployment. The approvals were:
 
 1. Approval to deploy to staging. Name the target database and the person who runs the deployment.
 2. Approval for each named scratch rebuild database, with the operator who performs it.
 
-Until both are recorded, no task below that writes to a database may start. The tasks, commands, and expected results are verified and complete, so the plan becomes Validated once both approvals are recorded in `T1.1` and the baseline checks in `V-1` still pass. If the approvals name different targets than the ones assumed here, update the target names in `V-3`–`V-6` first.
+Targets: staging `sead_staging_phase5` on port 9033, starting from `empty`; scratch `sead_staging_phase_scratch`; operator `roger`; deployment tag `@2026.10`; `--ignore-git-tags` approved.
 
 **Constraints and dependencies:**
 
@@ -31,9 +31,9 @@ Until both are recorded, no task below that writes to a database may start. The 
 
 | Evidence | Finding | Planning implication |
 | --- | --- | --- |
-| [bin/deploy-staging.md](../../../bin/deploy-staging.md), [docs/OPERATIONS.md](../../OPERATIONS.md) | `bin/deploy-staging` creates a target database from `empty`, `db`, or `dump`, deploys to `latest` or a tag, writes a log under `logs/`, and takes `--sync-sequences`, `--display-status`, and `--on-conflict`. The docs say to prefer a fresh validation database over repairing a broken one. | Use `--create-database --source-type empty --deploy-to-tag latest` for the full-plan rebuild. Keep the log path as evidence. |
+| [bin/deploy-staging.md](../../../bin/deploy-staging.md), [docs/OPERATIONS.md](../../OPERATIONS.md) | `bin/deploy-staging` creates a target database from `empty`, `db`, or `dump`, deploys to `latest` or a tag, writes a log under `logs/`, and takes `--sync-sequences`, `--display-status`, and `--on-conflict`. The docs say to prefer a fresh validation database over repairing a broken one. | Use `--create-database --source-type empty --deploy-to-tag @2026.10` for the full-plan rebuild. Keep the log path as evidence. |
 | `bin/deploy-staging` (source), line 629 and 732–783 | `--sync-sequences` runs only for source types other than `dump` and `empty` in one branch (line 629) and again after deployment (lines 732, 783). | Do not assume the flag synchronizes sequences for an `empty` rebuild. Check the sequence state directly in `V-5` and `V-6`; do not infer it from the flag. |
-| [bugs/sqitch.plan](../../../bugs/sqitch.plan) | The Track B entry `20261030_DML_REALIGN_BUGS_SITE_IDS` is the last entry and links issue #460. The 2023 payload `20231211_DML_SUBMISSION_BUGS_20231219_COMMIT` comes earlier. | A `latest` rebuild applies the corrected 2023 payload and then the Track B change, which must be a no-op on that state. |
+| [bugs/sqitch.plan](../../../bugs/sqitch.plan) | The Track B entry `20261030_DML_REALIGN_BUGS_SITE_IDS` links issue #460; in the committed plan it is the last entry, and the uncommitted edit puts `@2026.10` after it. The 2023 payload `20231211_DML_SUBMISSION_BUGS_20231219_COMMIT` comes earlier. | A rebuild to `@2026.10` (which now follows Track B in the uncommitted plan edit) applies the corrected 2023 payload and then the Track B change, which must be a no-op on that state. |
 | [Track B deploy](../../../bugs/deploy/20261030_DML_REALIGN_BUGS_SITE_IDS.sql) | The deploy script creates the marker table `bugs_import._site_id_realign_20261030_state`, calls `sead_utility.sync_sequences('public')`, and rejects mixed or occupied states. The Phase 3 record shows the already-realigned start changes no IDs and only adds the marker table. | `V-5` must check that the rebuilt state keeps all IDs and that the marker holds original = new for all 1,410 keys. |
 | [PHASE_3_VALIDATION.md](./data/PHASE_3_VALIDATION.md) | Track B and the snapshot were tested with `psql` in a scratch container, not through `sqitch deploy`, `verify`, and `revert`. The staging dump is a snapshot; nothing there describes live staging. The deploy and revert both synchronize `tbl_sites_site_id_seq` (`is_called = true`, decided 2026-12-06). | Phase 5 is the first run through `sqitch` and `bin/deploy-staging`. Record any behavior difference. Sequence checks expect `is_called = true` and `last_value >= max(site_id)`. |
 | [Phase 4 task plan](./REALIGN_BUGS_SITE_IDS_PHASE_4_TASK_PLAN.md) `V-6` | Nine inputs have recorded SHA-256 prefixes: crosswalk `8a6430e0d6c849f4…`, payloads `df754e5bcd4a6000…` and `b59ce74f826c82ce…`, Track B deploy `7550c801d2d29a6f…`, verify `2fb8d02c082929dd…`, revert `7441a5443b022290…`, map `4eb30a136c558d37…`, snapshot `83dc962c9914c4ff…`, plus the 2023 wrapper (`57aafe5f46495a13…` with its comment note). | Re-hash the same files before deploying and record full hashes. A changed file means the affected Phase 3 checks must be repeated first. |
@@ -60,7 +60,7 @@ Until both are recorded, no task below that writes to a database may start. The 
 
 **Tasks:**
 
-- [ ] `T1.1` **Change:** Record the staging and scratch-rebuild approvals.
+- [x] `T1.1` **Change:** Record the staging and scratch-rebuild approvals.
   - **Target:** `docs/proposals/REALIGN_BUGS_SITE_IDS/data/PHASE_5_VALIDATION.md` (**NEW**).
   - **Current → required:** No approval is recorded → the file names the staging database and server, the starting state (`dump`, `db`, or `empty`), the scratch rebuild database, the operator, and the date of each approval.
   - **Implementation:** Ask the user for the missing names. Copy their answer, without credentials.
@@ -85,7 +85,7 @@ Until both are recorded, no task below that writes to a database may start. The 
 
 - [ ] `T2.1` **Change:** Operator runs the full-plan rebuild.
   - **Target:** The approved scratch database; `bin/deploy-staging`.
-  - **Current → required:** No rebuild exists → a database built with `--create-database --source-type empty --deploy-to-tag latest`, with its log saved under `logs/`.
+  - **Current → required:** No rebuild exists → a database built with `--create-database --source-type empty --deploy-to-tag @2026.10`, with its log saved under `logs/`.
   - **Implementation:** The operator runs the command in `V-3` and hands back the log path. Then run `V-4`.
   - **Constraints:** An agent does not run this command. If deployment fails, keep the log, build a new database, and report; do not repair the failed one.
   - **Validation:** `V-3`, `V-4`, `V-5`.
@@ -147,17 +147,17 @@ Until both are recorded, no task below that writes to a database may start. The 
 
 ## Validation And Testing
 
-Commands run from the `sead_change_control` repository root. Targets in angle brackets are the approved names from `T1.1`. Database commands are run by the operator or by an agent only in read-only sessions. No check was run during planning.
+Commands run from the `sead_change_control` repository root. Staging is `sead_staging_phase5` and scratch is `sead_staging_phase_scratch`, both on port 9033. Database commands are run by the operator or by an agent only in read-only sessions. No check was run during planning.
 
 | ID | Check and method | Covers | Expected result | Baseline |
 | --- | --- | --- | --- | --- |
-| `V-1` | Confirm the approvals in `data/PHASE_5_VALIDATION.md`; `git status --short` and `git log -1 --format=%H`. | `PH5-AC-1` | Both approvals present; clean worktree at the deployed commit. | Not run: approvals missing. |
-| `V-2` | `sha256sum` on the Phase 4 `V-6` files and the 2023 wrapper; compare with Phase 4 prefixes. | `PH5-AC-2` | All match. | Not run: depends on `T1.2`. Phase 4 recorded a pass on 2026-12-06. |
-| `V-3` | Operator: `./bin/deploy-staging --create-database --source-type empty --target-db-name <scratch> --on-conflict drop --deploy-to-tag latest --sync-sequences --verbose`. | `PH5-AC-1` | Exit 0; log under `logs/`; no failed change. | Not run: no approval. |
-| `V-4` | `sqitch status` and `sqitch verify` for project `bugs` on `<scratch>` (the `--target` form the operator uses with its connection string), or `./bin/deploy-staging --display-status --target-db-name <scratch>`. | `PH5-AC-1` | Track B listed as deployed and verify passes. | Not run: no approval. |
-| `V-5` | Read-only SQL on `<scratch>`: 1,410 `bugs_table='TSite'` / `sead_table='tbl_sites'` links equal to the crosswalk (load the TSV into a temp table in a read-only-safe way, or compare MD5 of the sorted key/target list to the TSV); `SITE000234` → 2278; counts 1,410 / 2,820 / 2,165 / 2,583 / 1,585 for sites, locations, references, other records, sample groups; no orphans in the child tables; no negative IDs; marker table has original = new for 1,410 keys; `tbl_sites_site_id_seq` has `is_called = true` and `last_value >= max(site_id)`. | `PH5-AC-1` | All conditions hold. | Not run: no approval. |
-| `V-6` | Operator: deploy to `<staging>` with `./bin/deploy-staging` using the approved source and `--deploy-to-tag latest` (or `--deploy-single-change-request` for Track B only, if the approver names an existing database); then `V-4` on `<staging>`. | `PH5-AC-1` | Exit 0; verify passes; log saved. | Not run: no approval. |
-| `V-7` | Run the `V-5` queries on `<staging>`; compare the fingerprint values (MD5 of the 1,410 link set, of the child-table rows tied to mapped sites, and counts) with `<scratch>`. | `PH5-AC-1` | Identical on both. | Not run: no approval. |
+| `V-1` | Confirm the approvals in `data/PHASE_5_VALIDATION.md`; `git status --short` and `git log -1 --format=%H`. | `PH5-AC-1` | Both approvals present; clean worktree at the deployed commit. | **Pass, 2026-12-06:** approvals recorded; worktree has one uncommitted change, `bugs/sqitch.plan` (`T1.2`). |
+| `V-2` | `sha256sum` on the Phase 4 `V-6` files and the 2023 wrapper; compare with Phase 4 prefixes. | `PH5-AC-2` | All match. | **Pass, 2026-12-06:** all nine inputs match; full hashes in `PHASE_5_VALIDATION.md`. `bugs/sqitch.plan` differs from the committed version (tag `@2026.10` now follows Track B). |
+| `V-3` | Operator: `./bin/deploy-staging --create-database --source-type empty --target-db-name sead_staging_phase_scratch --on-conflict drop --deploy-to-tag @2026.10 --sync-sequences --ignore-git-tags --verbose`. | `PH5-AC-1` | Exit 0; log under `logs/`; no failed change. | Not run: no approval. |
+| `V-4` | `sqitch status` and `sqitch verify` for project `bugs` on `sead_staging_phase_scratch` (the `--target` form the operator uses with its connection string), or `./bin/deploy-staging --display-status --target-db-name sead_staging_phase_scratch`. | `PH5-AC-1` | Track B listed as deployed and verify passes. | Not run: no approval. |
+| `V-5` | Read-only SQL on `sead_staging_phase_scratch`: 1,410 `bugs_table='TSite'` / `sead_table='tbl_sites'` links equal to the crosswalk (load the TSV into a temp table in a read-only-safe way, or compare MD5 of the sorted key/target list to the TSV); `SITE000234` → 2278; counts 1,410 / 2,820 / 2,165 / 2,583 / 1,585 for sites, locations, references, other records, sample groups; no orphans in the child tables; no negative IDs; marker table has original = new for 1,410 keys; `tbl_sites_site_id_seq` has `is_called = true` and `last_value >= max(site_id)`. | `PH5-AC-1` | All conditions hold. | Not run: no approval. |
+| `V-6` | Operator: `./bin/deploy-staging --create-database --source-type empty --target-db-name sead_staging_phase5 --port 9033 --on-conflict drop --deploy-to-tag @2026.10 --sync-sequences --ignore-git-tags --verbose`; then `V-4` on `sead_staging_phase5`. | `PH5-AC-1` | Exit 0; verify passes; log saved. | Not run: no approval. |
+| `V-7` | Run the `V-5` queries on `sead_staging_phase5`; compare the fingerprint values (MD5 of the 1,410 link set, of the child-table rows tied to mapped sites, and counts) with `sead_staging_phase_scratch`. | `PH5-AC-1` | Identical on both. | Not run: no approval. |
 | `V-8` | Check `SITE000234` → 2278 on staging; if an application or link target exists for site 2278 on staging, open it; otherwise record "not checked". | `PH5-AC-1` | Mapping holds; application check passed or recorded as not run. | Not run: no approval. |
 | `V-9` | Compare issue #460, `docs/RELEASE-NOTES.md`, and `PHASE_5_VALIDATION.md`; `git diff --check` on edited files. | `PH5-AC-2` | The mapping, hashes, checks, results, and production non-authorization agree. | Not run: depends on Areas 1–3. |
 
@@ -174,7 +174,7 @@ Commands run from the `sead_change_control` repository root. Targets in angle br
 
 | Area | Status | Dependencies | Notes |
 | --- | --- | --- | --- |
-| 1 — Authorize and prepare | Blocked | Staging and scratch approvals | Waiting for named targets and operator. |
+| 1 — Authorize and prepare | In progress | Staging and scratch approvals | `T1.1` done; commit `bugs/sqitch.plan` (`T1.2`). |
 | 2 — Full-plan rebuild | Not started | Area 1 | Operator runs the deployment. |
 | 3 — Staging and comparison | Not started | Area 2 | |
 | 4 — Sign-off record | Not started | Areas 1–3 | Issue edit needs permission. |
@@ -182,7 +182,7 @@ Commands run from the `sead_change_control` repository root. Targets in angle br
 ## Definition Of Done
 
 - [ ] Both `PH5-AC-*` criteria have implementation and validation evidence.
-- [ ] Both approvals and the operator are recorded.
+- [x] Both approvals and the operator are recorded.
 - [ ] Artifact hashes match the Phase 4 inputs.
 - [ ] Rebuild and staging results agree, with no orphans, unchanged counts, and a synchronized sequence.
 - [ ] Track B was a no-op on the rebuilt state.
@@ -192,8 +192,9 @@ Commands run from the `sead_change_control` repository root. Targets in angle br
 
 ## Risks And Open Questions
 
-- **Blocking decision:** the staging and scratch-rebuild approvals and target names. Recommended resolution: the user names a fresh `sead_staging_*` database for each, rather than `sead_staging`, so a failure can be discarded.
-- **Starting state of staging:** if staging was never given the 2023 import, it has no sites to renumber and the Track B path is untested there; the rebuild covers that case. Ask the approver which case applies.
+- **Uncommitted plan edit:** `bugs/sqitch.plan` moves the `@2026.10` tag after Track B. Commit it before deploying. A tag that already exists in git and in databases that deployed it may change meaning when moved; check `sqitch status` on any database deployed through the old `@2026.10`.
+- **Both databases start from `empty`:** Track B is a no-op on both, so neither run exercises renumbering. Phase 3 covered the renumbering case in a scratch container.
+- **Missing git tags:** `--ignore-git-tags` is approved; the operator records the missing tags from the deploy log.
 - **First `sqitch` run of Track B:** earlier tests used `psql`. A failure that only appears through `sqitch` (for example, `\ir` paths) is a finding for Phase 4, not a reason to edit during Phase 5.
 - **Sequence flag:** `--sync-sequences` may not run for an `empty` source (`bin/deploy-staging` line 629). Track B synchronizes the site sequence itself; check the other sequences directly if the release needs them.
 - If verified repository state conflicts with this plan, stop and report the evidence; do not invent a replacement design or broaden scope.
