@@ -49,8 +49,19 @@ help:
 	@echo "    make status target_databases=staging  Show deploy status for database staging"
 	@echo "    make status projects=general    		 Show deploy status for project general"
 	@echo
+	@echo "  make claude-rules                       Regenerate .claude/rules from .github/instructions"
+	@echo "  make check-claude-rules                 Fail if .claude/rules is out of date"
+	@echo
 	@echo "  make show-config                        Show sqitch config"
 	@echo
+
+.PHONY: claude-rules check-claude-rules
+# Generates .claude/rules/ from .github/instructions/ (applyTo becomes paths). Edit the sources, never the generated files.
+claude-rules:
+	@python3 bin/dev/sync_claude_rules.py
+
+check-claude-rules:
+	@python3 bin/dev/sync_claude_rules.py --check
 
 documentation:
 	@bin/create-docs/sync-comments --delimiter \; --port 5433 --database sead_staging resources/tables_and_columns.csv  \
