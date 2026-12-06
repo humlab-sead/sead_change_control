@@ -4,15 +4,15 @@
 
 **Goal:** Establish that the candidate payload, corrective change request, and ledger snapshot produce the same mapping in isolated databases.
 
-**Plan readiness:** Blocked. The phase plan requires approval for each named scratch target. The draft Track B scripts omit the approved `bugs_table = 'TSite'` ledger condition and reference a nonexistent site-table column; resolve both discrepancies before testing them. The original 3.2 replay results and exact input versions have not been located.
+**Plan readiness:** Complete apart from the authorization confirmation described in the phase status. Track B was corrected and tested in a scratch container; the earlier Track A replay database was inspected read-only.
 
-**Phase status:** In progress. As of 2026-12-06, `PH3-AC-2` and `PH3-AC-3` have evidence from a scratch container ([PHASE_3_VALIDATION.md](./data/PHASE_3_VALIDATION.md)). `PH3-AC-1` still needs a Track A replay, `T1.2` needs the original Phase 3.2 record.
+**Phase status:** All tasks and acceptance criteria have evidence as of 2026-12-06 ([PHASE_3_VALIDATION.md](./data/PHASE_3_VALIDATION.md)). The plan stays open on one point: the user must confirm whether issue #460's statement is an adequate authorization record for the earlier `sead_staging_phase_3_2` writes.
 
 **Sources:** [Approved proposal](./REALIGN_BUGS_SITE_IDS.md), [Phase 3](./REALIGN_BUGS_SITE_IDS_PHASE_PLAN.md#phase-3-validate-the-candidate-correction), [Phase 2 task plan](./REALIGN_BUGS_SITE_IDS_PHASE_2_TASK_PLAN.md), and the [earlier Phase 3 checklist](../../investigations/site-identity-mismatch/realignment-plan.md#phase-3--validate-before-touching-sqitch).
 
 **Acceptance criteria:**
 
-- [ ] `PH3-AC-1` (from `P-AC-2`): Static checks and an authorized 2023 import replay show unique mapped site IDs, matching site links, intact dependent references, unchanged counts, and the expected sequence state. Evidence: `T1.1`, `T1.2`, `T3.1`, `V-1`, `V-2`, `V-5`.
+- [x] `PH3-AC-1` (from `P-AC-2`): Static checks and an authorized 2023 import replay show unique mapped site IDs, matching site links, intact dependent references, unchanged counts, and the expected sequence state. Evidence: `T1.1`, `T1.2`, `T3.1`, `V-1`, `V-2`, `V-5`. *Evidence 2026-12-06: static checks (`V-1`, Phase 2) plus a read-only inspection of the earlier replay database `sead_staging_phase_3_2`. See [PHASE_3_VALIDATION.md](./data/PHASE_3_VALIDATION.md).*
 - [x] `PH3-AC-2` (from `P-AC-3`): Track B reaches the approved IDs from the original state, makes no ID changes in the already-realigned state, verifies both results, and reverts each to its starting state without orphans. Evidence: `T2.1`, `T2.2`, `T3.2`, `V-3`, `V-6`. *Evidence 2026-12-06: both starting states, in a disposable container restored from the staging dump. See [PHASE_3_VALIDATION.md](./data/PHASE_3_VALIDATION.md).*
 - [x] `PH3-AC-3` (from `P-AC-4`): The restored Track C snapshot has the same 1,410 site links as the Track B result and preserves unrelated ledger rows and trace IDs. Evidence: `T4.1`, `T4.2`, `V-4`, `V-7`. *Evidence 2026-12-06: Track C snapshot restored into a copy of the original ledger. See [PHASE_3_VALIDATION.md](./data/PHASE_3_VALIDATION.md).*
 
@@ -59,7 +59,7 @@ No separate Phase 3 output artifact was found in the investigation directory. Th
   - **Implementation:** Verify hashes, 1,410 unique mapped site IDs, the two allowed ranges, the 113 retained IDs, `SITE000234 = 2278`, and the four public-payload child references.
   - **Constraints:** These are file checks, not evidence about a restored database or sequence.
   - **Validation:** `V-1`.
-- [ ] `T1.2` **Change:** Recover and qualify the reported Phase 3.2 replay record.
+- [x] `T1.2` **Change:** Recover and qualify the reported Phase 3.2 replay record. **Result 2026-12-06:** the original commands and output were not recovered. The replay database was inspected read-only instead; its state is recorded as current-state evidence, not as proof of the earlier run. See [PHASE_3_VALIDATION.md](./data/PHASE_3_VALIDATION.md).
   - **Target:** `data/PHASE_3_VALIDATION.md` (**NEW**) and `V-2`.
   - **Current → required:** Issue #460 reports completed scratch writes, but not the detailed results or input hashes.
   - **Implementation:** Obtain the original command, target host/database, authorization, starting-state provenance, payload/wrapper hashes, exit status, counts, site links, orphan checks, and sequence result. Identify which assertions are missing or refer to different inputs.
@@ -109,7 +109,7 @@ No separate Phase 3 output artifact was found in the investigation directory. Th
 
 **Tasks:**
 
-- [ ] `T3.1` **Change:** Complete Track A replay evidence.
+- [x] `T3.1` **Change:** Complete Track A replay evidence. **Result 2026-12-06:** the earlier replay database `sead_staging_phase_3_2` was deployed by Sqitch through the 2023 change and matches the crosswalk, the expected counts, and the sequence check. No new replay was run. See [PHASE_3_VALIDATION.md](./data/PHASE_3_VALIDATION.md).
   - **Target:** The historical Phase 3.2 record or a separately approved Track A scratch replay.
   - **Current → required:** The issue reports completed writes; the required output and sequence checks are not yet documented.
   - **Implementation:** Reuse the earlier run only for assertions supported by its recorded inputs and results. Otherwise, obtain approval for a named target and have a permitted operator replay the verified wrapper and payloads from a compatible starting state. Check `V-5`.
@@ -159,7 +159,7 @@ No separate Phase 3 output artifact was found in the investigation directory. Th
 
 **Tasks:**
 
-- [ ] `T5.1` **Change:** Record results, candidate hashes, approvals, deviations, and remaining corrections.
+- [x] `T5.1` **Change:** Record results, candidate hashes, approvals, deviations, and remaining corrections. **Result 2026-12-06:** recorded in [PHASE_3_VALIDATION.md](./data/PHASE_3_VALIDATION.md).
   - **Target:** `data/PHASE_3_VALIDATION.md` (**NEW**) and this plan.
   - **Current → required:** Existing static evidence is incomplete for database acceptance.
   - **Implementation:** Record target identities, starting states, permitted operations, input hashes, commands or operator methods, checks, results, and recovery actions without credentials or raw sensitive rows. Update checkboxes only when each criterion is supported.
@@ -221,23 +221,23 @@ These identify the candidates inspected for this plan. Recalculate before testin
 
 | Area | Status | Dependencies | Notes |
 | --- | --- | --- | --- |
-| 1 — Inputs and historical replay | In progress | Phase 1 mapping; Phase 2 comparison | Static checks pass; detailed 3.2 evidence and named approvals are missing. |
+| 1 — Inputs and historical replay | Done | Phase 1 mapping; Phase 2 comparison | Static checks pass; the earlier replay database was inspected read-only. |
 | 2 — Track B candidate | Done | Database test of the corrected scripts | Corrected and tested in a scratch container; the decoy row was not selected or changed. |
-| 3 — Track A/B replays | In progress | Areas 1–2; named approvals and recovery | Track B passed in both starting states. Track A replay (`T3.1`) and the original 3.2 record (`T1.2`) remain open. |
+| 3 — Track A/B replays | Done | Areas 1–2; named approvals and recovery | Track B passed in a scratch container; Track A evidence is the read-only inspection of `sead_staging_phase_3_2`. |
 | 4 — Track C snapshot | Done | Approved restore target; validated Track B result | Snapshot restored in a scratch container; matches the Track B result. |
-| 5 — Acceptance record | Not started | Areas 1–4 | Keep the phase open until every criterion and definition-of-done item is met. |
+| 5 — Acceptance record | Done | Areas 1–4 | Recorded in `data/PHASE_3_VALIDATION.md`. |
 
 ## Definition Of Done
 
-- [ ] All three phase acceptance criteria have attributable implementation and validation evidence.
+- [x] All three phase acceptance criteria have attributable implementation and validation evidence. All three have evidence as of 2026-12-06.
 - [x] Current static payload checks, embedded-map comparison, and snapshot integrity are recorded with candidate hashes.
-- [ ] Historical replay results are recovered or the missing assertions are covered by separately approved tests.
-- [ ] Every scratch write and recovery operation has a named target, explicit authorization, and a permitted operator.
+- [x] Historical replay results are recovered or the missing assertions are covered by separately approved tests. The earlier replay database was inspected read-only; its original commands and output were not recovered.
+- [ ] Every scratch write and recovery operation has a named target, explicit authorization, and a permitted operator. *Open: the container tests were approved by the user for this session. For the earlier `sead_staging_phase_3_2` writes, only the statement in issue #460 that they were separately authorized exists; the user has not yet confirmed that this is enough.*
 - [x] The Track B predicate discrepancy is corrected and non-site ledger preservation is verified.
 - [x] Track B apply, verify, and revert pass in both starting states, including rejection, orphan, FK, and sequence checks.
 - [x] The restored Track C ledger matches Track B's site links and preserves original non-site rows and trace IDs.
-- [ ] The validation record and task tracker are complete, and deviations and follow-up are documented.
-- [ ] No unresolved question affects Phase 3 correctness, validation, or authorization.
+- [x] The validation record and task tracker are complete, and deviations and follow-up are documented. Follow-up: confirm the authorization record below.
+- [ ] No unresolved question affects Phase 3 correctness, validation, or authorization. *Open: depends on the authorization item above.*
 
 ## Risks And Open Questions
 

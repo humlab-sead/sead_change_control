@@ -39,9 +39,29 @@ A fingerprint query recorded, before and after each step: an MD5 of all site row
 
 A new container (same image) was restored from the same dump. Results matched the first run: mixed-state and occupied-target rejections left the whole fingerprint unchanged; the decoy test, the original-state deploy, verify, and independent crosswalk checks passed; the already-realigned start passed, and its revert returned the baseline; the Track C snapshot matched the Track B result. Revert from the original state again differed only in the site sequence's `is_called` flag (finding 2). The container was deleted afterward.
 
+## Track A replay evidence: `sead_staging_phase_3_2` (read-only inspection, 2026-12-06)
+
+The user approved read-only `SELECT`s as `humlab_admin` on the four `sead_staging_phase_3_2*` databases on the super host (`127.0.0.1:9023`); every session was forced to `default_transaction_read_only = on` and nothing was written. `sead_ro` has no access to these databases. Credentials and raw rows are not recorded here.
+
+| Database | State |
+| --- | --- |
+| `sead_staging_phase_3_2` | Complete replay (details below). |
+| `sead_staging_phase_3_2_20261030150710` | Partial: 378 sites, empty ledger. Not used as evidence. |
+| `sead_staging_phase_3_2_20261030150310`, `…150511` | Nearly empty (1 table and 0 tables). Not used as evidence. |
+
+Findings for `sead_staging_phase_3_2`:
+
+- **Built by Sqitch:** the `sqitch` registry lists the `bugs` project through `20231211_DML_SUBMISSION_BUGS_20231219_COMMIT` (8 changes; tags `@2019.12` to `@2022.12`), deployed 2026-10-30 14:11 UTC. The payload rewrite commit is dated 2026-10-30 12:46, so the deployment came after it. The Track B change is not applied, and there is no marker table.
+- **Ledger and sites match the crosswalk:** 1,410 `TSite` → `tbl_sites` links; the key set equals the crosswalk's active keys; all 1,410 links equal the crosswalk target IDs (none at a 2023 ID); every link resolves to a site row; the five 2019-only keys have no link; `SITE000234` → 2278; 1,410 distinct targets. There are no non-`TSite` rows pointing at `tbl_sites`.
+- **Counts for the 1,410 mapped sites:** 1,410 sites, 2,820 locations, 2,165 site references, 2,583 site-other records, 1,585 sample groups. These equal the Phase 2 expected counts.
+- **Integrity:** 2,201 sites (1,410 mapped plus 791 earlier sites); no orphans in the four child tables; no negative site IDs; foreign keys not deferrable (0 of 202).
+- **Sequence:** `tbl_sites_site_id_seq` = 5644, `is_called = true`, equal to `max(site_id)`.
+
+Limits: this is the database's state now, not a record of the earlier run. The original commands and output were not recovered, and the registry does not hash the payload files, so it cannot prove which payload bytes were loaded. The consistent IDs, the deployment time after the rewrite, and the matching counts make the corrected payload the only reasonable source. The earlier issue statement that these writes were separately authorized (#460) is the only authorization record.
+
 ## Not covered
 
-- **Track A replay (`T3.1`).** The dump is already a post-2023 state; replaying the 2023 wrapper needs a pre-2023 starting state and uncompressed payloads. Not run.
-- **Original Phase 3.2 record (`T1.2`).** Not recovered.
+- **A new Track A replay.** The dump is already a post-2023 state, so none was run. The earlier replay is covered by the inspection above.
+- **The original Phase 3.2 commands and output.** Not recovered.
 - **Live databases.** The staging dump is a snapshot; nothing here describes live staging, production, or sequence state there.
 - **`sqitch` itself.** The scripts were run with `psql`, not through `sqitch deploy`, `verify`, and `revert`.
