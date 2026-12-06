@@ -2,15 +2,16 @@
 
 ## Status
 
-- **Proposed change:** Review and approve the three-track correction recorded in [issue #460](https://github.com/humlab-sead/sead_change_control/issues/460), including an explicit exception for editing a released import payload.
+- **Approved:** On 2026-12-06, the three-track correction and the exception for editing the released 2023 import payload were approved.
 - **Scope:** Bugs site IDs and their dependent records, import ledger, future import baseline, and link compatibility.
 - **Goal:** Keep the 2019 IDs for sites present in both Bugs imports without breaking databases that already applied the 2023 import.
+- **Authorization:** Additional scratch database writes and staging or production deployment require separate approval.
 
-Related: [investigation findings](../../investigations/site-identity-mismatch/findings.md), [crosswalk record](../../investigations/site-identity-mismatch/phase-1-summary.md), and [existing realignment plan](../../investigations/site-identity-mismatch/realignment-plan.md).
+Related: [phase plan](./REALIGN_BUGS_SITE_IDS_PHASE_PLAN.md), [investigation findings](../../investigations/site-identity-mismatch/findings.md), [crosswalk record](../../investigations/site-identity-mismatch/phase-1-summary.md), and [earlier realignment plan](../../investigations/site-identity-mismatch/realignment-plan.md).
 
 ## Summary
 
-The 2023 Bugs import assigned new SEAD IDs to every site it shared with the 2019 import because its generation ledger did not contain the earlier site links. The recorded decision in issue #460 treats the 2019 assignments as authoritative for those shared sites. Approve a coordinated correction for fresh builds, databases that already applied the import, and the ledger used to generate future imports. Do not treat this proposal as permission to deploy.
+The 2023 Bugs import assigned new SEAD IDs to every site it shared with the 2019 import because its generation ledger did not contain the earlier site links. The recorded decision in issue #460 treats the 2019 assignments as authoritative for those shared sites. The approved correction covers fresh builds, databases that already applied the import, and the ledger used to generate future imports. Approval is not permission to deploy.
 
 ## Problem
 
@@ -39,7 +40,7 @@ The two corrected 2023 payloads are committed on the `site-identity-mismatch-rea
 
 Use the reviewed crosswalk as the common source for three linked outcomes:
 
-1. **Track A — fresh builds:** Retain the corrected 2023 Bugs payloads so a rebuild assigns the 2019 IDs to shared site keys. Record that this is an exception to the usual append-only treatment of released Sqitch changes. Reviewers must explicitly accept that old and corrected copies of the *same* released change request produce different results; databases that have already applied it will not change automatically.
+1. **Track A — fresh builds:** Retain the corrected 2023 Bugs payloads so a rebuild assigns the 2019 IDs to shared site keys. The approved exception to the usual append-only treatment of released Sqitch changes accepts that old and corrected copies of the *same* released change request produce different results; databases that have already applied it will not change automatically.
 2. **Track B — already-applied databases:** Add a Bugs corrective change request that remaps site rows, all dependent `site_id` references, and only the `bugs_trace` links targeting `tbl_sites`. It must refuse unexpected states, verify the result, support a safe revert, and make no ID changes on a database already built from Track A.
 3. **Track C — future imports:** Publish the corrected ledger snapshot derived from Track A and checked against Track B's result. Document it as the starting ledger for a full Bugs import. Before import generation, fail if the ledger is empty or approved site links are missing or changed; determine the owner and location of this guard during planning rather than assuming it belongs in Shape Shifter.
 
@@ -52,7 +53,7 @@ Leave the five historical-only keys without a target ID. Do not reuse the IDs va
 
 ## Risks And Tradeoffs
 
-- Rewriting a released payload changes historical rebuild results. Require explicit review of this exception and record it in the issue and release notes; Track B is still needed for databases that applied the original payload.
+- Rewriting a released payload changes historical rebuild results. Record the approved exception in the issue and release notes; Track B is still needed for databases that applied the original payload.
 - Foreign keys and import-ledger references must move with site rows. Site-link updates must use both `bugs_table = 'TSite'` and `sead_table = 'tbl_sites'`: many `TSite` ledger entries point to location tables, not sites.
 - A newer reference to `4412` may stop resolving after Glanllynnau returns to `2278`. The impact on published URLs, exports, and other deployed databases has not been established. Decide the alias/redirect or notice policy and whether vacated IDs are reserved before a production release.
 
@@ -71,11 +72,11 @@ Check that the revised payload has unchanged row counts, unique site IDs, matchi
 
 ## Planning Handoff
 
-- The 2019 IDs for shared keys and the 2023 IDs for new keys are the recorded mapping decision. A separate review must accept or reject the exception of editing released history; approval of this proposal is not deployment authorization.
+- The 2019 IDs for shared keys and the 2023 IDs for new keys are the recorded mapping decision. The released-history exception is approved; this is not authorization for additional scratch writes or deployment.
 - Preserve non-site `bugs_trace` links, the five absent keys' empty target IDs, the untouched 2020 archive, and a no-op Track B path for fresh builds.
-- First reconcile the plan's outdated checklist with the committed Track A payloads, uncommitted Track B/C drafts, and issue #460. Then plan the remaining two-state replay, ledger restore, staging/full-build validation, and release sign-off against `P-AC-1`–`P-AC-6`.
+- Use the phase plan for delivery sequencing, reconciling the earlier plan's outdated checklist with the committed Track A payloads, uncommitted Track B/C drafts, and issue #460.
 - Resolve the link/ID-reuse policy by release sign-off, and identify where the import guard runs before the next full Bugs import. Require approval for each named scratch write and for staging deployment; do not infer production approval.
 
 ## Final Recommendation
 
-Approve the three-track correction only with an explicit review of the released-payload exception and the stated validation gates. Keep the investigation as the factual record and use the reconciled realignment plan for execution, not as a substitute for this decision.
+Proceed with the approved three-track correction subject to the stated validation gates and separate authorizations. Keep the investigation as the factual record and use the phase plan for delivery sequencing.
