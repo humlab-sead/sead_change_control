@@ -32,7 +32,7 @@ The same Bugs key `SITE000234` (Glanllynnau) has `site_id = 2278` in the 2019 im
 
 ## Current Behavior
 
-The [crosswalk](../../investigations/site-identity-mismatch/site_id_map.tsv) contains 1,415 source keys: 1,410 current sites with distinct target IDs and five historical-only keys with no target ID. It was checked against a staging-derived scratch database; the 2019 target range was unoccupied in that checked database. This does **not** establish the contents of every deployed database.
+The [crosswalk](./data/site_id_map.tsv) contains 1,415 source keys: 1,410 current sites with distinct target IDs and five historical-only keys with no target ID. It was checked against a staging-derived scratch database; the 2019 target range was unoccupied in that checked database. This does **not** establish the contents of every deployed database.
 
 The two corrected 2023 payloads are committed on the `site-identity-mismatch-realignment` branch. A corrective Bugs change request and a corrected ledger snapshot exist as **uncommitted drafts** in the current checkout. Issue #460 reports an authorized replay of the 2023 change request in one scratch database; it says the corrective change request's two-state replay, revert checks, and ledger comparison remain pending. The [realignment plan](../../investigations/site-identity-mismatch/realignment-plan.md) has stale status and checkboxes and must be reconciled with the branch and issue before it is used as a progress record. Neither staging deployment nor production deployment is authorized.
 

@@ -8,7 +8,7 @@
 # modified.
 #
 # Usage:
-#   ./build-site-id-map            write site_id_map.tsv beside this script
+#   ./build-site-id-map            write to the proposal's data directory
 #   ./build-site-id-map --output F write the crosswalk to F
 #   ./build-site-id-map --help     show the Python help text
 

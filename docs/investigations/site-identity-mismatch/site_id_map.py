@@ -485,13 +485,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--output",
         type=Path,
-        help="path for the generated crosswalk (default: site_id_map.tsv beside this investigation folder)",
+        help="path for the generated crosswalk (default: docs/proposals/REALIGN_BUGS_SITE_IDS/data/site_id_map.tsv)",
     )
     args = parser.parse_args(argv)
 
     root = find_repo_root(Path(__file__).resolve().parent)
-    investigation = Path(__file__).resolve().parent
-    output = args.output or investigation / "site_id_map.tsv"
+    output = args.output or root / "docs" / "proposals" / "REALIGN_BUGS_SITE_IDS" / "data" / "site_id_map.tsv"
 
     report = Report()
     print(f"repository root: {root}")

@@ -241,7 +241,7 @@ Python 3 with the standard library only, driven by a bash entry point so it matc
 | --- | --- |
 | `build-site-id-map` | Entry point. Runs `site_id_map.py`. |
 | `site_id_map.py` | Parsers, crosswalk rules, and checks. |
-| `site_id_map.tsv` | Generated crosswalk, 1,415 rows, tracked as audit evidence. |
+| [`site_id_map.tsv`](../../proposals/REALIGN_BUGS_SITE_IDS/data/site_id_map.tsv) | Generated crosswalk, 1,415 rows, tracked as audit evidence. |
 
 > Work record and reproduction steps: [phase-1-summary.md](./phase-1-summary.md).
 
@@ -251,6 +251,8 @@ Python 3 with the standard library only, driven by a bash entry point so it matc
 ```
 
 > The generator reads files only. It opens no database and writes no payload. It writes the TSV only when every check passes, so a failed run leaves the previous artifact in place.
+
+> These historical checks used the 2023 payloads before the Track A rewrite. See the [Phase 1 task plan](../../proposals/REALIGN_BUGS_SITE_IDS/REALIGN_BUGS_SITE_IDS_PHASE_1_TASK_PLAN.md) for the source version and reproduction method.
 
 ### Source keys
 

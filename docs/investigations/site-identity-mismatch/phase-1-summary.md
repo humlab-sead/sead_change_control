@@ -13,7 +13,7 @@ This record covers Phase 1 of [realignment-plan.md](./realignment-plan.md): buil
 |---------------------|---------------------------------------------------------------------------|
 | `build-site-id-map` | Bash entry point. Runs the generator.                                     |
 | `site_id_map.py`    | Parsers, crosswalk rules, and 39 checks. Python 3, standard library only. |
-| `site_id_map.tsv`   | Generated crosswalk. 1,415 rows, 6 columns, tracked as audit evidence.    |
+| [`site_id_map.tsv`](../../proposals/REALIGN_BUGS_SITE_IDS/data/site_id_map.tsv) | Generated crosswalk. 1,415 rows, 6 columns, tracked as audit evidence. |
 
 ```bash
 λ ./build-site-id-map
@@ -73,7 +73,7 @@ The crosswalk was loaded into `sead_staging_validation` and compared with the li
 | `new_id` values already used by another data provider's site            |      0 |
 | `new_id` values occupied by a different current site row                |      0 |
 
-Re-running the generator reproduces the file byte for byte:
+The historical run reproduced the file byte for byte. These are the hashes recorded before the generator's output path was changed:
 
 ```
 8a6430e0d6c849f4f0aa0eda16697dec28dbec1e6653c7f785770e242a6f312b  site_id_map.tsv
@@ -93,13 +93,7 @@ a0d0de80a1445d21dd34e88d5d564575c274b93bcb1dd7e702b105a3b25857ef  build-site-id-
 
 ## Reproducing
 
-```bash
-cd docs/investigations/site-identity-mismatch
-./build-site-id-map
-sha256sum -c <<< '8a6430e0d6c849f4f0aa0eda16697dec28dbec1e6653c7f785770e242a6f312b  site_id_map.tsv'
-```
-
-The generator locates the repository root from its own path, so it works from any directory.
+The original checks require the inputs before the Track A rewrite, not the current 2023 payloads. See the [Phase 1 task plan](../../proposals/REALIGN_BUGS_SITE_IDS/REALIGN_BUGS_SITE_IDS_PHASE_1_TASK_PLAN.md) for the recorded source version and a safe reproduction method. The generator locates the repository root from its own path and writes to the proposal's data directory by default.
 
 ## Next
 
