@@ -2,7 +2,7 @@
 
 **Source:** [Realign Bugs site IDs](./REALIGN_BUGS_SITE_IDS.md)
 
-**Status:** Draft; the proposal and its released-history exception were approved on 2026-12-06.
+**Status:** Approved; the proposal and its released-history exception were also approved on 2026-12-06.
 
 ## Summary
 
