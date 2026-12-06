@@ -4,9 +4,9 @@
 
 **Goal:** Produce the Track A payloads from the crosswalk while preserving unrelated import data.
 
-**Plan readiness:** Blocked for retrospective completion. The rewritten gzip files have the required fixed timestamps and filenames, but the original writer is not retained with the investigation. Recompressing their SQL with Python gzip at levels 1, 6, and 9 did not reproduce the committed bytes. Establish the original reproduction method or obtain an explicit decision on that historical requirement before closing the plan.
+**Plan readiness:** Complete. The user accepted the verified SQL content and fixed gzip metadata as sufficient on 2026-12-06; the original gzip writer was not found and the committed bytes were not reproduced.
 
-**Phase status:** In progress. Both phase criteria passed the read-only comparisons below; the original Phase 2.3 reproducibility claim remains open.
+**Phase status:** Complete on 2026-12-06. Both phase criteria passed the read-only comparisons below. The byte-reproducibility requirement from the earlier Phase 2.3 checklist is closed by that acceptance, not by reproduction.
 
 **Sources:** [Approved proposal](./REALIGN_BUGS_SITE_IDS.md), [Phase 2](./REALIGN_BUGS_SITE_IDS_PHASE_PLAN.md#phase-2-rewrite-the-payloads), [Phase 1 task plan](./REALIGN_BUGS_SITE_IDS_PHASE_1_TASK_PLAN.md), and the [earlier Phase 2 checklist](../../investigations/site-identity-mismatch/realignment-plan.md#phase-2--rewrite-the-payloads).
 
@@ -19,12 +19,12 @@ The approved released-history exception does not authorize another payload rewri
 
 ## Repository Findings
 
-**Repository basis:** `site-identity-mismatch-realignment`, commit `4128e320ae746d88af29ca7b74c5f904a5e98b82`, inspected 2026-12-06. Existing uncommitted work, including the relocated crosswalk and wrapper notes, was considered.
+**Repository basis:** `site-identity-mismatch-realignment`, commit `6a845f38db0ae175b37bdbda2104eaff9e3f84df`, inspected 2026-12-06. Existing uncommitted work, including the relocated crosswalk and wrapper notes, was considered.
 
 | Evidence | Finding | Planning implication |
 | --- | --- | --- |
-| Commit `b146dda7106d481b2ed77b8fb33bdc1319b11e72` and [earlier plan](../../investigations/site-identity-mismatch/realignment-plan.md#phase-2--rewrite-the-payloads) | The commit contains the two rewritten payloads and recorded tasks 2.1–2.5 as complete. The historical investigation checklist has unchecked entries and is stale. | Use the commit as progress evidence and the comparisons below for acceptance, rather than copying the stale checkboxes. |
-| [Crosswalk](./data/site_id_map.tsv) and commit `71a3092b276ee713ecee72fd15e0213e2585f323` | The relocated crosswalk is the Phase 1 mapping. The pre-rewrite 2023 payloads remain available at `71a3092`; the Phase 1 plan records their provenance. | Compare the committed original inputs with the current candidate; do not generate a map from the rewritten inputs. Crosswalk publication and its issue reference remain open in Phase 1. |
+| Commit `305b46884865694d890dc993b7eb5757c3e96283` and [earlier plan](../../investigations/site-identity-mismatch/realignment-plan.md#phase-2--rewrite-the-payloads) | The commit contains the two rewritten payloads and recorded tasks 2.1–2.5 as complete. The historical investigation checklist has unchecked entries and is stale. | Use the commit as progress evidence and the comparisons below for acceptance, rather than copying the stale checkboxes. |
+| [Crosswalk](./data/site_id_map.tsv) and commit `799ad5c6447e850f3d3786a89581cffc51fe566a` | The relocated crosswalk is the Phase 1 mapping. The pre-rewrite 2023 payloads remain available at `799ad5c`; the Phase 1 plan records their provenance. | Compare the committed original inputs with the current candidate; do not generate a map from the rewritten inputs. Crosswalk publication and its issue reference remain open in Phase 1. |
 | `V-2` and `V-3` | Every public site-ID value follows the map in its original row position. Across both decompressed payloads, only the specified site-ID tokens differ; all 1,297 changed ledger rows are distinct mapped `TSite` → `tbl_sites` links. | The comparisons cover both phase criteria without claiming a database replay. |
 | Current payloads and `V-4` | Both gzip files pass integrity checks and have `mtime=0` with the original embedded filenames. Attempts to reproduce their bytes with three Python gzip compression levels did not match. | Fixed metadata is verified; the historical byte-reproducibility claim is not. |
 | [2023 change-request wrapper](../../../bugs/deploy/20231211_DML_SUBMISSION_BUGS_20231219_COMMIT.sql) and the four companion files | The `.dcomp` and `.xls` files are unchanged since the original inputs. The wrapper currently describes them as historical output, but that note is uncommitted. | Preserve the companions; carry the wrapper note into the later deliverable review. |
@@ -45,7 +45,7 @@ No separate Phase 2 data or output artifact remains in the investigation directo
 
 **Affected files:** `bugs/deploy/20231211_DML_SUBMISSION_BUGS_20231219_COMMIT/public.sql.gz`, the [crosswalk](./data/site_id_map.tsv), and the existing [parser](../../investigations/site-identity-mismatch/site_id_map.py).
 
-**Dependencies:** The Phase 1 crosswalk and the original payload at `71a3092`.
+**Dependencies:** The Phase 1 crosswalk and the original payload at `799ad5c`.
 
 **Tasks:**
 
@@ -64,7 +64,7 @@ No separate Phase 2 data or output artifact remains in the investigation directo
 
 **Affected files:** `bugs/deploy/20231211_DML_SUBMISSION_BUGS_20231219_COMMIT/bugs_import.sql.gz` and the [crosswalk](./data/site_id_map.tsv).
 
-**Dependencies:** The Phase 1 crosswalk and the original payload at `71a3092`.
+**Dependencies:** The Phase 1 crosswalk and the original payload at `799ad5c`.
 
 **Tasks:**
 
@@ -87,7 +87,7 @@ No separate Phase 2 data or output artifact remains in the investigation directo
 
 **Tasks:**
 
-- [ ] `T3.1` **Change:** Record a reproducible compression method or an explicit decision about the missing historical writer.
+- [x] `T3.1` **Change:** Record a reproducible compression method or an explicit decision about the missing historical writer. **Result:** Explicit decision recorded on 2026-12-06; see `V-4`.
   - **Target:** The Phase 2.3 evidence and `V-4` in this task plan.
   - **Current → required:** Integrity, fixed timestamps, and original embedded filenames pass; recompression attempts with Python gzip levels 1, 6, and 9 produced different bytes. This does not establish that the original writer was nondeterministic.
   - **Implementation:** Locate the original writer and its runtime/settings, or obtain a decision on whether the verified SQL content and fixed gzip metadata suffice. If the writer is available, reproduce each committed gzip in a temporary directory and compare its SHA-256 with `V-1`.
@@ -106,7 +106,7 @@ No separate Phase 2 data or output artifact remains in the investigation directo
 
 **Tasks:**
 
-- [ ] `T4.1` **Change:** Complete the evidence, progress, and definition-of-done record after resolving `T3.1`.
+- [x] `T4.1` **Change:** Complete the evidence, progress, and definition-of-done record after resolving `T3.1`. **Result:** Done on 2026-12-06.
   - **Target:** This plan's validation results and checklists.
   - **Current → required:** The data comparisons and hashes are recorded; byte reproducibility remains unresolved and the Phase 1 crosswalk's new path is not yet published.
   - **Implementation:** Record the `T3.1` result, confirm that the crosswalk and wrapper note are retained for review, and update the status only when the definition of done is met. Carry Phase 1's issue-reference follow-up forward without treating it as a new Phase 2 database task.
@@ -130,19 +130,19 @@ Run commands from the `sead_change_control` repository root. The methods below r
 
 | ID | Check and method | Expected result | Baseline |
 | --- | --- | --- | --- |
-| `V-1` | Run `sha256sum` on the relocated crosswalk and both current payloads. Run `git show 71a3092:<path> \| sha256sum` for each original payload. Compare with the table below. | All five hashes match the recorded inputs and candidates. | **Pass:** checked on 2026-12-06. |
+| `V-1` | Run `sha256sum` on the relocated crosswalk and both current payloads. Run `git show 799ad5c:<path> \| sha256sum` for each original payload. Compare with the table below. | All five hashes match the recorded inputs and candidates. | **Pass:** checked on 2026-12-06. |
 | `V-2` | Run the public-row comparison below. It reads the original payload from Git into a temporary directory and uses the existing `public_site_ids` parser for both versions. | The five counts match in both versions; every rewritten ID, including every child-table ID, is the mapped original ID in the same row position. | **Pass:** checked on 2026-12-06. |
 | `V-3` | Run the decompressed-text comparison below. It checks every line against the original and verifies each changed ID token against the crosswalk. | No lines are added or removed. Exactly 9,746 public rows and 1,297 distinct `TSite` → `tbl_sites` ledger rows change, only at the specified site-ID token. All other decompressed SQL text is identical. | **Pass:** checked on 2026-12-06. |
-| `V-4` | Run `gzip -t` on both current payloads. Inspect their gzip headers for `mtime` and the embedded filename. Recompress each decompressed payload in a temporary directory with Python `gzip.GzipFile`, `mtime=0`, the original filename, and compression levels 1, 6, and 9; compare SHA-256 with `V-1`. | Integrity passes, `mtime=0`, filenames are `public.sql` and `bugs_import.sql`, and an identified reproduction method produces the committed bytes. | **Incomplete:** integrity and headers pass; all three attempted compression levels produced different bytes on 2026-12-06. The original writer and settings remain unknown. |
-| `V-5` | Resolve this plan's relative links. Compare the four companion files against `71a3092` using `git diff --stat 71a3092 HEAD -- bugs/deploy/20231211_DML_SUBMISSION_BUGS_20231219_COMMIT/`, and inspect the current 2023 wrapper note. | The links resolve; only the two gzip payloads differ in that directory; the note identifies the four companions as historical and not regenerated. | **Pass:** links, companions, and wrapper note checked on 2026-12-06. The wrapper note is uncommitted. |
+| `V-4` | Run `gzip -t` on both current payloads. Inspect their gzip headers for `mtime` and the embedded filename. Recompress each decompressed payload in a temporary directory with Python `gzip.GzipFile`, `mtime=0`, the original filename, and compression levels 1, 6, and 9; compare SHA-256 with `V-1`. | Integrity passes, `mtime=0`, filenames are `public.sql` and `bugs_import.sql`, and an identified reproduction method produces the committed bytes. | **Incomplete:** integrity and headers pass; all three attempted compression levels produced different bytes on 2026-12-06. The original writer and settings remain unknown. **Further evidence, 2026-12-06:** both headers have `xfl=2` and `os=255`, which is how Python's `gzip` module writes level-9 output (the originals have `os=3`). Level 9 on this machine's zlib 1.3.1 (Python 3.13.7 and 3.14.4) gives 7,086,569 and 18,469,332 bytes against the committed 7,087,497 and 18,773,186. Python 3.15.2 with zlib-ng 2.3.3 gives 7,087,491 and 18,773,179, which is 6 and 7 bytes short, and still not identical. Writing in one call or line by line makes no difference. The committed files were most likely written by Python's `gzip` module on a different zlib-ng version; this is not confirmed. **Decision, 2026-12-06:** the user accepted the verified SQL content (`V-2`, `V-3`) and fixed headers as sufficient, so byte reproduction is not required to close this plan. |
+| `V-5` | Resolve this plan's relative links. Compare the four companion files against `799ad5c` using `git diff --stat 799ad5c HEAD -- bugs/deploy/20231211_DML_SUBMISSION_BUGS_20231219_COMMIT/`, and inspect the current 2023 wrapper note. | The links resolve; only the two gzip payloads differ in that directory; the note identifies the four companions as historical and not regenerated. | **Pass:** links, companions, and wrapper note checked on 2026-12-06. The wrapper note is uncommitted. |
 
 ### Input and candidate hashes
 
 | File | Version | SHA-256 |
 | --- | --- | --- |
 | `data/site_id_map.tsv` | Current local crosswalk | `8a6430e0d6c849f4f0aa0eda16697dec28dbec1e6653c7f785770e242a6f312b` |
-| `public.sql.gz` | Original at `71a3092` | `59fedf9c3a70e7296b13bb8674abcb47a4a0a2e779fbe74b5e69e1dbc15da27d` |
-| `bugs_import.sql.gz` | Original at `71a3092` | `998b9ba6c7c8f5212835e08af02fde3ad0244c4733c0eafab5a4e2a7035c89bc` |
+| `public.sql.gz` | Original at `799ad5c` | `59fedf9c3a70e7296b13bb8674abcb47a4a0a2e779fbe74b5e69e1dbc15da27d` |
+| `bugs_import.sql.gz` | Original at `799ad5c` | `998b9ba6c7c8f5212835e08af02fde3ad0244c4733c0eafab5a4e2a7035c89bc` |
 | `public.sql.gz` | Rewritten candidate | `df754e5bcd4a60002ec8a47f6d3a20e2bb849879f44a242bb09a659fd069ae18` |
 | `bugs_import.sql.gz` | Rewritten candidate | `b59ce74f826c82ce79fa06baa993e7cb1738858ebc7ce6a02fc57299777c451d` |
 
@@ -174,7 +174,7 @@ counts = {
 with tempfile.TemporaryDirectory(prefix="bugs-phase2-") as directory:
     original = Path(directory) / "public.sql.gz"
     with original.open("wb") as output:
-        subprocess.run(["git", "show", "71a3092:" + path], stdout=output, check=True)
+        subprocess.run(["git", "show", "799ad5c:" + path], stdout=output, check=True)
     before = parser["public_site_ids"](original)
     after = parser["public_site_ids"](root / path)
     for table, count in counts.items():
@@ -260,7 +260,7 @@ def unquote(text):
 
 for name in ("public.sql.gz", "bugs_import.sql.gz"):
     path = folder + name
-    process = subprocess.Popen(["git", "show", "71a3092:" + path], stdout=subprocess.PIPE)
+    process = subprocess.Popen(["git", "show", "799ad5c:" + path], stdout=subprocess.PIPE)
     assert process.stdout is not None
     counts = Counter()
     seen = set()
@@ -327,21 +327,22 @@ PY
 | --- | --- | --- | --- |
 | 1 — Public payload | Done | Phase 1 crosswalk; original payload | `V-2` and `V-3` passed. |
 | 2 — Ledger payload | Done | Phase 1 crosswalk; original payload | `V-3` passed. |
-| 3 — Gzip reproducibility | Blocked | Areas 1 and 2; original writer or an acceptance decision | Integrity and fixed metadata pass; attempted byte reproduction did not match. |
-| 4 — Comparison handoff | In progress | Areas 1–3 | Data comparison, hashes, and link check recorded; `T3.1` remains open. |
+| 3 — Gzip reproducibility | Done | Areas 1 and 2 | Byte reproduction was not achieved. The user accepted the verified SQL content and fixed gzip metadata on 2026-12-06. |
+| 4 — Comparison handoff | Done | Areas 1–3 | Hashes, comparisons, and link check recorded; commit references updated after the rebase. |
 
 ## Definition Of Done
 
 - [x] Both phase acceptance criteria have implementation and validation evidence and retain their `P-AC-2` mappings.
 - [x] Original and rewritten inputs, hashes, row counts, changed fields, and unchanged content are recorded.
-- [ ] The historical Phase 2.3 gzip reproducibility requirement is verified or its limitation is explicitly accepted.
+- [x] The historical Phase 2.3 gzip reproducibility requirement is verified or its limitation is explicitly accepted. The limitation was accepted on 2026-12-06.
 - [x] Required local link checks pass.
-- [ ] All work areas and deliverables are complete.
-- [ ] The crosswalk and historical companion note are retained for review, with outstanding Phase 1 publication work recorded.
-- [ ] Deviations and follow-up are documented, and no unresolved question affects Phase 2 validation.
+- [x] All work areas and deliverables are complete.
+- [x] The crosswalk and historical companion note are retained for review. The crosswalk is published and linked from issue #460 (Phase 1). The wrapper note is still uncommitted.
+- [x] Deviations and follow-up are documented, and no unresolved question affects Phase 2 validation. Deviation: gzip bytes were not reproduced. Follow-up: commit the wrapper note with the Phase 4 deliverables.
 
 ## Risks And Open Questions
 
-- **How were the committed gzip files produced?** Fixed metadata is verified, but the writer and runtime are not retained with the Phase 2 evidence. The failed recompression attempts do not prove nondeterminism. Find the method or agree on the evidence required before closing `T3.1`.
-- The wrapper note is uncommitted. Phase 1 still tracks crosswalk publication and the issue reference; Phase 4 handles final release documentation.
+- **Resolved 2026-12-06: commit hashes changed by the rebase.** `site-identity-mismatch-realignment` was rebased onto `dev`, which replaced the original commits `71a3092` (inputs), `b146dda` (rewritten payloads), and `4128e32` (approval) with `799ad5c`, `305b468`, and `6a845f3`. A `git diff` over the input payloads, generator, and rewritten payloads shows no difference between the old and new commits. This plan and the Phase 0, 1, 3, and 4 task plans now name the new hashes.
+- **Resolved 2026-12-06: how were the committed gzip files produced?** The writer was not found. The user accepted the verified SQL content and fixed gzip headers as sufficient. Anyone who needs byte-identical output must rewrite the payloads, which this plan does not authorize.
+- The wrapper note is uncommitted. The crosswalk is published and linked from the issue. Phase 4 handles final release documentation.
 - The comparison is static and read-only. It does not prove a database replay, sequence state, staging state, or Track B/C behavior.

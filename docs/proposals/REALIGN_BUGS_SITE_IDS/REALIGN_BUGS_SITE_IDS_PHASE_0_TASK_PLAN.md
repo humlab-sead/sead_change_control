@@ -19,7 +19,7 @@ Read-only checks of the named staging, test, and existing scratch databases are 
 
 ## Repository Findings
 
-**Repository basis:** `site-identity-mismatch-realignment`, commit `4128e320ae746d88af29ca7b74c5f904a5e98b82`, inspected 2026-12-06. Existing uncommitted changes to the earlier plan and other realignment files were considered; the dump relocation, ignore rule, and scratch-script path update were uncommitted when inspected.
+**Repository basis:** `site-identity-mismatch-realignment`, commit `6a845f38db0ae175b37bdbda2104eaff9e3f84df`, inspected 2026-12-06. Existing uncommitted changes to the earlier plan and other realignment files were considered; the dump relocation, ignore rule, and scratch-script path update were uncommitted when inspected.
 
 | Evidence | Finding | Planning implication |
 | --- | --- | --- |

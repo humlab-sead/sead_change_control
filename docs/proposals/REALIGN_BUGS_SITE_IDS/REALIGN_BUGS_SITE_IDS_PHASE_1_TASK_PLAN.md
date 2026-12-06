@@ -19,13 +19,13 @@ The Phase 0 mapping decision and completed baseline are recorded in the [Phase 0
 
 ## Repository Findings
 
-**Repository basis:** `site-identity-mismatch-realignment`, commit `4128e320ae746d88af29ca7b74c5f904a5e98b82`, inspected 2026-12-06. Existing uncommitted changes, including the Phase 1 artifact move, path updates, and this plan, were considered.
+**Repository basis:** `site-identity-mismatch-realignment`, commit `6a845f38db0ae175b37bdbda2104eaff9e3f84df`, inspected 2026-12-06. Existing uncommitted changes, including the Phase 1 artifact move, path updates, and this plan, were considered.
 
 | Evidence | Finding | Planning implication |
 | --- | --- | --- |
 | [Crosswalk](./data/site_id_map.tsv) | The relocated file has 1,415 source keys and SHA-256 `8a6430e0d6c849f4f0aa0eda16697dec28dbec1e6653c7f785770e242a6f312b`, matching the Phase 1 record and its pre-move value. | Use this file as the common mapping. The move did not change its bytes. |
-| Commit `71a3092b276ee713ecee72fd15e0213e2585f323` | The generator and the 2019, 2020, and 2023 inputs preserved at this commit reproduce the crosswalk byte for byte and pass all 39 checks. | Use these pre-rewrite inputs for retrospective regeneration; record their hashes in `V-2`. The historical record does not contain input hashes proving the exact bytes used in the earlier run. |
-| Commit `b146dda` and the current [generator](../../investigations/site-identity-mismatch/site_id_map.py) | Track A changed the 2023 payloads after Phase 1. With the current payloads, the generator rejects three old-input assertions and writes no output. | Do not treat a current-input rerun as a reproduction of Phase 1. |
+| Commit `799ad5c6447e850f3d3786a89581cffc51fe566a` | The generator and the 2019, 2020, and 2023 inputs preserved at this commit reproduce the crosswalk byte for byte and pass all 39 checks. | Use these pre-rewrite inputs for retrospective regeneration; record their hashes in `V-2`. The historical record does not contain input hashes proving the exact bytes used in the earlier run. |
+| Commit `305b468` and the current [generator](../../investigations/site-identity-mismatch/site_id_map.py) | Track A changed the 2023 payloads after Phase 1. With the current payloads, the generator rejects three old-input assertions and writes no output. | Do not treat a current-input rerun as a reproduction of Phase 1. |
 | Phase 1 record and the retained Phase 0 staging dump | The record reports five zero-result comparisons in `sead_staging_validation`. A separate read-only comparison of the dump found all 1,410 site links, no old-ID mismatches or orphans, and no target-ID collisions. | The dump check supports the recorded result but is not a new check of the historical scratch database or any current target. |
 | [Issue #460](https://github.com/humlab-sead/sead_change_control/issues/460) | Its progress section names `docs/investigations/site-identity-mismatch/site_id_map.tsv`, the path before this move. The earlier Phase 1 task requested issue-level audit evidence. | Publish the moved file and update the issue reference after authorization; until then the issue does not identify the new location. |
 
@@ -45,14 +45,14 @@ The 2020 trace is retained as an input to `id_2020`; its assignments are not ado
 
 **Affected files:** [Crosswalk](./data/site_id_map.tsv), [generator](../../investigations/site-identity-mismatch/site_id_map.py), and the input files named in `V-2`.
 
-**Dependencies:** The Phase 0 mapping decision and commit `71a3092`.
+**Dependencies:** The Phase 0 mapping decision and commit `799ad5c`.
 
 **Tasks:**
 
 - [x] `T1.1` **Change:** Verify crosswalk composition, mapping rules, uniqueness, and source versions.
   - **Target:** `site_id_map.tsv` and the four input files listed in `V-2`.
   - **Current → required:** The historical record reports 1,415 keys; the retained file and the original inputs must independently reproduce those rows and rules.
-  - **Implementation:** Check all six columns and each provenance category. Regenerate in a temporary directory from commit `71a3092`; compare bytes and record all four input hashes.
+  - **Implementation:** Check all six columns and each provenance category. Regenerate in a temporary directory from commit `799ad5c`; compare bytes and record all four input hashes.
   - **Constraints:** Keep five historical-only target IDs empty; preserve the 2020 values as audit information, not target IDs.
   - **Validation:** `V-1`, `V-2`.
 
@@ -131,7 +131,7 @@ Commands run from the `sead_change_control` repository root. None of these check
 | ID | Check and method | Expected result | Baseline |
 | --- | --- | --- | --- |
 | `V-1` | Read the TSV with Python `csv.DictReader(delimiter="\t")`. Check the six named columns, unique source keys, each row's provenance and mapping rule, and unique nonempty `new_id` values. | 1,415 keys: 1,297 `2019`, 113 `2023`, five `2019-only`; 1,410 distinct targets. Every shared `new_id` equals `id_2019`; every newer `new_id` equals `id_2023`; historical-only `new_id` values are empty. | **Pass:** checked on 2026-12-06. |
-| `V-2` | Run the isolated regeneration below. It extracts the original inputs and generator from commit `71a3092`, then tests both the original and the modified generator against those inputs. | Both runs pass all 39 checks and produce bytes identical to the relocated TSV; the modified generator's default output is under the proposal. | **Pass:** both variants checked on 2026-12-06. |
+| `V-2` | Run the isolated regeneration below. It extracts the original inputs and generator from commit `799ad5c`, then tests both the original and the modified generator against those inputs. | Both runs pass all 39 checks and produce bytes identical to the relocated TSV; the modified generator's default output is under the proposal. | **Pass:** both variants checked on 2026-12-06. |
 | `V-3` | Read the historical comparison in the Phase 1 record. Separately stream `data/sead_staging.sql.gz` with Python `gzip`, using the `COPY` column names for `public.tbl_sites` and `bugs_import.bugs_trace`. Select both site-link predicates, compare each key and `sead_reference_id` with the TSV's nonempty `id_2023`, check that every linked ID exists in `tbl_sites`, and check each `new_id` against occupied site IDs other than its own current ID. | The record names `sead_staging_validation` and reports zero for its five checks. The dump contains 3,462 sites and 1,410 distinct site links; missing keys in either direction, old-ID mismatches, orphan links, duplicate keys, and target collisions are all zero. | **Pass:** record reviewed and dump checked on 2026-12-06. The database comparison itself was not rerun. |
 | `V-4` | Run `sha256sum docs/proposals/REALIGN_BUGS_SITE_IDS/data/site_id_map.tsv`, `ruff check docs/investigations/site-identity-mismatch/site_id_map.py`, `shellcheck -S style docs/investigations/site-identity-mismatch/build-site-id-map`, and `bash -n docs/investigations/site-identity-mismatch/build-site-id-map`. For the changed-input case, run the entry point with `--output` pointing to an absent file in a temporary directory. | The map hash matches `V-2`; lint and shell checks pass. The rewritten current payload is rejected and no output is written. | **Pass:** checked on 2026-12-06 using the change-control repository configuration. |
 | `V-5` | Resolve the local links in this plan, the proposal, and the updated Phase 1 records; check the three SQL comments and the generator's default for the new path. | Active local references resolve to the moved TSV; old paths appear only in historical or pending-issue descriptions. | **Pass:** links and paths checked on 2026-12-06. |
@@ -139,7 +139,7 @@ Commands run from the `sead_change_control` repository root. None of these check
 
 ### Original input hashes
 
-These are SHA-256 hashes of the files at `71a3092b276ee713ecee72fd15e0213e2585f323`, not of the rewritten 2023 payloads:
+These are SHA-256 hashes of the files at `799ad5c6447e850f3d3786a89581cffc51fe566a`, not of the rewritten 2023 payloads:
 
 | Input | SHA-256 |
 | --- | --- |
@@ -159,7 +159,7 @@ import tempfile
 from pathlib import Path
 
 root = Path.cwd()
-commit = "71a3092b276ee713ecee72fd15e0213e2585f323"
+commit = "799ad5c6447e850f3d3786a89581cffc51fe566a"
 script = "docs/investigations/site-identity-mismatch/site_id_map.py"
 target = "docs/proposals/REALIGN_BUGS_SITE_IDS/data/site_id_map.tsv"
 paths = [
