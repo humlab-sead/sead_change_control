@@ -8,7 +8,7 @@
 
 **Phase status:** In progress. The two phase criteria have the evidence described below, but the original Phase 1 issue-reference task and the definition of done remain open.
 
-**Sources:** [Approved proposal](./REALIGN_BUGS_SITE_IDS.md), [Phase 1](./REALIGN_BUGS_SITE_IDS_PHASE_PLAN.md#phase-1-freeze-the-crosswalk), [earlier Phase 1 work](../../investigations/site-identity-mismatch/realignment-plan.md#phase-1--freeze-the-crosswalk-as-a-reviewable-artifact), and [Phase 1 record](../../investigations/site-identity-mismatch/phase-1-summary.md).
+**Sources:** [Approved proposal](./REALIGN_BUGS_SITE_IDS.md), [Phase 1](./REALIGN_BUGS_SITE_IDS_PHASE_PLAN.md#phase-1-freeze-the-crosswalk), [earlier Phase 1 work](../../investigations/site-identity-mismatch/realignment-plan.md#phase-1--freeze-the-crosswalk-as-a-reviewable-artifact), and [Phase 1 record](../../investigations/site-identity-mismatch/archive/phase-1-summary.md).
 
 **Acceptance criteria:**
 
@@ -62,7 +62,7 @@ The 2020 trace is retained as an input to `id_2020`; its assignments are not ado
 
 **Objective:** Preserve what was reported about the checked scratch database and distinguish it from the separately inspected dump.
 
-**Affected files:** [Phase 1 record](../../investigations/site-identity-mismatch/phase-1-summary.md), this plan, and the local Phase 0 dump.
+**Affected files:** [Phase 1 record](../../investigations/site-identity-mismatch/archive/phase-1-summary.md), this plan, and the local Phase 0 dump.
 
 **Dependencies:** `T1.1` and the retained Phase 0 dump.
 
@@ -197,7 +197,7 @@ PY
 | --- | --- | --- | --- |
 | Retrospective task plan | `docs/proposals/REALIGN_BUGS_SITE_IDS/REALIGN_BUGS_SITE_IDS_PHASE_1_TASK_PLAN.md` (**NEW**) | `T1.1`, `T2.1`, `T4.1` | Criteria, source versions, results, and remaining issue task are recorded. |
 | Relocated crosswalk | `docs/proposals/REALIGN_BUGS_SITE_IDS/data/site_id_map.tsv` (**NEW location**) | `T1.1`, `T3.1` | Original SHA-256 preserved and mapping checks pass. |
-| Generator and records | `docs/investigations/site-identity-mismatch/site_id_map.py`, `build-site-id-map`, `phase-1-summary.md`, `realignment-plan.md`; `docs/proposals/REALIGN_BUGS_SITE_IDS/REALIGN_BUGS_SITE_IDS.md` | `T3.1` | Default output and local links use the new path; historical source versions remain explicit. |
+| Generator and records | `docs/investigations/site-identity-mismatch/site_id_map.py`, `build-site-id-map`, `archive/phase-1-summary.md`, `realignment-plan.md`; `docs/proposals/REALIGN_BUGS_SITE_IDS/REALIGN_BUGS_SITE_IDS.md` | `T3.1` | Default output and local links use the new path; historical source versions remain explicit. |
 | SQL comment paths | `bugs/deploy/20231211_DML_SUBMISSION_BUGS_20231219_COMMIT.sql`, `bugs/deploy/20261030_DML_REALIGN_BUGS_SITE_IDS.sql`, `bugs/deploy/20261030_DML_REALIGN_BUGS_SITE_IDS/site_id_map.sql` | `T3.1` | Comments name the moved TSV; SQL behavior is unchanged by these edits. |
 | Published audit reference | Issue #460 and the published TSV | `T4.1` | The issue links to the accessible artifact. |
 

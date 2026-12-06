@@ -1,6 +1,8 @@
 # Summary: why a SEAD site number changed between data imports
 
-**Related:** [brief.md](./brief.md), [findings.md](./findings.md), [realignment-plan.md](./realignment-plan.md)  
+> **Archived historical summary:** This describes the investigation as recorded on 2026-10-28, not its current status. See the [phase plan](../../../proposals/REALIGN_BUGS_SITE_IDS/REALIGN_BUGS_SITE_IDS_PHASE_PLAN.md) and its task plans for current progress.
+
+**Related:** [brief.md](../brief.md), [findings.md](../findings.md), [realignment-plan.md](../realignment-plan.md)<br>
 **Status:** Summary for readers who work with the data rather than the code. Cause established at the level of the import files; live database state not checked. No data was changed.  
 **Baseline:** `humlab-sead/sead_change_control`, branch `dev`, inspected at `ddc2aad722912db002711823ea783c1bbbf08573`.  
 **Date written:** 2026-10-28
@@ -56,4 +58,4 @@ That check is the first step, not an afterthought.
 
 ## Basis
 
-The statements above come from comparing the two committed import files in the change-control repository: the 2019 archived submission and the 2023 full import. No database query was run, and no data was modified. Detailed steps for a correction are in [realignment-plan.md](./realignment-plan.md).
+The statements above come from comparing the two committed import files in the change-control repository: the 2019 archived submission and the 2023 full import. No database query was run, and no data was modified. Detailed steps for a correction are in [realignment-plan.md](../realignment-plan.md).

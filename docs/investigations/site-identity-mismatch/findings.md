@@ -3,7 +3,7 @@
 **Brief:** [brief.md](./brief.md)  
 **Status:** Partially conclusive  
 **Environment / baseline:** `humlab-sead/sead_change_control`, branch `dev`, inspected at `ddc2aad722912db002711823ea783c1bbbf08573`. No live database was available.  
-**Plain-language summary:** [summary.md](./summary.md)
+**Historical plain-language summary:** [summary.md](./archive/summary.md)
 
 ## Executive summary
 

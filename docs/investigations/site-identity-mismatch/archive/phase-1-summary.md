@@ -1,11 +1,13 @@
 # Phase 1 record: Bugs site-ID crosswalk
 
-- **Related:** [realignment-plan.md](./realignment-plan.md), [findings.md](./findings.md), [brief.md](./brief.md)
+> **Archived historical record:** This describes the work as recorded on 2026-10-29, not its current status. See the [Phase 1 task plan](../../../proposals/REALIGN_BUGS_SITE_IDS/REALIGN_BUGS_SITE_IDS_PHASE_1_TASK_PLAN.md) for current progress and validation.
+
+- **Related:** [realignment-plan.md](../realignment-plan.md), [findings.md](../findings.md), [brief.md](../brief.md)
 - **Status:** Complete. Every check passes and the artifact is independently verified against `sead_staging_validation`. No payload or database row was modified.
 - **Baseline:** `humlab-sead/sead_change_control`, branch `site-identity-mismatch-realignment`
 - **Date:** 2026-10-29
 
-This record covers Phase 1 of [realignment-plan.md](./realignment-plan.md): build the Bugs source-key to SEAD site-ID crosswalk and freeze it as a reviewable artifact. Phase 2 rewrites the payloads from this artifact, so the crosswalk is the reference the rest of the plan depends on.
+This record covers Phase 1 of [realignment-plan.md](../realignment-plan.md): build the Bugs source-key to SEAD site-ID crosswalk and freeze it as a reviewable artifact. Phase 2 rewrites the payloads from this artifact, so the crosswalk is the reference the rest of the plan depends on.
 
 ## Deliverables
 
@@ -13,7 +15,9 @@ This record covers Phase 1 of [realignment-plan.md](./realignment-plan.md): buil
 |---------------------|---------------------------------------------------------------------------|
 | `build-site-id-map` | Bash entry point. Runs the generator.                                     |
 | `site_id_map.py`    | Parsers, crosswalk rules, and 39 checks. Python 3, standard library only. |
-| [`site_id_map.tsv`](../../proposals/REALIGN_BUGS_SITE_IDS/data/site_id_map.tsv) | Generated crosswalk. 1,415 rows, 6 columns, tracked as audit evidence. |
+| [`site_id_map.tsv`](../../../proposals/REALIGN_BUGS_SITE_IDS/data/site_id_map.tsv) | Generated crosswalk. 1,415 rows, 6 columns, tracked as audit evidence. |
+
+The following commands were run from the investigation directory:
 
 ```bash
 λ ./build-site-id-map
@@ -93,7 +97,7 @@ a0d0de80a1445d21dd34e88d5d564575c274b93bcb1dd7e702b105a3b25857ef  build-site-id-
 
 ## Reproducing
 
-The original checks require the inputs before the Track A rewrite, not the current 2023 payloads. See the [Phase 1 task plan](../../proposals/REALIGN_BUGS_SITE_IDS/REALIGN_BUGS_SITE_IDS_PHASE_1_TASK_PLAN.md) for the recorded source version and a safe reproduction method. The generator locates the repository root from its own path and writes to the proposal's data directory by default.
+The original checks require the inputs before the Track A rewrite, not the current 2023 payloads. See the [Phase 1 task plan](../../../proposals/REALIGN_BUGS_SITE_IDS/REALIGN_BUGS_SITE_IDS_PHASE_1_TASK_PLAN.md) for the recorded source version and a safe reproduction method. The generator locates the repository root from its own path and writes to the proposal's data directory by default.
 
 ## Next
 

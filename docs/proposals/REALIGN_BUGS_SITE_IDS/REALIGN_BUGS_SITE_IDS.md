@@ -7,7 +7,7 @@
 - **Goal:** Keep the 2019 IDs for sites present in both Bugs imports without breaking databases that already applied the 2023 import.
 - **Authorization:** Additional scratch database writes and staging or production deployment require separate approval.
 
-Related: [phase plan](./REALIGN_BUGS_SITE_IDS_PHASE_PLAN.md), [investigation findings](../../investigations/site-identity-mismatch/findings.md), [crosswalk record](../../investigations/site-identity-mismatch/phase-1-summary.md), and [earlier realignment plan](../../investigations/site-identity-mismatch/realignment-plan.md).
+Related: [phase plan](./REALIGN_BUGS_SITE_IDS_PHASE_PLAN.md), [investigation findings](../../investigations/site-identity-mismatch/findings.md), [crosswalk record](../../investigations/site-identity-mismatch/archive/phase-1-summary.md), and [earlier realignment plan](../../investigations/site-identity-mismatch/realignment-plan.md).
 
 ## Summary
 

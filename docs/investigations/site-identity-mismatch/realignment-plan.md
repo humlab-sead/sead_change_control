@@ -1,6 +1,6 @@
 # Tentative action list: realign 2023 Bugs site IDs to the 2019 assignments
 
-**Related:** [brief.md](./brief.md), [findings.md](./findings.md), [summary.md](./summary.md)  
+**Related:** [brief.md](./brief.md), [findings.md](./findings.md), [summary.md](./archive/summary.md)<br>
 **Status:** Gates 0.1–0.3 closed. Delivery path decided (Track A, Track B, Track C). Phase 2 is complete under explicit authorization. No database rows were changed and no deployment was performed. Phases 3–6 remain pending.
 **Baseline:** `humlab-sead/sead_change_control`, branch `dev`, inspected at `ddc2aad722912db002711823ea783c1bbbf08573`.  
 **Date drafted:** 2026-10-28  
@@ -243,7 +243,7 @@ Python 3 with the standard library only, driven by a bash entry point so it matc
 | `site_id_map.py` | Parsers, crosswalk rules, and checks. |
 | [`site_id_map.tsv`](../../proposals/REALIGN_BUGS_SITE_IDS/data/site_id_map.tsv) | Generated crosswalk, 1,415 rows, tracked as audit evidence. |
 
-> Work record and reproduction steps: [phase-1-summary.md](./phase-1-summary.md).
+> Work record and reproduction steps: [phase-1-summary.md](./archive/phase-1-summary.md).
 
 ```bash
 λ ./build-site-id-map
