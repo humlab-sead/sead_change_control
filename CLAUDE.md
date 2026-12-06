@@ -15,6 +15,10 @@ Scoped rules in `.claude/rules/` are generated from `.github/instructions/` and 
 - [.github/instructions/features/clearinghouse-submission.instructions.md](.github/instructions/features/clearinghouse-submission.instructions.md): before using `bin/commit-submission`.
 - [.github/instructions/features/database-access-and-credentials.instructions.md](.github/instructions/features/database-access-and-credentials.instructions.md): before using `psql`, `.pgpass` or SQL variables.
 
+## Skills
+
+Use the `sead_change_control:` variant of a skill when it exists, for example `sead_change_control:implement-phase-task-plan`. The unscoped name can resolve to a copy from another repository, with different instruction paths.
+
 ## Generated rules and skills
 
 - Edit `.github/instructions/`, never `.claude/rules/`. Then run `make claude-rules`. CI fails when the two differ (`make check-claude-rules`).
