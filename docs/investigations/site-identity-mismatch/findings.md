@@ -1,7 +1,7 @@
 # Investigation findings: historical SEAD site identity mismatches
 
 **Brief:** [brief.md](./brief.md)  
-**Status:** Partially conclusive  
+**Status:** Partially conclusive. Planning and implementation tracking for Bugs site-ID realignment have moved to [REALIGN_BUGS_SITE_IDS](../../proposals/REALIGN_BUGS_SITE_IDS/).<br>
 **Environment / baseline:** `humlab-sead/sead_change_control`, branch `dev`, inspected at `ddc2aad722912db002711823ea783c1bbbf08573`. No live database was available.  
 **Historical plain-language summary:** [summary.md](./archive/summary.md)
 

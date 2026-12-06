@@ -1,5 +1,7 @@
 # Investigation brief: historical SEAD site identity mismatches
 
+**Status:** The [findings](./findings.md) are partially conclusive. Planning and implementation tracking for Bugs site-ID realignment have moved to [REALIGN_BUGS_SITE_IDS](../../proposals/REALIGN_BUGS_SITE_IDS/).
+
 ## Objective
 
 Establish whether SEAD sites have received different persistent `site_id` values across database versions or applications, when and why any changes occurred, and which historical assignments can be substantiated. Prioritize reconstructing identity assignments for sites inserted by committed Sqitch submission change requests (CRs), particularly changes ending in `_COMMIT`.
