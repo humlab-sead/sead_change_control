@@ -4,9 +4,9 @@
 
 **Goal:** Establish the reviewed source-key mapping used by all three tracks.
 
-**Plan readiness:** Blocked for completion. The crosswalk has moved locally, but issue [#460](https://github.com/humlab-sead/sead_change_control/issues/460) still names its old path. The new path must be published before the issue can point to an accessible copy; publishing and editing the issue require separate authorization.
+**Plan readiness:** Complete. The moved crosswalk was pushed on branch `site-identity-mismatch-realignment` (commit `d6cf995`), and issue [#460](https://github.com/humlab-sead/sead_change_control/issues/460) now links to it at that commit.
 
-**Phase status:** In progress. The two phase criteria have the evidence described below, but the original Phase 1 issue-reference task and the definition of done remain open.
+**Phase status:** Complete on 2026-12-06. Both phase criteria and the issue-reference task have evidence. No pull request exists yet for the branch, so the file is not on `dev`; the issue link is pinned to the commit.
 
 **Sources:** [Approved proposal](./REALIGN_BUGS_SITE_IDS.md), [Phase 1](./REALIGN_BUGS_SITE_IDS_PHASE_PLAN.md#phase-1-freeze-the-crosswalk), [earlier Phase 1 work](../../investigations/site-identity-mismatch/realignment-plan.md#phase-1--freeze-the-crosswalk-as-a-reviewable-artifact), and [Phase 1 record](../../investigations/site-identity-mismatch/archive/phase-1-summary.md).
 
@@ -106,7 +106,7 @@ The 2020 trace is retained as an input to `id_2020`; its assignments are not ado
 
 **Tasks:**
 
-- [ ] `T4.1` **Change:** Update the issue's old crosswalk path and provide an accessible link to the published artifact as audit evidence.
+- [x] `T4.1` **Change:** Update the issue's old crosswalk path and provide an accessible link to the published artifact as audit evidence.
   - **Target:** The progress section of issue #460.
   - **Current → required:** The issue names the removed investigation path. The new path exists locally but has not been published.
   - **Implementation:** After the user authorizes publication and the issue edit, publish the artifact through the agreed workflow, inspect the current issue, and replace the old reference with a link to the published crosswalk. Confirm the link resolves and preserves the rest of the issue.
@@ -135,7 +135,7 @@ Commands run from the `sead_change_control` repository root. None of these check
 | `V-3` | Read the historical comparison in the Phase 1 record. Separately stream `data/sead_staging.sql.gz` with Python `gzip`, using the `COPY` column names for `public.tbl_sites` and `bugs_import.bugs_trace`. Select both site-link predicates, compare each key and `sead_reference_id` with the TSV's nonempty `id_2023`, check that every linked ID exists in `tbl_sites`, and check each `new_id` against occupied site IDs other than its own current ID. | The record names `sead_staging_validation` and reports zero for its five checks. The dump contains 3,462 sites and 1,410 distinct site links; missing keys in either direction, old-ID mismatches, orphan links, duplicate keys, and target collisions are all zero. | **Pass:** record reviewed and dump checked on 2026-12-06. The database comparison itself was not rerun. |
 | `V-4` | Run `sha256sum docs/proposals/REALIGN_BUGS_SITE_IDS/data/site_id_map.tsv`, `ruff check docs/investigations/site-identity-mismatch/site_id_map.py`, `shellcheck -S style docs/investigations/site-identity-mismatch/build-site-id-map`, and `bash -n docs/investigations/site-identity-mismatch/build-site-id-map`. For the changed-input case, run the entry point with `--output` pointing to an absent file in a temporary directory. | The map hash matches `V-2`; lint and shell checks pass. The rewritten current payload is rejected and no output is written. | **Pass:** checked on 2026-12-06 using the change-control repository configuration. |
 | `V-5` | Resolve the local links in this plan, the proposal, and the updated Phase 1 records; check the three SQL comments and the generator's default for the new path. | Active local references resolve to the moved TSV; old paths appear only in historical or pending-issue descriptions. | **Pass:** links and paths checked on 2026-12-06. |
-| `V-6` | After publication and issue-edit authorization, use `gh issue view 460 -R humlab-sead/sead_change_control --json body` and open the new artifact link. | The issue references the published crosswalk; the link resolves and the remaining issue text is preserved. | **Not run:** the artifact has not been published and the issue edit is not authorized. |
+| `V-6` | After publication and issue-edit authorization, use `gh issue view 460 -R humlab-sead/sead_change_control --json body` and open the new artifact link. | The issue references the published crosswalk; the link resolves and the remaining issue text is preserved. | **Pass:** checked on 2026-12-06. The user authorized the issue edit. The file at commit `d6cf995` has SHA-256 `8a6430e0…f312b`; the issue's progress line now links to it; the link returns HTTP 200; a diff of the issue body before and after shows only that line changed. |
 
 ### Original input hashes
 
@@ -208,19 +208,19 @@ PY
 | 1 — Crosswalk and inputs | Done | Phase 0 mapping decision | `V-1` and `V-2` passed. |
 | 2 — Comparison record | Done | Area 1; retained dump | Historical database results are reported separately from the independently checked dump. |
 | 3 — Artifact relocation | Done | User authorization; Area 1 | Map and local paths changed; `V-2`, `V-4`, and `V-5` passed. |
-| 4 — Issue reference | Blocked | Artifact publication and issue-edit authorization | Issue #460 still names the old path. |
+| 4 — Issue reference | Done | Artifact publication and issue-edit authorization | Issue #460 links to the crosswalk at commit `d6cf995`; `V-6` passed. |
 
 ## Definition Of Done
 
 - [x] Both phase acceptance criteria have validation evidence and retain their `P-AC-1` mappings.
 - [x] Original input versions, crosswalk hash, and the limits of the historical database comparison are recorded.
-- [ ] All work areas and deliverables are complete, including the issue-level audit reference.
+- [x] All work areas and deliverables are complete, including the issue-level audit reference.
 - [x] Required local link and path checks pass.
 - [x] The modified generator's default and its refusal to use rewritten inputs have been checked.
-- [ ] Deviations and remaining follow-up are recorded, and no unresolved issue affects the artifact's availability.
+- [x] Deviations and remaining follow-up are recorded, and no unresolved issue affects the artifact's availability. Follow-up: the branch has no pull request yet; the issue link is pinned to a commit so it stays valid until the file reaches `dev`.
 
 ## Risks And Open Questions
 
 - The Git-ignored staging dump is available only in this checkout. Arrange appropriate access before another environment relies on `V-3`; do not commit the dump.
 - The historical record does not include input hashes or the original scratch query output. The preserved inputs reproduce the crosswalk, and the dump comparison is a separate check; neither proves the exact bytes or database contents used by the earlier comparison.
-- The issue still names the old path. Publication and an issue edit need separate authorization; until then the original issue-level audit-reference task remains open.
+- Resolved 2026-12-06: the issue now links to the crosswalk at commit `d6cf995`. A pull request into `dev` is still pending, and the link should be checked if the branch history is rewritten.
