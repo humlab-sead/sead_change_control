@@ -25,11 +25,15 @@ ifeq ($(target_databases),ALL)
 target_databases := staging production
 endif
 
+# Targets that only read repository files do not need the database password.
+password_free_goals := help claude-rules check-claude-rules
+ifneq ($(filter-out $(password_free_goals),$(or $(MAKECMDGOALS),help)),)
 include .env
 export SQITCH_PASSWORD
 
 ifndef SQITCH_PASSWORD
-	$(error SQITCH_PASSWORD is not set)
+$(error SQITCH_PASSWORD is not set)
+endif
 endif
 
 apa:
