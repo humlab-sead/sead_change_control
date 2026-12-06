@@ -4,4 +4,4 @@ Decision documents for proposed changes. Investigation records and implementatio
 
 | Proposal | Status | Decision summary |
 | --- | --- | --- |
-| [Realign Bugs site IDs across existing and rebuilt SEAD databases](./BUGS_SITE_ID_REALIGNMENT/BUGS_SITE_ID_REALIGNMENT.md) | Proposed | Review the three-track correction, including the exception for editing a released import payload. |
+| [Realign Bugs site IDs across existing and rebuilt SEAD databases](./REALIGN_BUGS_SITE_IDS/REALIGN_BUGS_SITE_IDS.md) | Proposed | Review the three-track correction, including the exception for editing a released import payload. |
