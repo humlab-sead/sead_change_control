@@ -55,6 +55,7 @@ Changes to dendrochronology data
 Changes to BugsCEP data
 
 - 20231211_DML_SUBMISSION_BUGS_20231219_COMMIT: A full import of BugsCEP database dated 2023-12-19 ([#162](https://github.com/humlab-sead/sead_change_control/issues/162)).
+- Repository correction (not a deployment), approved on 2026-12-06 as an exception to the rule that released change requests are not edited: the released 2023 Bugs import payload was rewritten using the reviewed `site_id_map.tsv` crosswalk to restore 2019 site IDs for shared source keys. A corrected `bugs_trace` snapshot is provided for future import generation; databases that already applied the released payload require the separate corrective change request ([#460](https://github.com/humlab-sead/sead_change_control/issues/460)).
 - 20220916_DDL_RESULTS_CHRONOLOGY: Adds chronology dating data to BugsCEP physical samples ([#17](https://github.com/humlab-sead/sead_change_control/issues/17), [#248](https://github.com/humlab-sead/sead_change_control/issues/248)).
 - 20200422_DML_UPDATE_BUGS_REFERENCES_YEAR ([#69](https://github.com/humlab-sead/sead_change_control/issues/69), update of erroneous year in BugsCEP references).
 - 20200316_DDL_BUGS_ECOCODE_GEOJSON Moved to ([#64](https://github.com/humlab-sead/sead_change_control/issues/64), @2023-12 since it is dependent on 20231211_DML_SUBMISSION_BUGS_20231219_COMMIT)

@@ -129,3 +129,6 @@ nx*
 .vscode/mcp.json
 nohup.out
 transfer_database
+
+docs/investigations/site-identity-mismatch/data
+docs/proposals/REALIGN_BUGS_SITE_IDS/data/sead_staging.sql*

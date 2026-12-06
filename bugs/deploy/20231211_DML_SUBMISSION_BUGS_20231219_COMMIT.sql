@@ -9,6 +9,13 @@
   Approver
   Idempotent    Yes
   Notes
+    The released payload was corrected to restore the 2019 site assignments for shared Bugs source keys.
+    The mapping is documented in docs/proposals/REALIGN_BUGS_SITE_IDS/data/site_id_map.tsv.
+    This corrects the payload of a released change request; it does not change databases that already applied it.
+    The companion .dcomp files are dbForge Data Compare project files. Both .dcomp files and both .xls files
+    are historical comparison output and were not regenerated.
+    New full-import generations must start from the corrected bugs_trace_ledger.sql.gz snapshot in
+    bugs/deploy/20261030_DML_REALIGN_BUGS_SITE_IDS/, or a database with that corrected ledger, never an empty ledger.
 *****************************************************************************************************************/
 
 set client_encoding = 'UTF8';
