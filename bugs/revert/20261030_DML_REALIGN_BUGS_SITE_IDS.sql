@@ -30,12 +30,16 @@ BEGIN
     FROM (
         SELECT m.bugs_identifier
         FROM site_id_map m
-        LEFT JOIN public.tbl_sites s USING (bugs_identifier)
+        LEFT JOIN bugs_import.bugs_trace bt
+            ON bt.bugs_identifier = m.bugs_identifier
+            AND bt.bugs_table = 'TSite'
+            AND bt.sead_table = 'tbl_sites'
+        LEFT JOIN public.tbl_sites s ON s.site_id = bt.sead_reference_id
         GROUP BY m.bugs_identifier, m.new_id
-        HAVING count(s.site_id) <> 1 OR bool_or(s.site_id <> m.new_id)
+        HAVING count(bt.bugs_trace_id) <> 1 OR count(s.site_id) <> 1 OR bool_or(bt.sead_reference_id <> m.new_id)
     ) AS invalid;
     IF v_invalid_sites <> 0 THEN
-        RAISE EXCEPTION 'Expected every mapped site row to be in the realigned state; invalid keys: %',
+        RAISE EXCEPTION 'Expected every mapped site and ledger link to be in the realigned state; invalid keys: %',
             v_invalid_sites;
     END IF;
 
@@ -54,14 +58,14 @@ BEGIN
         JOIN bugs_import._site_id_realign_20261030_state saved USING (bugs_identifier)
         JOIN public.tbl_sites other_site ON other_site.site_id = saved.original_site_id
         WHERE saved.original_site_id <> m.new_id
-            AND other_site.bugs_identifier IS DISTINCT FROM saved.bugs_identifier
     ) THEN
         RAISE EXCEPTION 'A saved site_id is occupied by a different site; refusing to revert';
     END IF;
 
     SELECT count(*) INTO v_trace_rows
     FROM bugs_import.bugs_trace
-    WHERE sead_table = 'tbl_sites';
+    WHERE bugs_table = 'TSite'
+        AND sead_table = 'tbl_sites';
     IF v_trace_rows <> v_map_rows THEN
         RAISE EXCEPTION 'Expected % tbl_sites trace rows, found %', v_map_rows, v_trace_rows;
     END IF;
@@ -72,6 +76,7 @@ BEGIN
         FROM site_id_map m
         LEFT JOIN bugs_import.bugs_trace bt
             ON bt.bugs_identifier = m.bugs_identifier
+            AND bt.bugs_table = 'TSite'
             AND bt.sead_table = 'tbl_sites'
         GROUP BY m.bugs_identifier, m.new_id
         HAVING count(bt.bugs_trace_id) <> 1
@@ -125,8 +130,7 @@ BEGIN
         SET site_id = -m.new_id
         FROM site_id_map m
         JOIN bugs_import._site_id_realign_20261030_state saved USING (bugs_identifier)
-        WHERE s.bugs_identifier = m.bugs_identifier
-            AND s.site_id = m.new_id
+        WHERE s.site_id = m.new_id
             AND saved.original_site_id <> m.new_id;
 
         FOREACH v_child_table IN ARRAY ARRAY[
@@ -150,8 +154,7 @@ BEGIN
         SET site_id = saved.original_site_id
         FROM site_id_map m
         JOIN bugs_import._site_id_realign_20261030_state saved USING (bugs_identifier)
-        WHERE s.bugs_identifier = m.bugs_identifier
-            AND s.site_id = -m.new_id
+        WHERE s.site_id = -m.new_id
             AND saved.original_site_id <> m.new_id;
 
         FOREACH v_child_table IN ARRAY ARRAY[
@@ -176,6 +179,7 @@ BEGIN
     SET sead_reference_id = saved.original_trace_reference_id
     FROM bugs_import._site_id_realign_20261030_state saved
     WHERE bt.bugs_identifier = saved.bugs_identifier
+        AND bt.bugs_table = 'TSite'
         AND bt.sead_table = 'tbl_sites'
         AND bt.sead_reference_id IS DISTINCT FROM saved.original_trace_reference_id;
 END

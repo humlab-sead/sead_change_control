@@ -22,29 +22,39 @@ BEGIN
         RAISE EXCEPTION 'Expected 1410 active site mappings, found %', v_map_rows;
     END IF;
 
+    -- tbl_sites has no Bugs key column. A site row is found through its ledger link:
+    -- bugs_table = 'TSite', sead_table = 'tbl_sites', and sead_reference_id = site_id.
     SELECT count(*) INTO v_invalid_sites
     FROM (
         SELECT m.bugs_identifier
         FROM site_id_map m
-        LEFT JOIN public.tbl_sites s USING (bugs_identifier)
+        LEFT JOIN bugs_import.bugs_trace bt
+            ON bt.bugs_identifier = m.bugs_identifier
+            AND bt.bugs_table = 'TSite'
+            AND bt.sead_table = 'tbl_sites'
+        LEFT JOIN public.tbl_sites s ON s.site_id = bt.sead_reference_id
         GROUP BY m.bugs_identifier
-        HAVING count(s.site_id) <> 1
+        HAVING count(bt.bugs_trace_id) <> 1 OR count(s.site_id) <> 1
     ) AS invalid;
     IF v_invalid_sites <> 0 THEN
-        RAISE EXCEPTION 'Expected exactly one site row for every mapping key; invalid keys: %', v_invalid_sites;
+        RAISE EXCEPTION 'Expected exactly one ledger link and one site row for every mapping key; invalid keys: %', v_invalid_sites;
     END IF;
 
-    SELECT bool_and(s.site_id = m.old_id), bool_and(s.site_id = m.new_id)
+    SELECT bool_and(bt.sead_reference_id = m.old_id), bool_and(bt.sead_reference_id = m.new_id)
     INTO v_old_state, v_realigned_state
     FROM site_id_map m
-    JOIN public.tbl_sites s USING (bugs_identifier);
+    JOIN bugs_import.bugs_trace bt
+        ON bt.bugs_identifier = m.bugs_identifier
+        AND bt.bugs_table = 'TSite'
+        AND bt.sead_table = 'tbl_sites';
     IF v_old_state IS NOT TRUE AND v_realigned_state IS NOT TRUE THEN
         RAISE EXCEPTION 'Mapped site rows are neither all in the original nor all in the realigned state';
     END IF;
 
     SELECT count(*) INTO v_trace_rows
     FROM bugs_import.bugs_trace
-    WHERE sead_table = 'tbl_sites';
+    WHERE bugs_table = 'TSite'
+        AND sead_table = 'tbl_sites';
     IF v_trace_rows <> v_map_rows THEN
         RAISE EXCEPTION 'Expected % tbl_sites trace rows, found %', v_map_rows, v_trace_rows;
     END IF;
@@ -55,6 +65,7 @@ BEGIN
         FROM site_id_map m
         LEFT JOIN bugs_import.bugs_trace bt
             ON bt.bugs_identifier = m.bugs_identifier
+            AND bt.bugs_table = 'TSite'
             AND bt.sead_table = 'tbl_sites'
         GROUP BY m.bugs_identifier, m.old_id, m.new_id
         HAVING count(bt.bugs_trace_id) <> 1
