@@ -58,7 +58,7 @@ No separate Phase 4 data or output artifact was found in the investigation direc
   - **Implementation:** Confirm the source approval, payload commit, candidate paths, and current crosswalk fingerprint.
   - **Constraints:** The note is not proof of deployment or of completed Phase 3 validation.
   - **Validation:** `V-1`.
-- [ ] `T1.2` **Change:** Record the approved exception with the current mapping source in the issue and release notes.
+- [ ] `T1.2` **Change:** Record the approved exception with the current mapping source in the issue and release notes. **Progress 2026-12-06:** with the user's permission, issue #460 now records the approved exception, the current crosswalk path, and the need for Track B (links pinned to commit `71dcbdf`). Still open: review and commit the uncommitted wrapper note and release note so all three records agree.
   - **Target:** Issue #460, `docs/RELEASE-NOTES.md`, and the 2023 wrapper note.
   - **Current → required:** Issue and release notes describe the correction without explicitly recording approval; the issue still names the former crosswalk location.
   - **Implementation:** With permission to edit the issue, identify the approved exception, corrected payload, current crosswalk path, and need for Track B on already-applied databases. Keep the wrapper, issue, and release note consistent.
@@ -108,13 +108,13 @@ No separate Phase 4 data or output artifact was found in the investigation direc
   - **Implementation:** Stream and compare the complete trace INSERT statements; check the snapshot's gzip integrity and fingerprint.
   - **Constraints:** A file comparison is not a restore or a comparison with the Track B database.
   - **Validation:** `V-3`.
-- [ ] `T3.2` **Change:** Publish the validated snapshot and crosswalk with the corrective change.
+- [ ] `T3.2` **Change:** Publish the validated snapshot and crosswalk with the corrective change. **Progress 2026-12-06:** the branch was pushed (commit `71dcbdf`), so the validated snapshot and crosswalk are available at that commit. They are not yet on `dev`; publication through a pull request is still open.
   - **Target:** `bugs/deploy/20261030_DML_REALIGN_BUGS_SITE_IDS/bugs_trace_ledger.sql.gz` and `docs/proposals/REALIGN_BUGS_SITE_IDS/data/site_id_map.tsv`.
   - **Current → required:** Both files are tracked locally; Phase 3 has not accepted the snapshot.
   - **Implementation:** After Phase 3 acceptance, make the exact validated files available at a repository reference accessible to reviewers and future import operators, using a separately approved publication workflow.
   - **Constraints:** Keep the snapshot with the change request; do not publish the unvalidated draft as an approved baseline or infer permission to commit or push.
   - **Validation:** `V-4`, `V-5`, `V-6`.
-- [ ] `T3.3` **Change:** Make the import instructions identify the published baseline and restore risks.
+- [ ] `T3.3` **Change:** Make the import instructions identify the published baseline and restore risks. **Progress 2026-12-06:** with the user's permission, issue #162 step 3 now warns that the restore truncates the ledger, restricts it to the temporary copy, and links the validated snapshot and crosswalk at commit `71dcbdf`. Still open: the Track B header note.
   - **Target:** Issue #162 and the Track B header; issue #460 for the final artifact reference.
   - **Current → required:** The issue already gives a restore command for an unvalidated snapshot; the header describes the intended baseline.
   - **Implementation:** With permission to edit the issues, warn that the current draft is unvalidated and that restoring it truncates the existing ledger. After publication, identify the validated snapshot and crosswalk, require a compatible target and separately authorized operator, and retain the instruction not to start from an empty ledger.
@@ -194,9 +194,9 @@ The snapshot gzip SHA-256 is `83dc962c9914c4ff05862d8221e8cdc114779007177652c35d
 
 | Area | Status | Dependencies | Notes |
 | --- | --- | --- | --- |
-| 1 — Exception record | In progress | Approval; issue-edit permission | Approval and local notes exist; issue and release notes need explicit approval and the current mapping path. |
+| 1 — Exception record | In progress | Approval; issue-edit permission | Issue #460 updated 2026-12-06. The wrapper note and release note are still uncommitted. |
 | 2 — Corrective change | Done | Phase 3 correction and accepted two-state validation | Corrected and validated in both starting states; hashes match Phase 3. |
-| 3 — Import baseline | Blocked | Accepted Phase 3 comparison; issue-edit and publication permission | Snapshot INSERT statements match the payload, but the snapshot is unvalidated; the published issue already references it. |
+| 3 — Import baseline | In progress | Accepted Phase 3 comparison; issue-edit and publication permission | Snapshot validated in Phase 3 and pushed at `71dcbdf`; issue #162 updated 2026-12-06. Pull request to `dev` and the Track B header note are open. |
 | 4 — Final acceptance | In progress | Areas 1–3; accepted Phase 3 results | `V-6` and `V-7` pass. `T4.3` stays open until the issue and release-note records exist. |
 
 ## Definition Of Done
@@ -213,6 +213,6 @@ The snapshot gzip SHA-256 is `83dc962c9914c4ff05862d8221e8cdc114779007177652c35d
 ## Risks And Open Questions
 
 - **Pending permission (2026-12-06):** Phase 3 is complete, so the validation blocker is resolved. Editing issues #460 and #162 and publishing the snapshot still need the user's explicit permission.
-- **Published instruction references a draft:** Issue #162 already describes restoring an unvalidated snapshot that truncates the ledger. An authorized issue update should warn readers until a validated snapshot is published.
+- **Published instruction (updated 2026-12-06):** issue #162 step 3 now warns about the destructive restore and links the validated snapshot at commit `71dcbdf`. The link should be revisited once the files reach `dev`.
 - **Released-history exception:** If approval is withdrawn, stop and decide the disposition of the committed Track A rewrite before replanning; do not silently switch to a corrective-only approach.
 - **Gzip reproduction (resolved 2026-12-06):** the user accepted the verified SQL content and fixed gzip headers as sufficient (Phase 2). Byte reproduction was not achieved.
