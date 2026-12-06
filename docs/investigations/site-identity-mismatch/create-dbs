@@ -3,8 +3,8 @@
 # Creates the three scratch databases used by the site-ID realignment plan.
 #
 # Reads .env in this folder for PGUSER and PGPORT. The staging dump in
-# data/sead_staging.sql.gz is reused across runs; pass --refresh to re-dump the
-# source database first.
+# ../../proposals/REALIGN_BUGS_SITE_IDS/data/sead_staging.sql.gz is reused across
+# runs; pass --refresh to re-dump the source database first.
 #
 # Each scratch database is compared against the source database after the load,
 # so an incomplete restore fails here instead of later, during change-request
@@ -22,8 +22,8 @@ if [ -f .env ]; then
 fi
 
 readonly source_db=sead_staging
-readonly dump_sql=data/sead_staging.sql
-readonly dump_gzip=data/sead_staging.sql.gz
+readonly dump_sql=../../proposals/REALIGN_BUGS_SITE_IDS/data/sead_staging.sql
+readonly dump_gzip=../../proposals/REALIGN_BUGS_SITE_IDS/data/sead_staging.sql.gz
 readonly scratch_dbs=(
     sead_staging_validation
     sead_staging_corrected_payload
