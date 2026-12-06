@@ -4,9 +4,9 @@
 
 **Goal:** Establish that the candidate payload, corrective change request, and ledger snapshot produce the same mapping in isolated databases.
 
-**Plan readiness:** Complete apart from the authorization confirmation described in the phase status. Track B was corrected and tested in a scratch container; the earlier Track A replay database was inspected read-only.
+**Plan readiness:** Complete. Track B was corrected and tested in a scratch container; the earlier Track A replay database was inspected read-only.
 
-**Phase status:** All tasks and acceptance criteria have evidence as of 2026-12-06 ([PHASE_3_VALIDATION.md](./data/PHASE_3_VALIDATION.md)). The plan stays open on one point: the user must confirm whether issue #460's statement is an adequate authorization record for the earlier `sead_staging_phase_3_2` writes.
+**Phase status:** Complete on 2026-12-06. All tasks and acceptance criteria have evidence ([PHASE_3_VALIDATION.md](./data/PHASE_3_VALIDATION.md)). The user accepted issue #460's statement as the authorization record for the earlier `sead_staging_phase_3_2` writes.
 
 **Sources:** [Approved proposal](./REALIGN_BUGS_SITE_IDS.md), [Phase 3](./REALIGN_BUGS_SITE_IDS_PHASE_PLAN.md#phase-3-validate-the-candidate-correction), [Phase 2 task plan](./REALIGN_BUGS_SITE_IDS_PHASE_2_TASK_PLAN.md), and the [earlier Phase 3 checklist](../../investigations/site-identity-mismatch/realignment-plan.md#phase-3--validate-before-touching-sqitch).
 
@@ -232,12 +232,12 @@ These identify the candidates inspected for this plan. Recalculate before testin
 - [x] All three phase acceptance criteria have attributable implementation and validation evidence. All three have evidence as of 2026-12-06.
 - [x] Current static payload checks, embedded-map comparison, and snapshot integrity are recorded with candidate hashes.
 - [x] Historical replay results are recovered or the missing assertions are covered by separately approved tests. The earlier replay database was inspected read-only; its original commands and output were not recovered.
-- [ ] Every scratch write and recovery operation has a named target, explicit authorization, and a permitted operator. *Open: the container tests were approved by the user for this session. For the earlier `sead_staging_phase_3_2` writes, only the statement in issue #460 that they were separately authorized exists; the user has not yet confirmed that this is enough.*
+- [x] Every scratch write and recovery operation has a named target, explicit authorization, and a permitted operator. *Resolved 2026-12-06: the user accepted issue #460's statement as the authorization record for the earlier `sead_staging_phase_3_2` writes.*
 - [x] The Track B predicate discrepancy is corrected and non-site ledger preservation is verified.
 - [x] Track B apply, verify, and revert pass in both starting states, including rejection, orphan, FK, and sequence checks.
 - [x] The restored Track C ledger matches Track B's site links and preserves original non-site rows and trace IDs.
-- [x] The validation record and task tracker are complete, and deviations and follow-up are documented. Follow-up: confirm the authorization record below.
-- [ ] No unresolved question affects Phase 3 correctness, validation, or authorization. *Open: depends on the authorization item above.*
+- [x] The validation record and task tracker are complete, and deviations and follow-up are documented.
+- [x] No unresolved question affects Phase 3 correctness, validation, or authorization. *Resolved 2026-12-06.*
 
 ## Risks And Open Questions
 
