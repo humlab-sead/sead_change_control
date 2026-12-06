@@ -15,6 +15,7 @@ DECLARE
     v_child_table text;
     v_orphan_count bigint;
     v_sequence_value bigint;
+    v_sequence_called boolean;
     v_max_site_id bigint;
 BEGIN
     SELECT count(*) INTO v_map_rows FROM site_id_map;
@@ -104,10 +105,15 @@ BEGIN
         END IF;
     END LOOP;
 
-    EXECUTE 'SELECT last_value FROM public.tbl_sites_site_id_seq' INTO v_sequence_value;
+    -- When is_called is false, the next value is last_value itself, so the last value handed out is one lower.
+    EXECUTE 'SELECT last_value, is_called FROM public.tbl_sites_site_id_seq' INTO v_sequence_value, v_sequence_called;
+    IF NOT v_sequence_called THEN
+        v_sequence_value := v_sequence_value - 1;
+    END IF;
     SELECT max(site_id) INTO v_max_site_id FROM public.tbl_sites;
     IF v_sequence_value <> v_max_site_id THEN
-        RAISE EXCEPTION 'tbl_sites_site_id_seq is %, but max(site_id) is %', v_sequence_value, v_max_site_id;
+        RAISE EXCEPTION 'tbl_sites_site_id_seq has handed out %, but max(site_id) is % (is_called = %)',
+            v_sequence_value, v_max_site_id, v_sequence_called;
     END IF;
 
     IF v_old_state THEN

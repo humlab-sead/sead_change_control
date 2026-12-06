@@ -18,13 +18,7 @@
     The marker table stores the pre-apply site and trace IDs for the paired revert and is removed by revert/.
 *****************************************************************************************************************/
 
-DO $$ BEGIN
-    PERFORM sead_utility.set_fk_is_deferrable('public', true, false);
-END $$ LANGUAGE plpgsql;
-
 BEGIN;
-
-SET CONSTRAINTS ALL DEFERRED;
 
 \ir 20261030_DML_REALIGN_BUGS_SITE_IDS/site_id_map.sql
 
@@ -131,6 +125,14 @@ BEGIN
     END IF;
 END
 $$ LANGUAGE plpgsql;
+
+-- Foreign keys are made deferrable only after the checks pass, inside this transaction,
+-- so a rejected or failed deploy leaves them unchanged.
+DO $$ BEGIN
+    PERFORM sead_utility.set_fk_is_deferrable('public', true, false);
+END $$ LANGUAGE plpgsql;
+
+SET CONSTRAINTS ALL DEFERRED;
 
 CREATE TABLE bugs_import._site_id_realign_20261030_state (
     bugs_identifier text PRIMARY KEY,
