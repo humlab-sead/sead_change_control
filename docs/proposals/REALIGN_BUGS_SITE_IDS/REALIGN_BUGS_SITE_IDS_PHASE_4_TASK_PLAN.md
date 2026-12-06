@@ -4,18 +4,18 @@
 
 **Goal:** Make the three validated tracks reviewable and ready for authorized staging.
 
-**Plan readiness:** Blocked. Phase 3 has no accepted database validation results, and the approved released-history exception has not been explicitly recorded in issue #460 and the release notes. The Track B draft omits a required ledger predicate and references a nonexistent site-table column; both must be corrected and validated before finalization.
+**Plan readiness:** Phase 3 is complete, and the Track B predicate and site-lookup problems are corrected and validated. The remaining tasks (`T1.2`, `T3.2`, `T3.3`, `T4.3`) need permission to edit issues #460 and #162 and to publish the snapshot.
 
-**Phase status:** In progress. The payload rewrite, change-request drafts, ledger snapshot, and parts of the documentation exist, but none of the four phase acceptance criteria is complete.
+**Phase status:** In progress. As of 2026-12-06, `PH4-AC-2` and `PH4-AC-4` have evidence. `PH4-AC-1` needs the approval recorded in issue #460 and the release notes; `PH4-AC-3` needs the validated snapshot published and issue #162 updated.
 
 **Sources:** [Approved proposal](./REALIGN_BUGS_SITE_IDS.md), [Phase 4](./REALIGN_BUGS_SITE_IDS_PHASE_PLAN.md#phase-4-finalize-the-sqitch-deliverables), [Phase 2 task plan](./REALIGN_BUGS_SITE_IDS_PHASE_2_TASK_PLAN.md), [Phase 3 task plan](./REALIGN_BUGS_SITE_IDS_PHASE_3_TASK_PLAN.md), and the [earlier Phase 4 checklist](../../investigations/site-identity-mismatch/realignment-plan.md#phase-4--wire-into-sqitch).
 
 **Acceptance criteria:**
 
 - [ ] `PH4-AC-1` (from `P-AC-2`): The released-history exception is explicitly approved and recorded with the corrected payload and its mapping source. Evidence: `T1.1`, `T1.2`, `V-1`.
-- [ ] `PH4-AC-2` (from `P-AC-3`): The Bugs change request includes deploy, verify, and revert behavior for both starting states and is linked to issue #460. Evidence: `T2.1`, `T2.2`, `T4.2`, `V-2`, `V-4`, `V-6`.
+- [x] `PH4-AC-2` (from `P-AC-3`): The Bugs change request includes deploy, verify, and revert behavior for both starting states and is linked to issue #460. Evidence: `T2.1`, `T2.2`, `T4.2`, `V-2`, `V-4`, `V-6`. *Evidence 2026-12-06: `V-2`, `V-4`, `V-6`.*
 - [ ] `PH4-AC-3` (from `P-AC-4`): The published ledger snapshot and import-generation instructions identify the approved site links and the validated baseline. Evidence: `T3.1`, `T3.2`, `T3.3`, `T4.2`, `V-3`–`V-6`.
-- [ ] `PH4-AC-4` (from `P-AC-2`, `P-AC-3`, `P-AC-4`): The finalized payloads, change request, and snapshot are the artifacts validated in Phase 3, or changes made afterward are revalidated. Evidence: `T4.1`, `T4.2`, `T4.3`, `V-4`, `V-6`, `V-7`.
+- [x] `PH4-AC-4` (from `P-AC-2`, `P-AC-3`, `P-AC-4`): The finalized payloads, change request, and snapshot are the artifacts validated in Phase 3, or changes made afterward are revalidated. Evidence: `T4.1`, `T4.2`, `T4.3`, `V-4`, `V-6`, `V-7`. *Evidence 2026-12-06: `V-4`, `V-6`, `V-7`; `T4.3` records the remaining open items.*
 
 The approved proposal does not authorize database writes, staging or production deployment, issue edits, commits, or pushes. The [repository agent rules](../../../AGENTS.md) prohibit agents from writing to the database; a permitted operator must perform separately approved scratch operations.
 
@@ -83,7 +83,7 @@ No separate Phase 4 data or output artifact was found in the investigation direc
   - **Implementation:** Parse the Sqitch plan entry and use the recorded Phase 3 map comparison.
   - **Constraints:** These checks do not establish deploy, verify, or revert behavior.
   - **Validation:** `V-2`.
-- [ ] `T2.2` **Change:** Finalize the Phase 3-validated Track B artifacts.
+- [x] `T2.2` **Change:** Finalize the Phase 3-validated Track B artifacts. **Result 2026-12-06:** both predicates are in every `tbl_sites` ledger operation (deploy 7, verify 5, revert 4), the site lookup uses the ledger link, and the hashes match the inputs tested in Phase 3 ([PHASE_3_VALIDATION.md](./data/PHASE_3_VALIDATION.md)). The plan entry is issue-linked to #460 and was not regenerated.
   - **Target:** Existing Track B deploy, verify, revert, embedded map, and `bugs/sqitch.plan`.
   - **Current → required:** The draft lacks the approved two-field ledger filter and its database behavior is untested.
   - **Implementation:** Use the corrected candidate and accepted Phase 3 results. Confirm both ledger predicates, all dependent tables, collision handling, original-state apply, already-realigned no-op, verification, revert, sequence behavior, and the issue-linked plan entry.
@@ -139,7 +139,7 @@ No separate Phase 4 data or output artifact was found in the investigation direc
   - **Implementation:** Compare tracked changes and non-ignored untracked paths with the pre-rewrite baseline.
   - **Constraints:** The check covers this branch and worktree relative to that commit, not earlier repository history.
   - **Validation:** `V-7`.
-- [ ] `T4.2` **Change:** Match final artifacts to accepted Phase 3 inputs.
+- [x] `T4.2` **Change:** Match final artifacts to accepted Phase 3 inputs. **Result 2026-12-06:** all nine inputs match the Phase 3 record (`V-6`); only the wrapper differs, by its uncommitted comment note.
   - **Target:** Phase 3 validation record and final crosswalk, wrapper, payloads, Track B scripts/map, and snapshot.
   - **Current → required:** Candidate fingerprints exist, but Phase 3 database results are not accepted.
   - **Implementation:** Recalculate SHA-256 for all nine Phase 3 inputs; compare each with the inputs recorded for the accepted checks. If an artifact changed, rerun the affected Phase 3 checks and record their results before accepting it.
@@ -170,11 +170,11 @@ Commands below run from the `sead_change_control` repository root. No database w
 | ID | Check and method | Covers | Expected result | Baseline |
 | --- | --- | --- | --- | --- |
 | `V-1` | Compare the proposal approval and current crosswalk path with issue #460, the 2023 wrapper, and release notes; run `git diff --check -- bugs/deploy/20231211_DML_SUBMISSION_BUGS_20231219_COMMIT.sql docs/RELEASE-NOTES.md`. | `PH4-AC-1` | Approval, mapping source, released-history exception, and deployment status agree; tracked-file whitespace check passes. | **Partial:** approval is in the proposal; issue and release notes do not explicitly record it, and the issue has the old path. Whitespace check passed on 2026-12-06. |
-| `V-2` | Run `/usr/bin/sqitch --no-pager plan -C bugs --change-pattern '^20261030_DML_REALIGN_BUGS_SITE_IDS$'`; compare the embedded map and both ledger predicates using Phase 3 `V-3`. Review the deploy, verify, and revert scripts and issue linkage. | `PH4-AC-2` | One plan entry links #460, 1,410 map tuples match, and every site-link selection/update uses both predicates. | **Partial:** plan parsing and map comparison passed; deploy, verify, and revert omit `bugs_table = 'TSite'`. The default `sqitch` wrapper failed to start its container here; `/usr/bin/sqitch` parsed the plan successfully. |
+| `V-2` | Run `/usr/bin/sqitch --no-pager plan -C bugs --change-pattern '^20261030_DML_REALIGN_BUGS_SITE_IDS$'`; compare the embedded map and both ledger predicates using Phase 3 `V-3`. Review the deploy, verify, and revert scripts and issue linkage. | `PH4-AC-2` | One plan entry links #460, 1,410 map tuples match, and every site-link selection/update uses both predicates. | **Pass, 2026-12-06:** `/usr/bin/sqitch` shows one plan entry linked to #460; the embedded map matches (Phase 3 `T2.1`); every `tbl_sites` ledger selection and update uses both predicates (deploy 7, verify 5, revert 4); the Track B scripts behave correctly in both starting states ([PHASE_3_VALIDATION.md](./data/PHASE_3_VALIDATION.md)). |
 | `V-3` | Stream raw lines from each `INSERT INTO bugs_import.bugs_trace(` header through its terminating semicolon in the corrected `bugs_import.sql.gz` and snapshot; compare statement count, byte count, and SHA-256. Run `gzip -t bugs/deploy/20261030_DML_REALIGN_BUGS_SITE_IDS/bugs_trace_ledger.sql.gz`. | `PH4-AC-3` | All trace INSERT bytes match and the snapshot gzip is intact. | **Pass, file comparison only:** 530 statements and 159,061,311 bytes in each stream; SHA-256 `383fee24937299ca1d926f4768a21557333a205c3bc375b2cf2525af8e136635`. Gzip integrity passed on 2026-12-06. |
-| `V-4` | Review the accepted Phase 3 record for `PH3-AC-1`–`PH3-AC-3` and its `V-5`–`V-7` results, including target approvals, input hashes, both Track B states, independent ID checks, revert, snapshot restore, unrelated rows, and trace IDs. | `PH4-AC-2`–`PH4-AC-4` | All three criteria have attributable passing results for the final inputs; a successful verify alone is not sufficient. | **Not passed:** detailed historical replay evidence and the Track B/C database checks are missing. |
+| `V-4` | Review the accepted Phase 3 record for `PH3-AC-1`–`PH3-AC-3` and its `V-5`–`V-7` results, including target approvals, input hashes, both Track B states, independent ID checks, revert, snapshot restore, unrelated rows, and trace IDs. | `PH4-AC-2`–`PH4-AC-4` | All three criteria have attributable passing results for the final inputs; a successful verify alone is not sufficient. | **Pass for `PH3-AC-1`–`PH3-AC-3`, 2026-12-06:** see [PHASE_3_VALIDATION.md](./data/PHASE_3_VALIDATION.md). The earlier replay database was inspected read-only; Track B and Track C were tested in a scratch container. |
 | `V-5` | Inspect the published repository reference and issue #162 after authorized updates. Confirm snapshot and crosswalk paths and hashes, the validated baseline, target compatibility, and the `TRUNCATE` warning; compare issue #460 and the Track B header. | `PH4-AC-3` | The referenced files are available and match accepted validation; instructions do not present an unvalidated or destructive restore as safe by default. | **Not passed:** issue #162 references the unvalidated snapshot; publication and validation are pending. |
-| `V-6` | Run `sha256sum` on the nine files in the Phase 3 candidate-hash table and compare with accepted Phase 3 inputs. Repeat affected Phase 3 checks when any input differs, and review the final plan entry. | `PH4-AC-2`–`PH4-AC-4` | Each final input matches its accepted result, or the affected checks pass again against the changed input. | **Not run:** accepted Phase 3 database results do not yet exist. Current candidate hashes are recorded in the Phase 3 task plan. |
+| `V-6` | Run `sha256sum` on the nine files in the Phase 3 candidate-hash table and compare with accepted Phase 3 inputs. Repeat affected Phase 3 checks when any input differs, and review the final plan entry. | `PH4-AC-2`–`PH4-AC-4` | Each final input matches its accepted result, or the affected checks pass again against the changed input. | **Pass, 2026-12-06:** hashes of the nine inputs: crosswalk `8a6430e0d6c849f4…`; payloads `df754e5bcd4a6000…` and `b59ce74f826c82ce…`; Track B deploy `7550c801d2d29a6f…`, verify `2fb8d02c082929dd…`, revert `7441a5443b022290…`; map `4eb30a136c558d37…`; snapshot `83dc962c9914c4ff…`. All equal the inputs in [PHASE_3_VALIDATION.md](./data/PHASE_3_VALIDATION.md). The wrapper has an uncommitted comment-only note (`57aafe5f46495a13…` with the note); its behavior was not changed. |
 | `V-7` | Run `git diff --name-status 799ad5c -- 'bugs/archive/deploy/20200313_*'` and `git ls-files --others --exclude-standard -- 'bugs/archive/deploy/20200313_*'`. | Archive preservation | Both commands produce no paths. | **Pass:** both were empty on 2026-12-06; `799ad5c` is an ancestor of the current commit. |
 
 The snapshot gzip SHA-256 is `83dc962c9914c4ff05862d8221e8cdc114779007177652c35dee9b9af23c8e6a`; the crosswalk SHA-256 is `8a6430e0d6c849f4f0aa0eda16697dec28dbec1e6653c7f785770e242a6f312b`. These fingerprints identify the current drafts, not accepted Phase 3 results.
@@ -195,9 +195,9 @@ The snapshot gzip SHA-256 is `83dc962c9914c4ff05862d8221e8cdc114779007177652c35d
 | Area | Status | Dependencies | Notes |
 | --- | --- | --- | --- |
 | 1 — Exception record | In progress | Approval; issue-edit permission | Approval and local notes exist; issue and release notes need explicit approval and the current mapping path. |
-| 2 — Corrective change | Blocked | Phase 3 correction and accepted two-state validation | Draft files, matching map, and issue-linked plan entry exist; the ledger predicate is missing and the site lookup uses a nonexistent column. |
+| 2 — Corrective change | Done | Phase 3 correction and accepted two-state validation | Corrected and validated in both starting states; hashes match Phase 3. |
 | 3 — Import baseline | Blocked | Accepted Phase 3 comparison; issue-edit and publication permission | Snapshot INSERT statements match the payload, but the snapshot is unvalidated; the published issue already references it. |
-| 4 — Final acceptance | Blocked | Areas 1–3; accepted Phase 3 results | Archive baseline passes; no final artifact-to-validation comparison is possible yet. |
+| 4 — Final acceptance | In progress | Areas 1–3; accepted Phase 3 results | `V-6` and `V-7` pass. `T4.3` stays open until the issue and release-note records exist. |
 
 ## Definition Of Done
 
@@ -212,7 +212,7 @@ The snapshot gzip SHA-256 is `83dc962c9914c4ff05862d8221e8cdc114779007177652c35d
 
 ## Risks And Open Questions
 
-- **Pending validation and permission:** Phase 3 requires named scratch-target approvals, a permitted operator, Track B predicate and site-lookup corrections, and recorded results. These block final acceptance; this task plan does not authorize the operations.
+- **Pending permission (2026-12-06):** Phase 3 is complete, so the validation blocker is resolved. Editing issues #460 and #162 and publishing the snapshot still need the user's explicit permission.
 - **Published instruction references a draft:** Issue #162 already describes restoring an unvalidated snapshot that truncates the ledger. An authorized issue update should warn readers until a validated snapshot is published.
 - **Released-history exception:** If approval is withdrawn, stop and decide the disposition of the committed Track A rewrite before replanning; do not silently switch to a corrective-only approach.
-- **Gzip reproduction:** Phase 2 has not established how to reproduce the compressed bytes. Record its resolution or remaining limitation without treating gzip integrity as proof of reproducibility.
+- **Gzip reproduction (resolved 2026-12-06):** the user accepted the verified SQL content and fixed gzip headers as sufficient (Phase 2). Byte reproduction was not achieved.
