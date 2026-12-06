@@ -23,7 +23,7 @@ The plan covers the crosswalk, corrected payload, corrective change request, led
 - Issue [#460](https://github.com/humlab-sead/sead_change_control/issues/460) records the decision to restore 2019 IDs for shared keys and keep 2023 IDs for the 113 newer keys.
 - The [Phase 1 record](../../investigations/site-identity-mismatch/archive/phase-1-summary.md) reports a completed crosswalk and checks against a staging-derived scratch database. Those results describe the state checked at that time, not every target database.
 - The Phase 2 payload rewrite is committed on the realignment branch. The current issue reports that the 2023 change request was replayed in an explicitly authorized scratch database. It does not establish that all criteria below have been accepted.
-- Track B deploy, verify, revert, and mapping scripts and a Track C ledger snapshot exist as uncommitted drafts. The issue reports that Track B replay/revert and ledger restore/comparison checks are pending. The earlier plan and Phase 1 record contain stale status text.
+- Track B deploy, verify, revert, and mapping scripts, their Sqitch plan entry, and a Track C ledger snapshot are committed drafts. Track B uses a nonexistent site-table column and omits a required ledger predicate; do not deploy it before correction and validation. Track B replay/revert and ledger restore/comparison checks are pending. The earlier plan and Phase 1 record contain stale status text.
 - The proposal and the exception for changing a released payload are approved. Additional scratch writes and staging or production deployment are not authorized by that approval.
 
 ## Phase Plan

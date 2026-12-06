@@ -34,7 +34,7 @@ The same Bugs key `SITE000234` (Glanllynnau) has `site_id = 2278` in the 2019 im
 
 The [crosswalk](./data/site_id_map.tsv) contains 1,415 source keys: 1,410 current sites with distinct target IDs and five historical-only keys with no target ID. It was checked against a staging-derived scratch database; the 2019 target range was unoccupied in that checked database. This does **not** establish the contents of every deployed database.
 
-The two corrected 2023 payloads are committed on the `site-identity-mismatch-realignment` branch. A corrective Bugs change request and a corrected ledger snapshot exist as **uncommitted drafts** in the current checkout. Issue #460 reports an authorized replay of the 2023 change request in one scratch database; it says the corrective change request's two-state replay, revert checks, and ledger comparison remain pending. The [realignment plan](../../investigations/site-identity-mismatch/realignment-plan.md) has stale status and checkboxes and must be reconciled with the branch and issue before it is used as a progress record. Neither staging deployment nor production deployment is authorized.
+The two corrected 2023 payloads are committed on the `site-identity-mismatch-realignment` branch. The corrective Bugs change request, its Sqitch plan entry, and the candidate ledger snapshot are committed drafts, not validated deliverables. The change request references a nonexistent site-table column and omits the required `bugs_table = 'TSite'` ledger filter; do not deploy it before correction and validation. Issue #460 reports an authorized replay of the 2023 change request in one scratch database; the corrective change request's two-state replay, revert checks, and ledger comparison remain pending. The [earlier realignment plan](../../investigations/site-identity-mismatch/realignment-plan.md) is historical; use the phase task plans for current progress. Neither staging deployment nor production deployment is authorized.
 
 ## Proposed Design
 
@@ -74,7 +74,7 @@ Check that the revised payload has unchanged row counts, unique site IDs, matchi
 
 - The 2019 IDs for shared keys and the 2023 IDs for new keys are the recorded mapping decision. The released-history exception is approved; this is not authorization for additional scratch writes or deployment.
 - Preserve non-site `bugs_trace` links, the five absent keys' empty target IDs, the untouched 2020 archive, and a no-op Track B path for fresh builds.
-- Use the phase plan for delivery sequencing, reconciling the earlier plan's outdated checklist with the committed Track A payloads, uncommitted Track B/C drafts, and issue #460.
+- Use the phase plan for delivery sequencing, reconciling the earlier plan's outdated checklist with the committed Track A payloads, draft Track B/C artifacts, and issue #460.
 - Resolve the link/ID-reuse policy by release sign-off, and identify where the import guard runs before the next full Bugs import. Require approval for each named scratch write and for staging deployment; do not infer production approval.
 
 ## Final Recommendation

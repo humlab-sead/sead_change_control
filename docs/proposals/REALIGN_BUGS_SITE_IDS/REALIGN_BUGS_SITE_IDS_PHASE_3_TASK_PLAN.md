@@ -31,7 +31,7 @@ The proposal is approved, but this plan authorizes no database writes, scratch r
 | Track B verify and deploy scripts | Verify accepts either the original or the realigned site-ID state. Deploy changes FK deferrability before its transaction and synchronizes sequences after commit. | A successful verify alone does not prove a successful realignment. Capture independent state assertions and define scratch recovery before any write. |
 | [2023 wrapper](../../../bugs/deploy/20231211_DML_SUBMISSION_BUGS_20231219_COMMIT.sql) and its payload directory | The wrapper includes `public.sql` and `bugs_import.sql`, while this checkout has the `.sql.gz` files, not those uncompressed paths. | Identify the recorded replay preparation or an approved isolated preparation before any new replay. Do not assume the wrapper can run directly from this checkout. |
 | [Scratch setup script](../../investigations/site-identity-mismatch/create-dbs) | It drops and recreates three named databases, can refresh the staging dump, and compares against the source database. All three are restored from the same dump. | Do not run it as a planning check or treat its names as approvals. Separate authorization is required for every database affected and for any dump refresh. |
-| [Draft Track C snapshot](../../../bugs/deploy/20261030_DML_REALIGN_BUGS_SITE_IDS/bugs_trace_ledger.sql.gz) | The untracked gzip passes integrity; its SQL begins with `TRUNCATE TABLE bugs_import.bugs_trace RESTART IDENTITY`. The embedded Track B map matches the 1,410 current crosswalk rows. | Integrity and map equality are static checks, not a restore or a Track B comparison. A restore is destructive and must target an explicitly approved isolated database. |
+| [Draft Track C snapshot](../../../bugs/deploy/20261030_DML_REALIGN_BUGS_SITE_IDS/bugs_trace_ledger.sql.gz) | The candidate gzip passes integrity; its SQL begins with `TRUNCATE TABLE bugs_import.bugs_trace RESTART IDENTITY`. The embedded Track B map matches the 1,410 current crosswalk rows. | Integrity and map equality are static checks, not a restore or a Track B comparison. A restore is destructive and must target an explicitly approved isolated database. |
 
 No separate Phase 3 output artifact was found in the investigation directory. The crosswalk and local Phase 0 dump were already moved to this proposal's `data` directory. The draft ledger and embedded SQL map are operational change-request inputs under `bugs/deploy/`, not investigation outputs; do not move them.
 
@@ -194,7 +194,7 @@ For `V-5`–`V-7`, record counts and cryptographic hashes of ordered, complete c
 
 ### Candidate hashes
 
-These identify the uncommitted candidates inspected for this plan. Recalculate before testing and record new values after any authorized correction.
+These identify the candidates inspected for this plan. Recalculate before testing and record new values after any authorized correction.
 
 | File | SHA-256 |
 | --- | --- |
