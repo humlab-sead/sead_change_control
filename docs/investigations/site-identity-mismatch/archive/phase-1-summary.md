@@ -11,10 +11,10 @@ This record covers Phase 1 of [realignment-plan.md](../realignment-plan.md): bui
 
 ## Deliverables
 
-| File                | Purpose                                                                   |
-|---------------------|---------------------------------------------------------------------------|
-| `build-site-id-map` | Bash entry point. Runs the generator.                                     |
-| `site_id_map.py`    | Parsers, crosswalk rules, and 39 checks. Python 3, standard library only. |
+| File | Purpose |
+| --- | --- |
+| `build-site-id-map` | Bash entry point. Runs the generator. |
+| `site_id_map.py` | Parsers, crosswalk rules, and 39 checks. Python 3, standard library only. |
 | [`site_id_map.tsv`](../../../proposals/REALIGN_BUGS_SITE_IDS/data/site_id_map.tsv) | Generated crosswalk. 1,415 rows, 6 columns, tracked as audit evidence. |
 
 The following commands were run from the investigation directory:
@@ -34,22 +34,22 @@ The 2019 snapshot is a PostgreSQL `COPY` stream with one tab-separated record pe
 
 A site link requires both `bugs_table = 'TSite'` and `sead_table = 'tbl_sites'`.
 
-| Snapshot               | Artefact form                | Rows read | `TSite` → `tbl_sites` links |
-|------------------------|------------------------------|----------:|----------------------------:|
-| 2019 full import       | `COPY` stream, tab separated |   627,666 |                       1,302 |
-| 2020 incremental trace | `INSERT` tuples              |     9,575 |                          17 |
-| 2023 full import       | `INSERT` tuples              |   703,750 |                       1,410 |
+| Snapshot | Artefact form | Rows read | `TSite` → `tbl_sites` links |
+| --- | --- | ---: | ---: |
+| 2019 full import | `COPY` stream, tab separated | 627,666 | 1,302 |
+| 2020 incremental trace | `INSERT` tuples | 9,575 | 17 |
+| 2023 full import | `INSERT` tuples | 703,750 | 1,410 |
 
 The 2020 source was added to the plan's original scope because `id_2020` is a crosswalk column. It also independently confirms the shift the findings describe: the 17 keys assigned `3816–3832` in 2020 appear at `5532–5548` in 2023.
 
 ## Crosswalk composition
 
-| `provenance` |      Rows | `new_id`                                                         |
-|--------------|----------:|------------------------------------------------------------------|
-| `2019`       |     1,297 | The 2019 assignment, in `2101–3402`                              |
-| `2023`       |       113 | The current 2023 assignment, in `5532–5644`                      |
-| `2019-only`  |         5 | Empty. The key has left the source data and is not reintroduced. |
-| **total**    | **1,415** | 1,410 distinct target IDs                                        |
+| `provenance` | Rows | `new_id` |
+| --- | ---: | --- |
+| `2019` | 1,297 | The 2019 assignment, in `2101–3402` |
+| `2023` | 113 | The current 2023 assignment, in `5532–5644` |
+| `2019-only` | 5 | Empty. The key has left the source data and is not reintroduced. |
+| **total** | **1,415** | 1,410 distinct target IDs |
 
 `SITE000234` (Glanllynnau) resolves `2278 → 4412 → 2278`. The five dropped keys are `SITE000988`, `SITE001012`, `SITE001481`, `SITE001493`, and `SITE001494`, at `2891, 2914, 3369, 3381, 3382`. Their old IDs sit inside `2101–3402` and stay vacant rather than being reassigned.
 
@@ -69,13 +69,13 @@ The run performs 39 checks and exits non-zero on any failure:
 
 The crosswalk was loaded into `sead_staging_validation` and compared with the live ledger and site table. Every comparison returned zero:
 
-| Check                                                                   | Result |
-|-------------------------------------------------------------------------|-------:|
-| `map.id_2023` differing from `bugs_import.bugs_trace.sead_reference_id` |      0 |
-| Ledger `TSite` → `tbl_sites` keys missing from the map                  |      0 |
-| `map.id_2023` values without a `tbl_sites` row                          |      0 |
-| `new_id` values already used by another data provider's site            |      0 |
-| `new_id` values occupied by a different current site row                |      0 |
+| Check | Result |
+| --- | ---: |
+| `map.id_2023` differing from `bugs_import.bugs_trace.sead_reference_id` | 0 |
+| Ledger `TSite` → `tbl_sites` keys missing from the map | 0 |
+| `map.id_2023` values without a `tbl_sites` row | 0 |
+| `new_id` values already used by another data provider's site | 0 |
+| `new_id` values occupied by a different current site row | 0 |
 
 The historical run reproduced the file byte for byte. These are the hashes recorded before the generator's output path was changed:
 
