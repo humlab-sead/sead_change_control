@@ -45,7 +45,7 @@ This file is the short operational companion to [.github/copilot-instructions.md
 
 There is a Postgres MCP server
 available for read-only SQL; otherwise use
-`psql -h localhost -p 5432 -U sead_ro -w sead_staging`. **Never write to the database.** The only exception is a disposable scratch database that the user has named and explicitly approved for that task (for example `sead_staging_validation`). Each scratch write needs its own permission, and the read-only role does not cover it. Never write to `sead_staging` or production.
+`psql -h 127.0.0.1 -p 9033 -U sead_ro -w sead_staging`. **Never write to the database.** The only exception is a disposable scratch database that the user has named and explicitly approved for that task (for example `sead_staging_validation`). Each scratch write needs its own permission, and the read-only role does not cover it. Never write to `sead_staging` or production.
 
 ## Subagent Report Format
 
