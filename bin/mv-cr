@@ -59,7 +59,7 @@ do
         ;;
         --tag)
             g_tag="$2";
-            shift;
+            shift 2;
         ;;
         --help|-h)
             usage
@@ -125,17 +125,17 @@ fi
 if [ "$g_update_plan" == "YES" ]; then
 
     if [ ! -z "$g_tag" ]; then
-        cr_line=$(grep -e "$g_change" "$g_from_project/sqitch.plan")
+        cr_line=$(awk -v change="$g_change" '$1 == change' "$g_from_project/sqitch.plan")
         sed -i "/^$g_tag/ i\\$cr_line" "$g_to_project/sqitch.plan"
     else
         echo "" >> "$g_to_project/sqitch.plan"
-        grep -e "$g_change" "$g_from_project/sqitch.plan" >> "$g_to_project/sqitch.plan"
+        awk -v change="$g_change" '$1 == change' "$g_from_project/sqitch.plan" >> "$g_to_project/sqitch.plan"
     fi
 
-    grep -v -e "$g_change" "$g_from_project/sqitch.plan" > "$g_from_project/sqitch.plan.tmp"
+    awk -v change="$g_change" '$1 != change' "$g_from_project/sqitch.plan" > "$g_from_project/sqitch.plan.tmp"
     mv -f "$g_from_project/sqitch.plan.tmp" "$g_from_project/sqitch.plan"
 
-    issue_id=$(get_cr_issue_id "$project" "$g_change")
+    issue_id=$(get_cr_issue_id "$g_to_project" "$g_change")
     if [ ! -z "$issue_id" ]; then
         gh issue comment -b "Issue moved from $g_from_project to $g_to_project." $issue_id
     fi
