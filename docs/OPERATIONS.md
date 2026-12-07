@@ -30,10 +30,25 @@ If a deployment question does not clearly require lower-level commands, start wi
 
 Use narrow status checks when you need to understand the current state before deployment:
 
+`make status` takes the connection as arguments and reads the password from `~/.pgpass`. It checks every project in [projects.txt](../projects.txt):
+
 ```bash
-make status target_databases=staging
-sqitch status --target staging -C general
+make status port=<port> database=<database> user=<user>
 ```
+
+| Argument | Required | Meaning |
+| --- | --- | --- |
+| `port`, `database`, `user` | Yes | The database to check. |
+| `host` | No | Defaults to the full domain name of the machine you run `make` on. Give it when the database is elsewhere. |
+| `projects` | No | One or more projects, for example `projects="general bugs"`. Defaults to all. |
+
+For a single project you can also call Sqitch directly. The repository's `sqitch.conf` defines no named targets, so give the database as a connection URI, without a password:
+
+```bash
+sqitch status --target db:pg://<user>@<host>:<port>/<database> -C general
+```
+
+Run `make help` for the other recipes.
 
 Use the project-local `sqitch.plan` history when tags or expected state look inconsistent.
 

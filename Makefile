@@ -27,21 +27,38 @@ endif
 
 .PHONY: help
 help:
-	@echo "SEAD Change Control recepis:"
+	@echo "SEAD Change Control recipes:"
 	@echo
-	@echo "  make create-staging-from-scratch        Create staging from starting point (sead_master_9)"
+	@echo "Usage: make <recipe> port=<port> database=<database> user=<user> [host=<host>] [projects=\"<project> ...\"]"
 	@echo
-	@echo "  make deploy-staging-to-production       $(RED)DANGER ZONE$(NO_COLOR) Deploy staging to production"
+	@echo "  host      defaults to the full domain name of the machine you run make on"
+	@echo "  projects  defaults to every project in projects.txt"
+	@echo "  The password comes from ~/.pgpass."
+	@echo "  port, database and user are required by every recipe except help, claude-rules and check-claude-rules."
 	@echo
-	@echo "  make status                             Show deploy status for production database and all sqitch projects"
-	@echo "    make status database=<database>       Show deploy status for <database>"
-	@echo "    make status projects=general    		 Show deploy status for project general"
+	@echo "Database:"
+	@echo "  status                               Show deploy status per project"
+	@echo "  deploy-log                           Show the Sqitch deploy log"
+	@echo "  sqitch-verify-all-revisions          Run sqitch verify for each project"
+	@echo "  psql-staging                         Open psql on <database>"
+	@echo "  clearinghouse-initial-data-snapshot  Dump the clearing_house data to a SQL file"
 	@echo
-	@echo "  make claude-rules                       Regenerate .claude/rules from .github/instructions"
-	@echo "  make check-claude-rules                 Fail if .claude/rules is out of date"
+	@echo "Repository and GitHub:"
+	@echo "  claude-rules                         Regenerate .claude/rules from .github/instructions"
+	@echo "  check-claude-rules                   Fail if .claude/rules is out of date"
+	@echo "  tag-all tag=<tag> description=<text> Print the sqitch tag commands for each project (does not run them)"
+	@echo "  show-config                          Show the Sqitch config"
+	@echo "  repos / issues / all-issues          List humlab-sead repositories or issues"
 	@echo
-	@echo "  make show-config                        Show sqitch config"
+	@echo "Documentation and release:"
+	@echo "  documentation                        Sync comments and publish schema docs (fixed: port 5433, sead_staging)"
+	@echo "  tbls-docs                            Show how to install tbls"
+	@echo "  semantic-release-local-tools         Install the release tools"
+	@echo "  semantic-release-dryrun              Try a release without publishing"
+	@echo "  semantic-release                     Update CHANGELOG.md"
 	@echo
+	@echo "Example:"
+	@echo "  make status port=9033 database=sead_staging user=humlab_admin projects=general"
 
 .PHONY: claude-rules check-claude-rules
 # Generates .claude/rules/ from .github/instructions/ (applyTo becomes paths). Edit the sources, never the generated files.
