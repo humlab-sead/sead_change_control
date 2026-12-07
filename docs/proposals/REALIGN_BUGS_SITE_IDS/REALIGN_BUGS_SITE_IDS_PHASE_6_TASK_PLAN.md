@@ -65,13 +65,13 @@
 
 **Tasks:**
 
-- [ ] `T1.1` **Change:** Add the guard script.
+- [x] `T1.1` **Change:** Add the guard script.
   - **Target:** `bin/check_bugs_ledger.py` (**NEW**).
   - **Current → required:** No check → `python3 bin/check_bugs_ledger.py --dbname <db> [--host] [--port] [--username]` exits 0 only when the ledger is approved.
   - **Implementation:** Read `docs/proposals/REALIGN_BUGS_SITE_IDS/data/site_id_map.tsv` and take the rows with a `new_id`; fail unless there are 1,410. Read all `bugs_table = 'TSite'` rows from `bugs_import.bugs_trace` through `psql` with `default_transaction_read_only=on`. Keep the comparison in a function that takes the approved mapping and the ledger rows, so tests need no database. Fail when: there are no `tbl_sites` rows; an approved key has no `tbl_sites` link; a `tbl_sites` link for an approved key has another ID; or the first row of an approved key by `change_date` is not (or is tied with a row that is not) its `tbl_sites` link. Print each failure type with a count and up to ten keys, and exit 1. Exit 2 when the database or file cannot be read.
   - **Constraints:** Standard library only. Read-only. Links for keys outside the crosswalk are allowed. The five 2019-only keys have no approved link and are not required.
   - **Validation:** `V-1`, `V-2`.
-- [ ] `T1.2` **Change:** Test the guard.
+- [x] `T1.2` **Change:** Test the guard.
   - **Target:** `tests/test_check_bugs_ledger.py` (**NEW**).
   - **Current → required:** No tests → cases for: approved ledger (pass); approved ledger plus a new key (pass); empty ledger; one missing link; one conflicting ID; a second, conflicting link for the same key; an earlier location row; a tie with a location row; a TSV with the wrong row count.
   - **Implementation:** Load the script with `importlib`; build small approved mappings and rows in the test.
@@ -94,7 +94,7 @@
 
 **Tasks:**
 
-- [ ] `T2.1` **Change:** Write the impact assessment from what is already known.
+- [x] `T2.1` **Change:** Write the impact assessment from what is already known.
   - **Target:** `docs/proposals/REALIGN_BUGS_SITE_IDS/data/PHASE_6_LINK_IMPACT.md` (**NEW**).
   - **Current → required:** No assessment → it covers published articles, browser URLs and sitemap, API consumers, downloads and exports, each marked checked, not checked, or accepted under `D-2`, with the database state and its source.
   - **Implementation:** Use the repository findings above and `D-2`. Record the production statement as the user's, not as a query result. Mark access logs and the 2025-08-28 export as not checked.
@@ -122,11 +122,11 @@ Commands run from the `sead_change_control` repository root.
 
 | ID | Check and method | Covers | Expected result | Baseline |
 | --- | --- | --- | --- | --- |
-| `V-1` | `python3 -m unittest tests/test_check_bugs_ledger.py -v` | `PH6-AC-1` | All cases pass. | Not run: files do not exist. |
-| `V-2` | `python3 bin/check_bugs_ledger.py --host <host> --port 9033 --username <user> --dbname sead_staging_phase5`. An empty ledger is covered by `V-1`; do not empty a real one. | `PH6-AC-1` | Exit 0. | Not run: script does not exist. |
-| `V-3` | Review the `docs/OPERATIONS.md` section and issue #162: both blockers are stated, and the guard is between the restore and the importer. `git diff --check`. | `PH6-AC-1` | Both agree. | Not run: not written. |
-| `V-4` | Review `PHASE_6_LINK_IMPACT.md`: every ID outlet has a status and unchecked items are marked. | `PH6-AC-2` | Complete. | Not run: not written. |
-| `V-5` | Compare the release note, issue #460, `D-2`, and the assessment. | `PH6-AC-2` | The statements agree. | Not run: not written. |
+| `V-1` | `python3 -m unittest tests/test_check_bugs_ledger.py -v` | `PH6-AC-1` | All cases pass. | Not run: files do not exist. **2026-12-07: Pass**, 11 tests. |
+| `V-2` | `python3 bin/check_bugs_ledger.py --host <host> --port 9033 --username <user> --dbname sead_staging_phase5`. An empty ledger is covered by `V-1`; do not empty a real one. | `PH6-AC-1` | Exit 0. | Not run: script does not exist. **2026-12-07: Pass**, exit 0 ("1410 approved site links"). |
+| `V-3` | Review the `docs/OPERATIONS.md` section and issue #162: both blockers are stated, and the guard is between the restore and the importer. `git diff --check`. | `PH6-AC-1` | Both agree. | Not run: not written. **2026-12-07: Not passed**: `docs/OPERATIONS.md` is written and `git diff --check` passes; issue #162 is not edited (needs permission). |
+| `V-4` | Review `PHASE_6_LINK_IMPACT.md`: every ID outlet has a status and unchecked items are marked. | `PH6-AC-2` | Complete. | Not run: not written. **2026-12-07: Pass** (review by the implementing agent). |
+| `V-5` | Compare the release note, issue #460, `D-2`, and the assessment. | `PH6-AC-2` | The statements agree. | Not run: not written. **2026-12-07: Not passed**: the release note, `D-2`, and the assessment agree; nothing is posted on #460 (needs permission). |
 
 ## Deliverables
 
@@ -141,15 +141,21 @@ Commands run from the `sead_change_control` repository root.
 
 | Area | Status | Dependencies | Notes |
 | --- | --- | --- | --- |
-| 1 — Import guard | Not started | None | |
-| 2 — Impact and policy | Not started | None | |
+| 1 — Import guard | In progress | Permission to edit #162 | `T1.1`, `T1.2` done. `T1.3`: `docs/OPERATIONS.md` done, issue not edited. |
+| 2 — Impact and policy | In progress | Permission to comment on #460 | `T2.1` done. `T2.2`: release note done, issue not updated. |
 
 ## Definition Of Done
 
 - [ ] Both `PH6-AC-*` criteria have implementation and validation evidence.
-- [ ] The guard and its tests pass, and the procedure requires the guard.
+- [ ] The guard and its tests pass, and the procedure requires the guard. (Guard and tests pass; #162 still to be updated.)
 - [ ] The blockers for the next full import are written in the procedure.
-- [ ] The impact assessment says what was and was not checked.
+- [x] The impact assessment says what was and was not checked.
+
+## Implementation Notes (2026-12-07)
+
+- The phase plan's Phase 6 readiness text still says decisions are required. They are recorded above as `D-1` and `D-2`; the phase plan was not edited.
+- `PH6-AC-1` and `PH6-AC-2` stay unchecked until issues #162 and #460 are updated.
+- The check treats a crosswalk with the wrong number of keys as "could not be performed" (exit 2).
 
 ## Risks And Open Questions
 

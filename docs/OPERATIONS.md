@@ -81,6 +81,38 @@ Lower-level commands are appropriate only when:
 
 Even in those cases, treat `bin/deploy-staging` as the reference path that the system is expected to support.
 
+## Bugs Full Imports
+
+A full (non-incremental) BugsCEP import finds existing SEAD sites through `bugs_import.bugs_trace`. With a missing or wrong ledger it can create duplicate sites or use the wrong site. The rest of the import procedure is in [issue #162](https://github.com/humlab-sead/sead_change_control/issues/162).
+
+### Before the next full import
+
+Both conditions must hold. If one does not, do not start the import.
+
+1. **The importer's site lookup is fixed.** [sead_bugs_import#67](https://github.com/humlab-sead/sead_bugs_import/issues/67) is resolved, or `sead_bugs_import` is replaced by an import that selects site links on both `bugs_table = 'TSite'` and `sead_table = 'tbl_sites'`.
+2. **The ledger check passes** on the temporary import database, after the ledger restore and before the importer.
+
+### Restore the ledger, then check it
+
+**Warning: the restore deletes the existing ledger.** The snapshot starts with `TRUNCATE TABLE bugs_import.bugs_trace RESTART IDENTITY`. Run it only on the temporary import copy (`sead_staging_bugs` in issue #162), never on `sead_staging` or production.
+
+From the repository root, with credentials in `~/.pgpass` (add `--host`, `--port`, and `--username` as needed):
+
+```bash
+gzip -dc bugs/deploy/20261030_DML_REALIGN_BUGS_SITE_IDS/bugs_trace_ledger.sql.gz | \
+  psql -w --set ON_ERROR_STOP=1 --dbname=sead_staging_bugs
+
+python3 bin/check_bugs_ledger.py --dbname sead_staging_bugs
+```
+
+| Exit status | Meaning | Action |
+| --- | --- | --- |
+| 0 | The ledger has the approved site links. | Continue, if condition 1 also holds. |
+| 1 | A link is missing or has another site ID, or a site row is not the oldest `TSite` row for its code. | Do not start the import. The output names the affected codes. |
+| 2 | The database or the crosswalk could not be read. | Do not start the import. Fix the cause and run the check again. |
+
+The check is read-only. The importer does not run it, so it protects only an import that follows this procedure. It checks the ledger, not whether the rest of the import database is the right starting point. The approved IDs come from [`site_id_map.tsv`](proposals/REALIGN_BUGS_SITE_IDS/data/site_id_map.tsv).
+
 ## Logs and Operational Evidence
 
 During or after deployment, inspect:
