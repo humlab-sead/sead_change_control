@@ -110,7 +110,7 @@ clean-repository-guard:
 	fi
 
 psql-staging:
-	psql -h $(host) -d $(database) -U $(dbuser) -p $(port)
+	psql -h $(host) -d $(database) -U $(user) -p $(port)
 
 
 repos:
@@ -136,20 +136,20 @@ all-issues:
 
 
 clearinghouse-initial-data-snapshot:
-	pg_dump -h $(dbhost) -U $(dbuser) -p $(dbport) -d sead_production_202002 --schema=clearing_house --data-only --blobs --format=p --encoding=UTF8 -f 2020190115_DML_CLEARINGHOUSE_DATA.sql
+	pg_dump -h $(host) -U $(user) -p $(port) -d $(database) --schema=clearing_house --data-only --blobs --format=p --encoding=UTF8 -f 2020190115_DML_CLEARINGHOUSE_DATA.sql
 
 
 deploy-log:
 	@sqitch log \
 		--event deploy \
-		--target staging-test \
+		--target "db:pg://$(user)@$(host):$(port)/$(database)" \
 		--format oneline \
 		--abbrev 6 \
 
 
 sqitch-verify-all-revisions:
 	@for project in $(projects); do \
-		sqitch verify --target db:pg://$(dbuser@$(dbhost)/sead_production_201912 --plan-file $$project/sqitch.plan ; \
+		sqitch verify --target "db:pg://$(user)@$(host):$(port)/$(database)" --plan-file $$project/sqitch.plan ; \
 	done
 
 semantic-release-local-tools:
