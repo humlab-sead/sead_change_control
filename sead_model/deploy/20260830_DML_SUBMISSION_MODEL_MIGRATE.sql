@@ -15,7 +15,7 @@
 set client_encoding = 'UTF8';
 set client_min_messages = warning;
 
-create or replace function reset_sequence( p_table_name text, p_column_name text )
+create or replace function fn_reset_sequence( p_table_name text, p_column_name text )
     returns void language plpgsql as $$
 declare
     v_sequence_name text;
@@ -27,7 +27,7 @@ begin
 end;
 $$;
 
-create or replace function parse_legacy_submission_date(p_date_submitted text)
+create or replace function fn_parse_legacy_submission_date(p_date_submitted text)
 returns date
 language sql
 immutable
@@ -43,7 +43,7 @@ as $$
     end;
 $$;
 
-create or replace function migrate_legacy_submission_date()
+create or replace function fn_migrate_submission_datasets()
 returns void language plpgsql 
 as $$
 declare
@@ -342,7 +342,7 @@ begin
             p_data_types
         );
         
-    perform reset_sequence('tbl_submissions', 'submission_id');
+    perform fn_reset_sequence('tbl_submissions', 'submission_id');
 
     /***************************************************************************************************************
      ** Step 2: Migrate submission tasks.
@@ -364,7 +364,7 @@ begin
             source.contact_id,
             p_submission_id,
             datasets.biblio_id,
-            parse_legacy_submission_date(source.date_submitted),
+            fn_parse_legacy_submission_date(source.date_submitted),
             source.notes
         from tbl_dataset_submissions source
         join tbl_datasets datasets on datasets.dataset_id = source.dataset_id
@@ -384,7 +384,7 @@ begin
                 when 11 then 2
             end,
             source.dataset_id,
-            parse_legacy_submission_date(source.date_submitted)
+            fn_parse_legacy_submission_date(source.date_submitted)
         from tbl_dataset_submissions source
         where source.dataset_id = any(p_dataset_ids)
           and source.submission_type_id in (10, 11)
@@ -397,7 +397,7 @@ begin
                     when 10 then 4
                     when 11 then 2
                 end
-                and target.event_date is not distinct from parse_legacy_submission_date(source.date_submitted)
+                and target.event_date is not distinct from fn_parse_legacy_submission_date(source.date_submitted)
             );
 
 
