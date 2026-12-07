@@ -33,10 +33,6 @@ $(error SQITCH_PASSWORD is not set)
 endif
 endif
 
-apa:
-	@echo $(dbhost)
-	@echo $(dbuser)
-
 .PHONY: help
 help:
 	@echo "SEAD Change Control recepis:"
@@ -124,10 +120,8 @@ clean-repository-guard:
 	fi
 
 psql-staging:
-	psql -h $(dbhost) -d sead_staging -U $(dbuser
+	psql -h $(host) -d $(database) -U $(dbuser) -p $(port)
 
-
-TARGET_STAGING_DATABASE=sead_staging_incremental_deploy
 
 repos:
 	@sead_repositories="$(shell gh repo list humlab-sead --json "name" --jq '["name"],(.[] | [.name]) | @tsv')" \
@@ -150,9 +144,6 @@ all-issues:
 		--jq '(.[] | ["'$$repo'", .number,.title,.state,.author.login,(.projectCards | map(.project) | map(.name) | join(",")),(.labels | map(.name) | join(",")),.body]) | @tsv' >> $$filename; \
 	done
 
-target_release := @2022.12
-
-target_prefix="sead_staging_test"
 
 clearinghouse-initial-data-snapshot:
 	pg_dump -h $(dbhost) -U $(dbuser) -p $(dbport) -d sead_production_202002 --schema=clearing_house --data-only --blobs --format=p --encoding=UTF8 -f 2020190115_DML_CLEARINGHOUSE_DATA.sql
