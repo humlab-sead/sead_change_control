@@ -3,7 +3,7 @@
 # Makes a full backup of a PostgreSQL database, or restores one.
 #
 # A backup is a folder with two files:
-#   database.dump   the whole database (pg_dump custom format)
+#   database.dump   the database (pg_dump custom format), minus any excluded schemas
 #   globals.sql     the server's roles and tablespaces (pg_dumpall --globals-only)
 
 set -euo pipefail
@@ -24,6 +24,7 @@ g_target=
 g_jobs=4
 g_globals=YES
 g_role_passwords=YES
+g_excluded_schemas=()
 g_with_globals=NO
 g_replace=NO
 g_yes=NO
@@ -49,6 +50,8 @@ Connection options:
 
 Backup options:
     --folder FOLDER          Where to create the backup folder (default: ${g_folder})
+    --exclude-schema SCHEMA  Leave a schema out (can be repeated). A name that matches
+                             no schema is ignored without an error
     --no-globals             Do not save roles and tablespaces
     --no-role-passwords      Save roles without passwords (needed without superuser rights)
 
@@ -65,6 +68,7 @@ and grants. Restoring under another name does not.
 
 Examples:
     bin/backup-database backup sead_staging
+    bin/backup-database backup sead_staging --exclude-schema gadm
     bin/backup-database restore ${g_folder}/sead_staging_20260101_120000 --target sead_restore_test
 EOF
 }
@@ -86,6 +90,8 @@ function backup() {
     local database=$1
     local final partial
     local globals_options=(--globals-only)
+    local dump_options=(--format=custom)
+    local schema
 
     final="${g_folder}/${database}_$(date +%Y%m%d_%H%M%S)"
     partial="${final}.partial"
@@ -96,8 +102,13 @@ function backup() {
     umask 077
     mkdir -p "$partial"
 
+    for schema in "${g_excluded_schemas[@]}"; do
+        dump_options+=(--exclude-schema="$schema")
+        info "excluding schema $schema"
+    done
+
     info "dumping database $database"
-    pg_dump -w --format=custom --file="$partial/database.dump" --dbname="$database" ||
+    pg_dump -w "${dump_options[@]}" --file="$partial/database.dump" --dbname="$database" ||
         fail "backup failed, incomplete files are in $partial"
 
     if [ "$g_globals" == "YES" ]; then
@@ -130,6 +141,7 @@ function restore() {
     local original exists=NO
 
     [ -n "$g_target" ] || fail "restore requires --target DBNAME" 64
+    [ "${#g_excluded_schemas[@]}" -eq 0 ] || fail "--exclude-schema applies to backup only" 64
     [ -f "$dump" ] || fail "no database.dump in $folder"
     [ "$g_with_globals" == "NO" ] || [ -f "$folder/globals.sql" ] || fail "no globals.sql in $folder"
 
@@ -176,7 +188,7 @@ function restore() {
 positional=()
 while [[ $# -gt 0 ]]; do
     case $1 in
-        --host | --port | --user | --folder | --target | --jobs)
+        --host | --port | --user | --folder | --target | --jobs | --exclude-schema)
             [[ $# -ge 2 && "$2" != --* ]] || fail "$1 requires a value" 64
             case $1 in
                 --host) g_host=$2 ;;
@@ -185,6 +197,7 @@ while [[ $# -gt 0 ]]; do
                 --folder) g_folder=$2 ;;
                 --target) g_target=$2 ;;
                 --jobs) g_jobs=$2 ;;
+                --exclude-schema) g_excluded_schemas+=("$2") ;;
             esac
             shift 2
             ;;
