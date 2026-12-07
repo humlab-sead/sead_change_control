@@ -12,11 +12,11 @@
 | `--ignore-git-tags` | Approved: git tags are missing; report them and continue. |
 | Not approved | Production deployment; any write by an agent to a database. |
 
-Approved command for the staging database, with the tag the user chose (`@2026.10`):
+Command for the staging database, with the tag the user chose (`@2026.10`). `--sync-sequences` was removed on 2026-12-07 (see Results):
 
 ```bash
 ./bin/deploy-staging --create-database --source-type empty --target-db-name sead_staging_phase5 \
-  --deploy-to-tag @2026.10 --on-conflict drop --port 9033 --sync-sequences --ignore-git-tags --verbose
+  --deploy-to-tag @2026.10 --on-conflict drop --port 9033 --ignore-git-tags --verbose
 ```
 
 The scratch rebuild uses the same command with `--target-db-name sead_staging_phase_scratch`.
@@ -39,7 +39,7 @@ All nine Phase 4 inputs match their recorded values; full SHA-256:
 
 ## Change after Phase 4: `bugs/sqitch.plan`
 
-The worktree has an uncommitted edit to `bugs/sqitch.plan` (SHA-256 `3ba56c05048c0e60104d93727f756641b4f8990677e03ff3eb103d1928f4603e`; committed version `e0e6edcd5f9c82a8…`). It moves the `@2026.10` tag line after `20261030_DML_REALIGN_BUGS_SITE_IDS`, so a deploy to `@2026.10` now includes Track B, and it moves the `@2026.04` and `@2025.02`/`@2026.02` lines. No change-request file changed. Commit this edit before the deployment so the tested plan is reproducible.
+Before deployment the worktree had an uncommitted edit to `bugs/sqitch.plan` (SHA-256 `3ba56c05048c0e60104d93727f756641b4f8990677e03ff3eb103d1928f4603e`; committed version `e0e6edcd5f9c82a8…`). It moves the `@2026.10` tag line after `20261030_DML_REALIGN_BUGS_SITE_IDS`, so a deploy to `@2026.10` now includes Track B, and it moves the `@2026.04` and `@2025.02`/`@2026.02` lines. No change-request file changed. It was committed in `71d036c`.
 
 ## Missing git tags
 
@@ -47,4 +47,34 @@ The worktree has an uncommitted edit to `bugs/sqitch.plan` (SHA-256 `3ba56c05048
 
 ## Results
 
-Not yet run. Fill in `V-3`–`V-9` of the [Phase 5 task plan](../REALIGN_BUGS_SITE_IDS_PHASE_5_TASK_PLAN.md) here.
+### Staging build, 2026-12-07 (`sead_staging_phase5`)
+
+- **With `--sync-sequences`: failed** (`phase5_deploy.log`) in `adna` at `20250108_DML_SUBMISSION_ADNA_PILOT_COMMIT`, duplicate `analysis_value_id` 71959. Cause: the sync makes an empty table's next ID 2, so the dendro migration takes IDs 2–71959 and collides with the first fixed ADNA ID. Supported by the successful build, which has IDs 1–72183 without gaps (71,958 below the ADNA range). The failed database was replaced, so it was not inspected.
+- **Without `--sync-sequences`: succeeded** (`phase5_deploy_no_sync_sequences.log`). The registry lists `20261030_DML_REALIGN_BUGS_SITE_IDS`, committed 2026-12-07 08:51 UTC.
+- The log files are local and not committed. The log shows no missing-git-tag messages.
+- Commit `3d0cd57` (isotope and radiocarbon plans) was made a few minutes after this build. Whether the build already used those edits is not recorded.
+
+### Read-only checks on staging, 2026-12-07
+
+Run as `humlab_admin` with `default_transaction_read_only = on`, using `SELECT`s that load the crosswalk TSV as a `VALUES` list. `sqitch verify` was not run, because its script creates objects and only `SELECT`s were approved.
+
+| Check | Result |
+| --- | --- |
+| `TSite` → `tbl_sites` links | 1,410 links, 1,410 distinct targets, all equal to the crosswalk, none without a site row. |
+| Shared keys moved from their 2023 ID | 1,297 in the crosswalk used for the check. |
+| 2019-only keys with a link; non-`TSite` rows pointing at `tbl_sites` | 0; 0. |
+| `SITE000234` | 2278, Glanllynnau. |
+| Mapped sites / locations / references / other records / sample groups | 1,410 / 2,820 / 2,164 / 2,583 / 1,585. |
+| Orphans in the seven child tables; negative site IDs | 0; 0. |
+| Total sites | 3,462. |
+| Track B marker table | 1,410 rows, all with original = crosswalk target, so no IDs moved. |
+| `tbl_sites_site_id_seq` | `last_value` 6486, `is_called` true, `max(site_id)` 6486. |
+| Deferrable foreign keys | 0 in `public`. 11 of 291 overall, all in `clearing_house`, which Track B does not change. |
+
+**Site references:** the 2023 payload has 2,165 rows, including a duplicate pair (site 2898, source 9698; IDs 5351 and 6877). `general:20231129_DDL_MISSING_UNIQUE_CONSTRAINTS` is deployed after `@2023.12` and deletes ID 6877. Staging has 5351 only. The earlier 2,165 figure applies to a build that stops at `@2023.12`.
+
+**Fingerprints for the comparison with the scratch build:** link set `ba6f22a018bd0b6dae8f6e3afa86e79a`; rows of mapped sites, ignoring `date_updated`: locations `4dcfe518de96f0440edd9f784a1b7cb7`, references `41c4b3d148e9db1d69d1ddd9f408b4d2`, other records `f821f17260f2d502e17b343ab20ae69b`, sample groups `908f93a97c937994cea43079d5fc84b5`.
+
+### Not yet run
+
+The scratch rebuild (`V-3`–`V-5`), `sqitch verify` on staging (`V-6`), the staging/scratch comparison (`V-7`), the application check (`V-8`), and the issue and release-note records (`V-9`).
