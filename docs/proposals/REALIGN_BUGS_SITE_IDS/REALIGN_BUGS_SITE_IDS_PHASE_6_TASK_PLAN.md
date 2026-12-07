@@ -26,8 +26,8 @@
 
 **Acceptance criteria:**
 
-- [ ] `PH6-AC-1` (from `P-AC-4`): The guard accepts the approved ledger and rejects an empty ledger, a missing approved site link, or a conflicting approved site ID; the generation procedure requires the guard.
-- [ ] `PH6-AC-2` (from `P-AC-6`): The impact on links and exports is assessed, a compatibility and ID-reuse policy is recorded, and its agreed checks pass before a production release.
+- [x] `PH6-AC-1` (from `P-AC-4`): The guard accepts the approved ledger and rejects an empty ledger, a missing approved site link, or a conflicting approved site ID; the generation procedure requires the guard.
+- [x] `PH6-AC-2` (from `P-AC-6`): The impact on links and exports is assessed, a compatibility and ID-reuse policy is recorded, and its agreed checks pass before a production release.
 
 ## Repository Findings
 
@@ -77,7 +77,7 @@
   - **Implementation:** Load the script with `importlib`; build small approved mappings and rows in the test.
   - **Constraints:** Each failing case asserts the exit status and the failure type.
   - **Validation:** `V-1`.
-- [ ] `T1.3` **Change:** Write down what must be true before the next full import.
+- [x] `T1.3` **Change:** Write down what must be true before the next full import.
   - **Target:** `docs/OPERATIONS.md` (new section on Bugs full imports) and issue #162 step 3.
   - **Current → required:** No stated blockers → before a full import starts, (1) `sead_bugs_import#67` is fixed or the importer replaced as `D-3` describes, and (2) the guard, run after the ledger restore, exits 0.
   - **Implementation:** State both blockers, the command, and what each exit status means. Link the section from the issue.
@@ -100,7 +100,7 @@
   - **Implementation:** Use the repository findings above and `D-2`. Record the production statement as the user's, not as a query result. Mark access logs and the 2025-08-28 export as not checked.
   - **Constraints:** No new database or host access is required.
   - **Validation:** `V-4`.
-- [ ] `T2.2` **Change:** Publish the policy.
+- [x] `T2.2` **Change:** Publish the policy.
   - **Target:** `docs/RELEASE-NOTES.md` and issue #460.
   - **Current → required:** No notice → they state which IDs changed (link the crosswalk), that there are no redirects, and that links using 2023 IDs may stop working or later point to another site.
   - **Implementation:** Write the notice and link the assessment.
@@ -124,9 +124,9 @@ Commands run from the `sead_change_control` repository root.
 | --- | --- | --- | --- | --- |
 | `V-1` | `python3 -m unittest tests/test_check_bugs_ledger.py -v` | `PH6-AC-1` | All cases pass. | Not run: files do not exist. **2026-12-07: Pass**, 11 tests. |
 | `V-2` | `python3 bin/check_bugs_ledger.py --host <host> --port 9033 --username <user> --dbname sead_staging_phase5`. An empty ledger is covered by `V-1`; do not empty a real one. | `PH6-AC-1` | Exit 0. | Not run: script does not exist. **2026-12-07: Pass**, exit 0 ("1410 approved site links"). |
-| `V-3` | Review the `docs/OPERATIONS.md` section and issue #162: both blockers are stated, and the guard is between the restore and the importer. `git diff --check`. | `PH6-AC-1` | Both agree. | Not run: not written. **2026-12-07: Not passed**: `docs/OPERATIONS.md` is written and `git diff --check` passes; issue #162 is not edited (needs permission). |
+| `V-3` | Review the `docs/OPERATIONS.md` section and issue #162: both blockers are stated, and the guard is between the restore and the importer. `git diff --check`. | `PH6-AC-1` | Both agree. | Not run: not written. **2026-12-07: Pass**: `docs/OPERATIONS.md` and issue #162 step 3 state both blockers; `git diff --check` passes (review by the implementing agent). |
 | `V-4` | Review `PHASE_6_LINK_IMPACT.md`: every ID outlet has a status and unchecked items are marked. | `PH6-AC-2` | Complete. | Not run: not written. **2026-12-07: Pass** (review by the implementing agent). |
-| `V-5` | Compare the release note, issue #460, `D-2`, and the assessment. | `PH6-AC-2` | The statements agree. | Not run: not written. **2026-12-07: Not passed**: the release note, `D-2`, and the assessment agree; nothing is posted on #460 (needs permission). |
+| `V-5` | Compare the release note, issue #460, `D-2`, and the assessment. | `PH6-AC-2` | The statements agree. | Not run: not written. **2026-12-07: Pass**: the release note, `D-2`, the assessment, and the [#460 comment](https://github.com/humlab-sead/sead_change_control/issues/460#issuecomment-7488800955) agree (review by the implementing agent). |
 
 ## Deliverables
 
@@ -141,20 +141,19 @@ Commands run from the `sead_change_control` repository root.
 
 | Area | Status | Dependencies | Notes |
 | --- | --- | --- | --- |
-| 1 — Import guard | In progress | Permission to edit #162 | `T1.1`, `T1.2` done. `T1.3`: `docs/OPERATIONS.md` done, issue not edited. |
-| 2 — Impact and policy | In progress | Permission to comment on #460 | `T2.1` done. `T2.2`: release note done, issue not updated. |
+| 1 — Import guard | Done | None | Commit `59dd335`; issue #162 updated. |
+| 2 — Impact and policy | Done | None | Commit `59dd335`; comment posted on #460. |
 
 ## Definition Of Done
 
-- [ ] Both `PH6-AC-*` criteria have implementation and validation evidence.
-- [ ] The guard and its tests pass, and the procedure requires the guard. (Guard and tests pass; #162 still to be updated.)
-- [ ] The blockers for the next full import are written in the procedure.
+- [x] Both `PH6-AC-*` criteria have implementation and validation evidence.
+- [x] The guard and its tests pass, and the procedure requires the guard.
+- [x] The blockers for the next full import are written in the procedure.
 - [x] The impact assessment says what was and was not checked.
 
 ## Implementation Notes (2026-12-07)
 
 - The phase plan's Phase 6 readiness text still says decisions are required. They are recorded above as `D-1` and `D-2`; the phase plan was not edited.
-- `PH6-AC-1` and `PH6-AC-2` stay unchecked until issues #162 and #460 are updated.
 - The check treats a crosswalk with the wrong number of keys as "could not be performed" (exit 2).
 
 ## Risks And Open Questions
