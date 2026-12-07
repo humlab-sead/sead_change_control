@@ -28,8 +28,6 @@ endif
 password_free_goals := help claude-rules check-claude-rules
 ifneq ($(filter-out $(password_free_goals),$(or $(MAKECMDGOALS),help)),)
 include .env
-export SQITCH_PASSWORD
-
 ifndef SQITCH_PASSWORD
 $(error SQITCH_PASSWORD is not set)
 endif
