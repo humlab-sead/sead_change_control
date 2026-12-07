@@ -3,11 +3,10 @@ SHELL := /bin/bash
 RED=\033[0;31m
 NO_COLOR=\033[0m
 
-DB_HOST := $(shell dnsdomainname -A)
-DB_USER := $(shell cat ~/vault/.default.sead.username)
-TARGET_DATABASES_ALL := $(shell grep "\[target" sqitch.conf | grep -oP "\".*\"")
-SOURCE_STARTING_POINT := ./starting_point/sead_master_9_public.sql.gz
-TARGET_RELEASE := @2020.03
+dbhost := $(shell dnsdomainname -A)
+dbuser :=
+starting_point := ./starting_point/sead_master_9_public.sql.gz
+target_release := @2020.03
 
 known_release_tags=$(shell grep --no-filename -E "^@" */sqitch.plan | cut --delimiter=' ' --fields=1 | sort | uniq)
 
@@ -37,8 +36,8 @@ endif
 endif
 
 apa:
-	@echo $(DB_HOST)
-	@echo $(DB_USER)
+	@echo $(dbhost)
+	@echo $(dbuser)
 
 .PHONY: help
 help:
@@ -79,18 +78,6 @@ tbls-docs:
 	@echo "      export GOBIN=\$$GOROOT/bin"
 	@echo "      export PATH=\$$GOROOT/bin:\$$PATH"
 	@echo "3. run: go install github.com/k1LoW/tbls"
-
-.PHONY: create-staging-from-scratch
-create-staging-from-scratch: are-you-sure
-	@echo "Create sead_staging based on sead_master_9_public..."
-	@echo please run ./bin/deploy-staging from command line recipi not impemented...
-	@echo "Done!"
-
-.PHONY: deploy-staging-to-production
-deploy-staging-to-production: are-you-really-sure
-	@echo "Deploying sead_staging to sead_production..."
-	@echo ./bin/copy-database --source sead_staging --target sead_production --force --allow-production
-	@echo "Done!"
 
 .PHONY: tag-all
 tag-all: are-you-really-sure
@@ -144,61 +131,10 @@ clean-repository-guard:
 	fi
 
 psql-staging:
-	psql -h $(DB_HOST) -d sead_staging -U $(DB_USER
+	psql -h $(dbhost) -d sead_staging -U $(dbuser
 
-# .PHONY: ask-for-password
-# .ONESHELL: ask-for-password
-# ask-for-password:
-# 	@if [[ "$$SQITCH_PASSWORD" == "" ]] ; then \
-# 		read -s -p "Password: " pwd ; \
-# 		if [[ "$$pwd" == "" ]] ; then \
-# 			exit 65 ; \
-# 		fi ; \
-# 		export SQITCH_PASSWORD=$$pwd ; \
-# 	fi
-
-# | grep -v 'Change:\|By:\|Name:'
-
-
-SQITCH_TARGET := staging-test
-deploy-@2020.03-staging-test:
-	@bin/copy-database --source sead_production --target sead_staging_test --force
-	@for project in $(projects); do \
-		sqitch deploy --target $(SQITCH_TARGET) -C ./$project --to @2020.03 --no-verify ; \
-	done
-	@pg-diff -f compare/config.json -c development @2020.03-staging-vs-staging-test
-
-
-deploy-@2022.12-staging-test: deploy-@2020.03-staging-test
-	@for project in $(projects); do \
-		echo sqitch deploy --target $(SQITCH_TARGET) -C ./utility --to @2022.12 --no-verify ; \
-	done
-
-
-install-pg-diff:
-	@mkdir -p ~/.npm/lib/bin \
-		&& npm config set prefix "~/.npm/lib" \
-		&& npm install --global pg-diff-cli \
-		&& echo "please make sure ~/.npm/lib/bin is added to path"
 
 TARGET_STAGING_DATABASE=sead_staging_incremental_deploy
-
-# staging_@2019.12:
-# 	@./bin/deploy-staging --create-database --on-conflict drop \
-# 		--source-type dump --source $(ST) \
-# 			--target-db-name $(TARGET_STAGING_DATABASE) --deploy-to-tag @2019.12
-
-# staging_@2020.01: staging_@2019.12
-# 	@./bin/deploy-staging --target-db-name $(TARGET_STAGING_DATABASE) --deploy-to-tag @2020.01
-
-# staging_@2020.02: staging_@2020.01
-# 	@./bin/deploy-staging --target-db-name $(TARGET_STAGING_DATABASE) --deploy-to-tag @2020.02
-
-# staging_@2020.03: staging_@2020.02
-# 	@./bin/deploy-staging --target-db-name $(TARGET_STAGING_DATABASE) --deploy-to-tag @2020.03
-
-# psql-@2020.02:
-# 	psql -h $(DB_HOST) -d $(TARGET_STAGING_DATABASE) -U $(DB_USER
 
 repos:
 	@sead_repositories="$(shell gh repo list humlab-sead --json "name" --jq '["name"],(.[] | [.name]) | @tsv')" \
@@ -221,12 +157,12 @@ all-issues:
 		--jq '(.[] | ["'$$repo'", .number,.title,.state,.author.login,(.projectCards | map(.project) | map(.name) | join(",")),(.labels | map(.name) | join(",")),.body]) | @tsv' >> $$filename; \
 	done
 
-TARGET_RELEASE := @2022.12
+target_release := @2022.12
 
 target_prefix="sead_staging_test"
 
 clearinghouse-initial-data-snapshot:
-	pg_dump -h $(DB_HOST) -U $(DB_USER -d sead_production_202002 --schema=clearing_house --data-only --blobs --format=p --encoding=UTF8 -f 2020190115_DML_CLEARINGHOUSE_DATA.sql
+	pg_dump -h $(dbhost) -U $(dbuser -d sead_production_202002 --schema=clearing_house --data-only --blobs --format=p --encoding=UTF8 -f 2020190115_DML_CLEARINGHOUSE_DATA.sql
 
 staging_databases: staging_databases_prepare staging_databases_create staging_databases_cleanup
 	@echo "Done!"
@@ -239,7 +175,7 @@ staging_databases_cleanup:
 
 staging_databases_create:
 	@source_type=dump; \
-	 source_db_name=$(SOURCE_STARTING_POINT); \
+	 source_db_name=$(starting_point); \
 	 for current_tag in $(known_release_tags); do \
 		target_db_name="$(target_prefix)_`echo $$current_tag | sed 's/\.//g' | sed 's/\@//g'`"; \
 		./bin/deploy-staging --create-database --on-conflict drop \
@@ -247,17 +183,11 @@ staging_databases_create:
 					--target-db-name $$target_db_name --deploy-to-tag $$current_tag; \
 		source_db_name="$$target_db_name"; \
 		source_type="db";\
-	 	if [ "$$current_tag" == "$(TARGET_RELEASE)" ]; then \
+	 	if [ "$$current_tag" == "$(target_release)" ]; then \
 			break; \
 		fi; \
 	done
 
-db-diff:
-	@pushd . \
-	 && cd src/sead_utility \
-	 && poetry run python compare_options.py public.json -h $(DB_HOST) -u $(DB_USER \
-		-s public -sd sead_staging -td sead_staging_test_202002 -o ./output -r $(DB_USER -dc \
-	 && popd \
 
 deploy-log:
 	@sqitch log \
@@ -267,21 +197,10 @@ deploy-log:
 		--abbrev 6 \
 
 
-# sqitch-check-all-revisions:
-# 	@for project in $(default_projects); do \
-# 		echo "info: checking $$project" ; \
-# 		rm -rf /tmp/$$project ; \
-# 		./bin/file-versions $$project/sqitch.plan /tmp/$$project ; \
-# 		shopt -s nullglob ; \
-# 		for file in /tmp/$$project/sqitch.plan* ; do \
-# 			echo sqitch check --target db:pg://$(DB_USER@$(HOST)/sead_staging --plan-file $$file ; \
-# 		done ; \
-# 		shopt -u nullglob ; \
-# 	done
 
 sqitch-verify-all-revisions:
 	@for project in $(projects); do \
-		sqitch verify --target db:pg://$(DB_USER@$(DB_HOST)/sead_production_201912 --plan-file $$project/sqitch.plan ; \
+		sqitch verify --target db:pg://$(dbuser@$(dbhost)/sead_production_201912 --plan-file $$project/sqitch.plan ; \
 	done
 
 semantic-release-local-tools:
