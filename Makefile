@@ -78,18 +78,16 @@ tag-all: are-you-really-sure
 .PHONY: status
 .ONESHELL: status
 status:
-	@for target_database in $(target_databases); do \
-		echo "#######################################################################" ; \
-		echo "# Changes not deployed in \"$$target_database\":" ; \
-		echo "#######################################################################" ; \
-		for project in $(projects); do \
-			echo "\"$$target_database\"  $$project: " ; \
-			sqitch status --target $$target_database -C $$project \
-			| grep -v "^#" \
-			; \
-			echo ; \
-		done \
-	done
+	echo "#######################################################################" ; \
+	echo "# Changes not deployed in \"$$database\":" ; \
+	echo "#######################################################################" ; \
+	for project in $(projects); do \
+		echo "\"$$database\"  $$project: " ; \
+		sqitch status --target db:pg://$$user@$$host:$$port/$$database -C $$project \
+		| grep -v "^#" \
+		; \
+		echo ; \
+	done \
 
 show-config:
 	@sqitch config -l
