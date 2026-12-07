@@ -3,12 +3,7 @@ SHELL := /bin/bash
 RED=\033[0;31m
 NO_COLOR=\033[0m
 
-dbhost := $(shell dnsdomainname -A)
-dbuser :=
-starting_point := ./starting_point/sead_master_9_public.sql.gz
-target_release := @2020.03
-
-known_release_tags=$(shell grep --no-filename -E "^@" */sqitch.plan | cut --delimiter=' ' --fields=1 | sort | uniq)
+host := $(shell dnsdomainname -A)
 
 default_projects := $(shell grep -v '^\#' projects.txt | grep -v '^[[:space:]]*$$')
 
