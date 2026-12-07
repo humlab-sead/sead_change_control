@@ -16,20 +16,17 @@ ifeq ($(projects),)
 projects := $(default_projects)
 endif
 
-ifeq ($(target_databases),)
-target_databases := staging production
+# Targets that only read repository files do not need the database connection.
+doesnt_touch_database := help claude-rules check-claude-rules
+ifneq ($(filter-out $(doesnt_touch_database),$(or $(MAKECMDGOALS),help)),)
+ifeq ($(port),)
+$(error use: make port=<port>)
 endif
-
-ifeq ($(target_databases),ALL)
-target_databases := staging production
+ifeq ($(database),)
+$(error use: make database=<database>)
 endif
-
-# Targets that only read repository files do not need the database password.
-password_free_goals := help claude-rules check-claude-rules
-ifneq ($(filter-out $(password_free_goals),$(or $(MAKECMDGOALS),help)),)
-include .env
-ifndef SQITCH_PASSWORD
-$(error SQITCH_PASSWORD is not set)
+ifeq ($(user),)
+$(error use: make user=<user>)
 endif
 endif
 
