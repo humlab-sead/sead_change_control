@@ -75,6 +75,35 @@ Run as `humlab_admin` with `default_transaction_read_only = on`, using `SELECT`s
 
 **Fingerprints for the comparison with the scratch build:** link set `ba6f22a018bd0b6dae8f6e3afa86e79a`; rows of mapped sites, ignoring `date_updated`: locations `4dcfe518de96f0440edd9f784a1b7cb7`, references `41c4b3d148e9db1d69d1ddd9f408b4d2`, other records `f821f17260f2d502e17b343ab20ae69b`, sample groups `908f93a97c937994cea43079d5fc84b5`.
 
-### Not yet run
+### Scratch rebuild, 2026-12-07 (`sead_staging_phase_scratch`)
 
-The scratch rebuild (`V-3`–`V-5`), `sqitch verify` on staging (`V-6`), the staging/scratch comparison (`V-7`), the application check (`V-8`), and the issue and release-note records (`V-9`).
+`phase5_deploy_scrach.log` (local, not committed) shows a successful build. It lists the same 160 changes as the staging build, and both registries have identical change IDs and script hashes.
+
+### `sqitch verify` on staging, 2026-12-07
+
+Run by the operator from `20261030_DML_REALIGN_BUGS_SITE_IDS` (`sqitch_verify.log`, local): "Verified the realigned site-ID state." and "Verify successful". `sqitch verify` was not run on the scratch database.
+
+### Staging and scratch comparison, 2026-12-07
+
+The same read-only `SELECT`s were run on both databases.
+
+- All counts, orphan checks, marker-table checks, and the site sequence state are identical to the staging results above.
+- Identical fingerprints: site link set; mapped site rows (ignoring `date_updated` and `site_uuid`, `85c56058302b9360c94b54c4964ba5ce`); site locations; site references; the whole ledger by table, identifier, and reference (703,750 rows, `7d70dd4b8ecedcf225241f1b82415b82`).
+- The first fingerprints for site other records and sample groups differed. A row comparison shows the same IDs and the same values in every column except `site_other_records_uuid` and `sample_group_uuid` (ignoring `date_updated`).
+- `site_uuid` also differs between the two builds (checked on sites 2101 and 2278). These UUIDs are generated at build time, so they are not stable across rebuilds.
+
+### Payload bytes
+
+The `bugs:@2023.12` pre- and post-deploy hooks unzip and rezip the two 2023 payloads on every build, so the worktree shows them as modified. The SQL content equals the committed content:
+
+| Content | SHA-256 of the decompressed SQL |
+| --- | --- |
+| `public.sql` | `c057f00eaf76600543aeb261365f02bac8147b65748c5c63b8efae15f8771762` |
+| `bugs_import.sql` | `9f82fd87b2e2cd405b77c31876364abb54e98489e1b2539b24c9b009467a53e1` |
+
+### Not run
+
+- Application-level check of site 2278: not run.
+- `sqitch verify` on the scratch database.
+- Renumbering was not exercised in Phase 5: both databases were built from `empty`, where Track B moves no IDs. [PHASE_3_VALIDATION.md](./PHASE_3_VALIDATION.md) is the test of renumbering.
+- Neither database is the shared `sead_staging`. Nothing was deployed to production.

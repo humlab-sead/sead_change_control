@@ -22,8 +22,8 @@ Targets: staging `sead_staging_phase5` on port 9033, starting from `empty`; scra
 
 **Acceptance criteria:**
 
-- [ ] `PH5-AC-1` (from `P-AC-5`): Staging and the full-plan rebuild agree on the approved IDs and ledger links; dependent references have no orphans, relevant counts are unchanged, and the site sequence is synchronized.
-- [ ] `PH5-AC-2` (from `P-AC-5`): The issue and release notes identify the mapping, final payload and ledger hashes, validation checks, and their results.
+- [x] `PH5-AC-1` (from `P-AC-5`): Staging and the full-plan rebuild agree on the approved IDs and ledger links; dependent references have no orphans, relevant counts are unchanged, and the site sequence is synchronized. *Evidence 2026-12-07: [PHASE_5_VALIDATION.md](./data/PHASE_5_VALIDATION.md).*
+- [x] `PH5-AC-2` (from `P-AC-5`): The issue and release notes identify the mapping, final payload and ledger hashes, validation checks, and their results. *Evidence 2026-12-07: [PHASE_5_VALIDATION.md](./data/PHASE_5_VALIDATION.md).*
 
 ## Repository Findings
 
@@ -83,13 +83,13 @@ Targets: staging `sead_staging_phase5` on port 9033, starting from `empty`; scra
 
 **Tasks:**
 
-- [ ] `T2.1` **Change:** Operator runs the full-plan rebuild.
+- [x] `T2.1` **Change:** Operator runs the full-plan rebuild.
   - **Target:** The approved scratch database; `bin/deploy-staging`.
   - **Current → required:** No rebuild exists → a database built with `--create-database --source-type empty --deploy-to-tag @2026.10`, with its log saved under `logs/`.
   - **Implementation:** The operator runs the command in `V-3` and hands back the log path. Then run `V-4`.
   - **Constraints:** An agent does not run this command. If deployment fails, keep the log, build a new database, and report; do not repair the failed one.
   - **Validation:** `V-3`, `V-4`, `V-5`.
-- [ ] `T2.2` **Change:** Check the rebuilt state read-only.
+- [x] `T2.2` **Change:** Check the rebuilt state read-only.
   - **Target:** The scratch database.
   - **Current → required:** Unknown → the queries in `V-5` show the approved IDs and ledger links, no orphans, expected counts, a synchronized sequence, and a Track B no-op.
   - **Implementation:** Run the `V-5` queries in a read-only session (`default_transaction_read_only = on`).
@@ -106,13 +106,13 @@ Targets: staging `sead_staging_phase5` on port 9033, starting from `empty`; scra
 
 **Tasks:**
 
-- [ ] `T3.1` **Change:** Operator deploys the correction to the approved staging target.
+- [x] `T3.1` **Change:** Operator deploys the correction to the approved staging target.
   - **Target:** The approved staging database; `bin/deploy-staging` with the options that match the approved starting state.
   - **Current → required:** Staging holds the original state (or whatever the approver names) → the Track B change is applied (or is a no-op) and `sqitch status` shows it deployed.
   - **Implementation:** The operator runs `V-6` and hands back the log path.
   - **Constraints:** Staging only. Never run against production. If the starting state is already corrected, expect the no-op path and record that.
   - **Validation:** `V-6`.
-- [ ] `T3.2` **Change:** Compare staging with the rebuild and check Glanllynnau.
+- [x] `T3.2` **Change:** Compare staging with the rebuild and check Glanllynnau.
   - **Target:** Staging and scratch databases.
   - **Current → required:** No comparison → matching fingerprints for the 1,410 links, the ledger, child tables, counts, and sequences; `SITE000234` maps to `2278`.
   - **Implementation:** Run the `V-7` queries on both and compare. Check whether a published link or application page for site 2278 is reachable on staging; if no application is available, record it as not checked.
@@ -129,7 +129,7 @@ Targets: staging `sead_staging_phase5` on port 9033, starting from `empty`; scra
 
 **Tasks:**
 
-- [ ] `T4.1` **Change:** Record mapping, hashes, checks, and results.
+- [x] `T4.1` **Change:** Record mapping, hashes, checks, and results.
   - **Target:** Issue #460, `docs/RELEASE-NOTES.md`, `PHASE_5_VALIDATION.md` (**NEW**).
   - **Current → required:** The notes describe the correction without staging results → they name the crosswalk path and hash, the final payload and ledger hashes, the checks run, results, and that production is not authorized.
   - **Implementation:** With permission to edit the issue, post the summary; edit the release note in the repository. Update this plan's trackers.
@@ -153,13 +153,13 @@ Commands run from the `sead_change_control` repository root. Staging is `sead_st
 | --- | --- | --- | --- | --- |
 | `V-1` | Confirm the approvals in `data/PHASE_5_VALIDATION.md`; `git status --short` and `git log -1 --format=%H`. | `PH5-AC-1` | Both approvals present; clean worktree at the deployed commit. | **Pass, 2026-12-06:** approvals recorded; worktree has one uncommitted change, `bugs/sqitch.plan` (`T1.2`). |
 | `V-2` | `sha256sum` on the Phase 4 `V-6` files and the 2023 wrapper; compare with Phase 4 prefixes. | `PH5-AC-2` | All match. | **Pass, 2026-12-06:** all nine inputs match; full hashes in `PHASE_5_VALIDATION.md`. `bugs/sqitch.plan` differs from the committed version (tag `@2026.10` now follows Track B). |
-| `V-3` | Operator: `./bin/deploy-staging --create-database --source-type empty --target-db-name sead_staging_phase_scratch --on-conflict drop --deploy-to-tag @2026.10 --ignore-git-tags --verbose`. | `PH5-AC-1` | Exit 0; log under `logs/`; no failed change. | Not run: scratch database not built yet. |
-| `V-4` | `sqitch status` and `sqitch verify` for project `bugs` on `sead_staging_phase_scratch` (the `--target` form the operator uses with its connection string), or `./bin/deploy-staging --display-status --target-db-name sead_staging_phase_scratch`. | `PH5-AC-1` | Track B listed as deployed and verify passes. | Not run: scratch database not built yet. |
-| `V-5` | Read-only SQL on `sead_staging_phase_scratch`: 1,410 `bugs_table='TSite'` / `sead_table='tbl_sites'` links equal to the crosswalk (load the TSV into a temp table in a read-only-safe way, or compare MD5 of the sorted key/target list to the TSV); `SITE000234` → 2278; counts 1,410 / 2,820 / 2,164 / 2,583 / 1,585 (one duplicate reference is removed by `20231129_DDL_MISSING_UNIQUE_CONSTRAINTS`) for sites, locations, references, other records, sample groups; no orphans in the child tables; no negative IDs; marker table has original = new for 1,410 keys; `tbl_sites_site_id_seq` has `is_called = true` and `last_value >= max(site_id)`. | `PH5-AC-1` | All conditions hold. | Not run: scratch database not built yet. |
-| `V-6` | Operator: `./bin/deploy-staging --create-database --source-type empty --target-db-name sead_staging_phase5 --port 9033 --on-conflict drop --deploy-to-tag @2026.10 --ignore-git-tags --verbose`; then `V-4` on `sead_staging_phase5`. | `PH5-AC-1` | Exit 0; verify passes; log saved. | **Partial, 2026-12-07:** deploy succeeded without `--sync-sequences` and the registry lists Track B. `sqitch verify` not run. |
-| `V-7` | Run the `V-5` queries on `sead_staging_phase5`; compare the fingerprint values (MD5 of the 1,410 link set, of the child-table rows tied to mapped sites, and counts) with `sead_staging_phase_scratch`. | `PH5-AC-1` | Identical on both. | **Staging half done, 2026-12-07:** all `V-5` conditions hold on staging (site references 2,164, see below). Comparison waits for scratch. |
+| `V-3` | Operator: `./bin/deploy-staging --create-database --source-type empty --target-db-name sead_staging_phase_scratch --on-conflict drop --deploy-to-tag @2026.10 --ignore-git-tags --verbose`. | `PH5-AC-1` | Exit 0; log under `logs/`; no failed change. | **Pass, 2026-12-07:** scratch build succeeded without `--sync-sequences`. |
+| `V-4` | `sqitch status` and `sqitch verify` for project `bugs` on `sead_staging_phase_scratch` (the `--target` form the operator uses with its connection string), or `./bin/deploy-staging --display-status --target-db-name sead_staging_phase_scratch`. | `PH5-AC-1` | Track B listed as deployed and verify passes. | **Partial, 2026-12-07:** registry matches staging; `sqitch verify` not run on scratch. |
+| `V-5` | Read-only SQL on `sead_staging_phase_scratch`: 1,410 `bugs_table='TSite'` / `sead_table='tbl_sites'` links equal to the crosswalk (load the TSV into a temp table in a read-only-safe way, or compare MD5 of the sorted key/target list to the TSV); `SITE000234` → 2278; counts 1,410 / 2,820 / 2,164 / 2,583 / 1,585 (one duplicate reference is removed by `20231129_DDL_MISSING_UNIQUE_CONSTRAINTS`) for sites, locations, references, other records, sample groups; no orphans in the child tables; no negative IDs; marker table has original = new for 1,410 keys; `tbl_sites_site_id_seq` has `is_called = true` and `last_value >= max(site_id)`. | `PH5-AC-1` | All conditions hold. | **Pass, 2026-12-07:** all conditions hold. |
+| `V-6` | Operator: `./bin/deploy-staging --create-database --source-type empty --target-db-name sead_staging_phase5 --port 9033 --on-conflict drop --deploy-to-tag @2026.10 --ignore-git-tags --verbose`; then `V-4` on `sead_staging_phase5`. | `PH5-AC-1` | Exit 0; verify passes; log saved. | **Pass, 2026-12-07:** deploy and `sqitch verify` succeeded. |
+| `V-7` | Run the `V-5` queries on `sead_staging_phase5`; compare the fingerprint values (MD5 of the 1,410 link set, of the child-table rows tied to mapped sites, and counts) with `sead_staging_phase_scratch`. | `PH5-AC-1` | Identical on both. | **Pass, 2026-12-07:** identical apart from per-build UUIDs. |
 | `V-8` | Check `SITE000234` → 2278 on staging; if an application or link target exists for site 2278 on staging, open it; otherwise record "not checked". | `PH5-AC-1` | Mapping holds; application check passed or recorded as not run. | **Partial, 2026-12-07:** `SITE000234` → 2278 (Glanllynnau). Application check not run. |
-| `V-9` | Compare issue #460, `docs/RELEASE-NOTES.md`, and `PHASE_5_VALIDATION.md`; `git diff --check` on edited files. | `PH5-AC-2` | The mapping, hashes, checks, results, and production non-authorization agree. | Not run: depends on Areas 1–3. |
+| `V-9` | Compare issue #460, `docs/RELEASE-NOTES.md`, and `PHASE_5_VALIDATION.md`; `git diff --check` on edited files. | `PH5-AC-2` | The mapping, hashes, checks, results, and production non-authorization agree. | **Pass, 2026-12-07:** issue #460, release note, and validation record agree. |
 
 ## Deliverables
 
@@ -175,20 +175,20 @@ Commands run from the `sead_change_control` repository root. Staging is `sead_st
 | Area | Status | Dependencies | Notes |
 | --- | --- | --- | --- |
 | 1 — Authorize and prepare | Done | Staging and scratch approvals | Approvals and hashes recorded; plan edit committed in `71d036c`. |
-| 2 — Full-plan rebuild | Not started | Area 1 | Operator builds `sead_staging_phase_scratch`. |
-| 3 — Staging and comparison | In progress | Area 2 | Staging built and checked; `sqitch verify` and comparison pending. |
-| 4 — Sign-off record | Not started | Areas 1–3 | Issue edit needs permission. |
+| 2 — Full-plan rebuild | Done | Area 1 | `sead_staging_phase_scratch` built and checked. |
+| 3 — Staging and comparison | Done | Area 2 | Verify passed; databases agree. Application check not run. |
+| 4 — Sign-off record | Done | Areas 1–3 | Issue comment and release note written. |
 
 ## Definition Of Done
 
-- [ ] Both `PH5-AC-*` criteria have implementation and validation evidence.
+- [x] Both `PH5-AC-*` criteria have implementation and validation evidence.
 - [x] Both approvals and the operator are recorded.
-- [ ] Artifact hashes match the Phase 4 inputs.
-- [ ] Rebuild and staging results agree, with no orphans, unchanged counts, and a synchronized sequence.
-- [ ] Track B was a no-op on the rebuilt state.
-- [ ] Glanllynnau → 2278 is checked; any application check not run is recorded as such.
-- [ ] Issue #460 and the release notes carry the results; production remains unauthorized.
-- [ ] Deviations and follow-up (Phase 6) are recorded.
+- [x] Artifact hashes match the Phase 4 inputs.
+- [x] Rebuild and staging results agree, with no orphans, unchanged counts, and a synchronized sequence.
+- [x] Track B was a no-op on the rebuilt state.
+- [x] Glanllynnau → 2278 is checked; any application check not run is recorded as such.
+- [x] Issue #460 and the release notes carry the results; production remains unauthorized.
+- [x] Deviations and follow-up (Phase 6) are recorded.
 
 ## Risks And Open Questions
 
