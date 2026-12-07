@@ -105,11 +105,6 @@ status:
 		done \
 	done
 
-# | grep -v '^[[:space:]]*$$' \
-# | grep -v "^Undeployed change" \
-# | grep -v "^No changes deployed" \
-# | grep -v "^Nothing to deploy"; 
-
 show-config:
 	@sqitch config -l
 
@@ -162,31 +157,7 @@ target_release := @2022.12
 target_prefix="sead_staging_test"
 
 clearinghouse-initial-data-snapshot:
-	pg_dump -h $(dbhost) -U $(dbuser -d sead_production_202002 --schema=clearing_house --data-only --blobs --format=p --encoding=UTF8 -f 2020190115_DML_CLEARINGHOUSE_DATA.sql
-
-staging_databases: staging_databases_prepare staging_databases_create staging_databases_cleanup
-	@echo "Done!"
-
-staging_databases_prepare:
-	@gunzip -f -k bugs/deploy/20191221_DML_SUBMISSION_BUGS_20190303_COMMIT/*.gz
-
-staging_databases_cleanup:
-	@rm -f bugs/deploy/20191221_DML_SUBMISSION_BUGS_20190303_COMMIT/*.sql
-
-staging_databases_create:
-	@source_type=dump; \
-	 source_db_name=$(starting_point); \
-	 for current_tag in $(known_release_tags); do \
-		target_db_name="$(target_prefix)_`echo $$current_tag | sed 's/\.//g' | sed 's/\@//g'`"; \
-		./bin/deploy-staging --create-database --on-conflict drop \
-				--source-type $$source_type --source $$source_db_name \
-					--target-db-name $$target_db_name --deploy-to-tag $$current_tag; \
-		source_db_name="$$target_db_name"; \
-		source_type="db";\
-	 	if [ "$$current_tag" == "$(target_release)" ]; then \
-			break; \
-		fi; \
-	done
+	pg_dump -h $(dbhost) -U $(dbuser) -p $(dbport) -d sead_production_202002 --schema=clearing_house --data-only --blobs --format=p --encoding=UTF8 -f 2020190115_DML_CLEARINGHOUSE_DATA.sql
 
 
 deploy-log:
@@ -195,7 +166,6 @@ deploy-log:
 		--target staging-test \
 		--format oneline \
 		--abbrev 6 \
-
 
 
 sqitch-verify-all-revisions:
