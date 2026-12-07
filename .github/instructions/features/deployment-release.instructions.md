@@ -11,9 +11,11 @@ description: "Use only for deployment or release workflow questions: running bin
 
 ### Check status
 
+`sqitch.conf` defines no named targets. Pass the connection as arguments; the password comes from `~/.pgpass`. `host` defaults to the machine running `make`.
+
 ```bash
-make status target_databases=staging
-sqitch status --target staging -C general
+make status port=<port> database=<database> user=<user> [host=<host>] [projects=general]
+sqitch status --target db:pg://<user>@<host>:<port>/<database> -C general
 ```
 
 ### Deploy to staging

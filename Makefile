@@ -3,7 +3,7 @@ SHELL := /bin/bash
 RED=\033[0;31m
 NO_COLOR=\033[0m
 
-host := $(shell dnsdomainname -A)
+host := $(firstword $(shell dnsdomainname -A))
 
 default_projects := $(shell grep -v '^\#' projects.txt | grep -v '^[[:space:]]*$$')
 
@@ -11,9 +11,9 @@ ifeq ($(projects),)
 projects := $(default_projects)
 endif
 
-# Targets that only read repository files do not need the database connection.
-doesnt_touch_database := help claude-rules check-claude-rules
-ifneq ($(filter-out $(doesnt_touch_database),$(or $(MAKECMDGOALS),help)),)
+# Only these recipes connect to a database, so only they need the connection arguments.
+database_recipes := status deploy-log sqitch-verify-all-revisions psql-staging clearinghouse-initial-data-snapshot
+ifneq ($(filter $(database_recipes),$(MAKECMDGOALS)),)
 ifeq ($(port),)
 $(error use: make port=<port>)
 endif
@@ -29,12 +29,12 @@ endif
 help:
 	@echo "SEAD Change Control recipes:"
 	@echo
-	@echo "Usage: make <recipe> port=<port> database=<database> user=<user> [host=<host>] [projects=\"<project> ...\"]"
+	@echo "Usage: make <recipe> [port=<port> database=<database> user=<user>] [host=<host>] [projects=\"<project> ...\"]"
 	@echo
 	@echo "  host      defaults to the full domain name of the machine you run make on"
 	@echo "  projects  defaults to every project in projects.txt"
 	@echo "  The password comes from ~/.pgpass."
-	@echo "  port, database and user are required by every recipe except help, claude-rules and check-claude-rules."
+	@echo "  port, database and user are required by the Database recipes only."
 	@echo
 	@echo "Database:"
 	@echo "  status                               Show deploy status per project"
@@ -164,9 +164,11 @@ deploy-log:
 
 
 sqitch-verify-all-revisions:
-	@for project in $(projects); do \
-		sqitch verify --target "db:pg://$(user)@$(host):$(port)/$(database)" --plan-file $$project/sqitch.plan ; \
-	done
+	@failed="" ; \
+	for project in $(projects); do \
+		sqitch -C $$project verify --target "db:pg://$(user)@$(host):$(port)/$(database)" || failed="$$failed $$project" ; \
+	done ; \
+	if [[ -n "$$failed" ]]; then echo "verify failed for:$$failed" >&2 ; exit 1 ; fi
 
 semantic-release-local-tools:
 	@npm install semantic-release @semantic-release/commit-analyzer @semantic-release/release-notes-generator \
