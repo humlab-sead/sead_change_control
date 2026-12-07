@@ -1,13 +1,22 @@
 #!/usr/bin/env bash
+set -euo pipefail
+
+# Removes the submission SQL extracted by the matching pre-deploy hook. The
+# .sql.gz archives are never rewritten, so the worktree stays clean.
+#
+# deploy-staging passes --target. This hook does not need it and ignores it.
 
 script_dir=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
+submissions_dir="$script_dir/deploy/20231211_DML_SUBMISSION_BUGS_20231219_COMMIT"
 
-gzip_submissions() {
-    file=$1
+remove_extracted() {
+    local file="$1"
+
     if [ -f "$file" ]; then
-        gzip $file ;
+        rm -f "$file"
+        echo "removed $file"
     fi
 }
 
-gzip_submissions $script_dir/deploy/20231211_DML_SUBMISSION_BUGS_20231219_COMMIT/public.sql
-gzip_submissions $script_dir/deploy/20231211_DML_SUBMISSION_BUGS_20231219_COMMIT/bugs_import.sql
+remove_extracted "$submissions_dir/public.sql"
+remove_extracted "$submissions_dir/bugs_import.sql"

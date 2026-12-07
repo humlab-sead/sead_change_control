@@ -1,32 +1,35 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-target=""
+# Extracts the submission SQL that the 2023.12 change requests include with
+# \ir. The .sql.gz archives stay untouched: only the extracted files are
+# written, and the matching post-deploy hook removes them again. Rewriting the
+# archives with gzip produced different bytes on every run and left tracked
+# files modified in the worktree.
+#
+# deploy-staging passes --target. This hook does not need it and ignores it.
+
 script_dir=$( cd -- "$( dirname -- "${BASH_SOURCE[0]}" )" &> /dev/null && pwd )
+submissions_dir="$script_dir/deploy/20231211_DML_SUBMISSION_BUGS_20231219_COMMIT"
 
-while [[ $# -gt 0 ]]
-do
-    key="$1"
-    case $key in
-        --target)
-            target="$2"; shift; shift
-        ;;
-    esac
-done
+extract_archive() {
+    local archive="$1"
+    local output="${archive%.gz}"
 
-
-gunzip_submissions() {
-    file=$1
-    if [ -f "$file" ]; then
-        gunzip $file ;
+    if [ ! -f "$archive" ]; then
+        echo "missing archive: $archive" >&2
+        return 1
     fi
+
+    if ! gunzip -c "$archive" > "$output.tmp"; then
+        rm -f "$output.tmp"
+        echo "failed to extract $archive" >&2
+        return 1
+    fi
+
+    mv -f "$output.tmp" "$output"
+    echo "extracted $output"
 }
 
-lookup_cr_deployed() {
-    cr=$1
-    if [ "$target" != "" ]; then
-        cr_log=$(sqitch log --target $target -C $script_dir | grep $cr)
-    fi
-}
-
-gunzip_submissions $script_dir/deploy/20231211_DML_SUBMISSION_BUGS_20231219_COMMIT/public.sql.gz
-gunzip_submissions $script_dir/deploy/20231211_DML_SUBMISSION_BUGS_20231219_COMMIT/bugs_import.sql.gz
+extract_archive "$submissions_dir/public.sql.gz"
+extract_archive "$submissions_dir/bugs_import.sql.gz"

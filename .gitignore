@@ -132,3 +132,8 @@ transfer_database
 
 docs/investigations/site-identity-mismatch/data
 docs/proposals/REALIGN_BUGS_SITE_IDS/data/sead_staging.sql*
+
+# Uncompressed payloads extracted by bugs/@2023.12-pre-deploy-hook. The tracked
+# .sql.gz archives are the source; never commit the extracted files.
+bugs/deploy/20231211_DML_SUBMISSION_BUGS_20231219_COMMIT/public.sql
+bugs/deploy/20231211_DML_SUBMISSION_BUGS_20231219_COMMIT/bugs_import.sql
