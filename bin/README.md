@@ -51,6 +51,7 @@ For deployment and release validation, start with [`deploy-staging`](deploy-stag
 | Script | Purpose |
 | --- | --- |
 | [`psql.sh`](psql.sh) | Starts `psql` with the SEAD connection defaults. |
+| [`backup-database`](backup-database) | Makes a full backup of a database, with roles and tablespaces, or restores one. `--replace` drops an existing target. |
 | [`copy-database`](copy-database) | Creates a database using another as template. Disconnects users of the source; `--force` drops an existing target. |
 | [`copy-table`](copy-table) | Copies one table between databases, optionally under another schema or name. |
 | [`dump-database`](dump-database) | Writes a plain SQL dump of a database or selected schemas. |

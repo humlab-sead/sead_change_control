@@ -1,0 +1,217 @@
+#!/bin/bash
+#
+# Makes a full backup of a PostgreSQL database, or restores one.
+#
+# A backup is a folder with two files:
+#   database.dump   the whole database (pg_dump custom format)
+#   globals.sql     the server's roles and tablespaces (pg_dumpall --globals-only)
+
+set -euo pipefail
+
+if [ -f .env ]; then
+    set -a
+    . ./.env
+    set +a
+fi
+
+. "$(dirname "$0")/utility.sh"
+
+g_host=${PGHOST:-}
+g_port=${PGPORT:-5433}
+g_user=${PGUSER:-}
+g_folder=./tmp/backups
+g_target=
+g_jobs=4
+g_globals=YES
+g_role_passwords=YES
+g_with_globals=NO
+g_replace=NO
+g_yes=NO
+g_allow_production=NO
+
+if [ -z "$g_host" ] && [ -f ~/vault/.default.sead.server ]; then
+    g_host=$(head -n 1 ~/vault/.default.sead.server)
+fi
+
+if [ -z "$g_user" ] && [ -f ~/vault/.default.sead.username ]; then
+    g_user=$(head -n 1 ~/vault/.default.sead.username)
+fi
+
+function usage() {
+    cat <<EOF
+usage: backup-database backup DBNAME [OPTIONS]
+       backup-database restore BACKUP_FOLDER --target DBNAME [OPTIONS]
+
+Connection options:
+    --host HOST              Server (default: \$PGHOST or ~/vault/.default.sead.server)
+    --port PORT              Port (default: \$PGPORT or 5433)
+    --user USERNAME          User (default: \$PGUSER or ~/vault/.default.sead.username)
+
+Backup options:
+    --folder FOLDER          Where to create the backup folder (default: ${g_folder})
+    --no-globals             Do not save roles and tablespaces
+    --no-role-passwords      Save roles without passwords (needed without superuser rights)
+
+Restore options:
+    --target DBNAME          Database to create (required)
+    --jobs N                 Parallel restore jobs (default: ${g_jobs})
+    --with-globals           Run globals.sql first. Can change passwords of existing roles
+    --replace                DROP the target database first if it exists
+    --yes                    Do not ask for confirmation before dropping
+    --allow-production       Allow a target whose name starts with "sead_production"
+
+Restoring under the original database name also restores database-level settings
+and grants. Restoring under another name does not.
+
+Examples:
+    bin/backup-database backup sead_staging
+    bin/backup-database restore ${g_folder}/sead_staging_20260101_120000 --target sead_restore_test
+EOF
+}
+
+function fail() {
+    error "$1" >&2
+    exit "${2:-1}"
+}
+
+function database_exists() {
+    local name=$1
+    local found
+    found=$(echo "select 1 from pg_database where datname = :'name'" |
+        psql -X -w -tA -v ON_ERROR_STOP=1 -v name="$name" -d postgres) || fail "could not connect to the server"
+    [ "$found" == "1" ]
+}
+
+function backup() {
+    local database=$1
+    local final partial
+    local globals_options=(--globals-only)
+
+    final="${g_folder}/${database}_$(date +%Y%m%d_%H%M%S)"
+    partial="${final}.partial"
+
+    [ -e "$final" ] || [ -e "$partial" ] && fail "$final already exists"
+
+    # The files hold all data and possibly password hashes: readable by the owner only.
+    umask 077
+    mkdir -p "$partial"
+
+    info "dumping database $database"
+    pg_dump -w --format=custom --file="$partial/database.dump" --dbname="$database" ||
+        fail "backup failed, incomplete files are in $partial"
+
+    if [ "$g_globals" == "YES" ]; then
+        info "dumping roles and tablespaces"
+        [ "$g_role_passwords" == "NO" ] && globals_options+=(--no-role-passwords)
+        pg_dumpall -w "${globals_options[@]}" --file="$partial/globals.sql" ||
+            fail "dump of roles failed (try --no-role-passwords or --no-globals), incomplete files are in $partial"
+    fi
+
+    pg_restore --list "$partial/database.dump" > /dev/null || fail "the dump cannot be read: $partial/database.dump"
+
+    mv "$partial" "$final"
+    info "backup written to $final"
+}
+
+function confirm_drop() {
+    local target=$1
+    local answer=
+
+    [ "$g_yes" == "YES" ] && return 0
+
+    echo "This DROPS database \"$target\" on ${PGHOST:-localhost}:${PGPORT} and restores the backup in its place."
+    read -r -p "Type the database name to continue: " answer || true
+    [ "$answer" == "$target" ] || fail "not confirmed, nothing was changed"
+}
+
+function restore() {
+    local folder=$1
+    local dump="$folder/database.dump"
+    local original exists=NO
+
+    [ -n "$g_target" ] || fail "restore requires --target DBNAME" 64
+    [ -f "$dump" ] || fail "no database.dump in $folder"
+    [ "$g_with_globals" == "NO" ] || [ -f "$folder/globals.sql" ] || fail "no globals.sql in $folder"
+
+    case "$g_target" in
+        postgres | template0 | template1) fail "refusing to restore over system database $g_target" ;;
+        sead_production*) [ "$g_allow_production" == "YES" ] || fail "target $g_target requires --allow-production" ;;
+    esac
+
+    # Read the archive before anything is changed on the server.
+    original=$(pg_restore --list "$dump" | sed -n 's/^;[[:space:]]*dbname: //p') || fail "the dump cannot be read: $dump"
+    [ -n "$original" ] || fail "no database name found in $dump"
+
+    if database_exists "$g_target"; then
+        exists=YES
+        [ "$g_replace" == "YES" ] || fail "database $g_target already exists (use --replace to drop it)"
+        confirm_drop "$g_target"
+    fi
+
+    if [ "$g_with_globals" == "YES" ]; then
+        info "restoring roles and tablespaces (errors about existing roles are expected)"
+        psql -X -w -q -d postgres -f "$folder/globals.sql"
+    fi
+
+    if [ "$exists" == "YES" ]; then
+        info "dropping database $g_target"
+        dropdb -w --maintenance-db=postgres "$g_target" || fail "could not drop $g_target (is anyone connected?)"
+    fi
+
+    local restore_options=(-w --exit-on-error --jobs="$g_jobs")
+
+    if [ "$g_target" == "$original" ]; then
+        restore_options+=(--create --dbname=postgres)
+    else
+        createdb -w --maintenance-db=postgres --template=template0 "$g_target" || fail "could not create $g_target"
+        restore_options+=(--dbname="$g_target")
+    fi
+
+    info "restoring into $g_target"
+    pg_restore "${restore_options[@]}" "$dump" || fail "restore failed, database $g_target is incomplete"
+
+    info "restored $original as $g_target"
+}
+
+positional=()
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        --host | --port | --user | --folder | --target | --jobs)
+            [[ $# -ge 2 && "$2" != --* ]] || fail "$1 requires a value" 64
+            case $1 in
+                --host) g_host=$2 ;;
+                --port) g_port=$2 ;;
+                --user) g_user=$2 ;;
+                --folder) g_folder=$2 ;;
+                --target) g_target=$2 ;;
+                --jobs) g_jobs=$2 ;;
+            esac
+            shift 2
+            ;;
+        --no-globals) g_globals=NO; shift ;;
+        --no-role-passwords) g_role_passwords=NO; shift ;;
+        --with-globals) g_with_globals=YES; shift ;;
+        --replace) g_replace=YES; shift ;;
+        --yes) g_yes=YES; shift ;;
+        --allow-production) g_allow_production=YES; shift ;;
+        --help | -h) usage; exit 0 ;;
+        -*) fail "unknown option $1" 64 ;;
+        *) positional+=("$1"); shift ;;
+    esac
+done
+
+if [ "${#positional[@]}" -ne 2 ]; then
+    usage >&2
+    exit 64
+fi
+
+# The PostgreSQL client tools read the connection from these variables.
+export PGPORT=$g_port
+[ -n "$g_host" ] && export PGHOST=$g_host
+[ -n "$g_user" ] && export PGUSER=$g_user
+
+case "${positional[0]}" in
+    backup) backup "${positional[1]}" ;;
+    restore) restore "${positional[1]}" ;;
+    *) fail "unknown command ${positional[0]} (use backup or restore)" 64 ;;
+esac
