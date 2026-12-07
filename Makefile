@@ -34,8 +34,7 @@ help:
 	@echo "  make deploy-staging-to-production       $(RED)DANGER ZONE$(NO_COLOR) Deploy staging to production"
 	@echo
 	@echo "  make status                             Show deploy status for production database and all sqitch projects"
-	@echo "    make status target_databases=ALL      Show deploy status for all databases"
-	@echo "    make status target_databases=staging  Show deploy status for database staging"
+	@echo "    make status database=<database>       Show deploy status for <database>"
 	@echo "    make status projects=general    		 Show deploy status for project general"
 	@echo
 	@echo "  make claude-rules                       Regenerate .claude/rules from .github/instructions"
@@ -83,7 +82,7 @@ status:
 	echo "#######################################################################" ; \
 	for project in $(projects); do \
 		echo "\"$$database\"  $$project: " ; \
-		sqitch status --target db:pg://$$user@$$host:$$port/$$database -C $$project \
+		sqitch status --target "db:pg://$(user)@$(host):$(port)/$(database)" -C $$project \
 		| grep -v "^#" \
 		; \
 		echo ; \
