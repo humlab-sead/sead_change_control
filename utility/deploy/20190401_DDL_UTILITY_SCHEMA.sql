@@ -589,6 +589,10 @@ begin;
             return regexp_replace(w, 'ves$', 'fe');    -- knives→knife
             end if;
         end if;
+        -- genera -> genus
+        if w = 'genera' then
+            return 'genus';
+        end if;
         -- generic trailing -s
         if right(w,1) = 's' then
             return left(w, length(w)-1);
@@ -606,7 +610,7 @@ begin;
         last   text;         -- last token to singularize
         result text;
     begin
-        base  := regexp_replace(lower(p_table), '^tbl_', '');
+        base  := regexp_replace(lower(p_tablename), '^tbl_', '');
         parts := string_to_array(base, '_');
         if parts is null or array_length(parts,1) is null then
             return base;
