@@ -58,13 +58,13 @@ Acceptance criteria:
 
 **Tasks:**
 
-* [ ] `T1.1` **Change:** write the manifest generator.
+* [x] `T1.1` **Change:** write the manifest generator.
   * **Target:** `docs/proposals/FIXED_IDS_FOR_TRACKED_TABLES/scripts/generate_manifest.py` `NEW`.
   * **Current → required:** no generator exists → a script that writes the manifest from a given Shape Shifter checkout.
   * **Implementation:** arguments `--shape-shifter PATH` and `--output FILE`. Add `PATH` to `sys.path`, load `resources/target_models/sead_standard_model.yml` into `src.target_model.models.TargetModel`, and keep entities where `resolve_effective_identity(spec).identity_tracking` is `tracked` or `reconciled`. Table name is `target_table` or the entity name. Read `docs/sead/columns.csv`: drop entities with no table there and print their names; fail if `public_id` is not the table's only `is_pk = YES` column. Excluded columns: the table's `uuid` columns from `columns.csv`, then `date_updated`. Write a first line `# shape_shifter_commit=<git rev-parse HEAD of PATH>` and then tab-separated `table_name`, `pk_column`, `excluded_columns` (comma-separated), sorted by table name. Run it with `/data/roger/source/sead_shape_shifter/.venv/bin/python`.
   * **Constraints:** reads only; writes only `--output`. Fails if the Shape Shifter checkout has uncommitted changes in the model or `columns.csv`, so the recorded commit matches the input.
   * **Validation:** `V-1`.
-* [ ] `T1.2` **Change:** generate and commit the manifest.
+* [x] `T1.2` **Change:** generate and commit the manifest.
   * **Target:** `docs/proposals/FIXED_IDS_FOR_TRACKED_TABLES/data/tracked_tables_manifest.tsv` `NEW`.
   * **Current → required:** no manifest → 75 rows plus the commit line.
   * **Implementation:** run `T1.1`; keep the list of dropped entities for the record (`T3.2`).
@@ -82,7 +82,7 @@ Acceptance criteria:
 
 **Tasks:**
 
-* [ ] `T2.1` **Change:** get approval for the scratch database before any build.
+* [x] `T2.1` **Change:** get approval for the scratch database before any build.
   * **Target:** the approvals table in `data/PHASE_1_BASELINE.md` `NEW`.
   * **Current → required:** approval given in the planning session on 2026-12-10: database `sead_staging_fixed_ids_baseline`, with read-only `SELECT`s and `\copy ... to` on it as the deploy user. The user runs the `T3.1` build. Copy this into the approvals table of the record, with the date.
   * **Constraints:** stop and report if approval is not given. Do not reuse an approval from another proposal.
@@ -160,8 +160,8 @@ Acceptance criteria:
 
 | Area | Status | Dependencies | Notes |
 | --- | --- | --- | --- |
-| Area 1: Manifest | Not started | None | |
-| Area 2: Export script | Not started | Area 1 | `T2.1` approval needed before Area 3 |
+| Area 1: Manifest | Done | None | 2026-12-10: `V-1` passed (75 rows, `tbl_property_types` excludes `uuid,date_updated`, dropped `abundance_element_group`, commit line `8b8ccb4e`). |
+| Area 2: Export script | In progress | Area 1 | 2026-12-10: `T2.1` approval recorded; `T2.2` script written, passes `bash -n`, `shellcheck` and the argument checks (OUTDIR inside the repository, OUTDIR not empty). `V-4` and `V-5` need the baseline database. |
 | Area 3: Baseline | Not started | Areas 1 and 2, `T2.1` | |
 
 ## Definition Of Done
