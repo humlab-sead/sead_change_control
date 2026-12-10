@@ -2,11 +2,12 @@
 
 ## Status
 
-- Proposed change request — draft for review, revised 2026-12-10 after review
+- **Approved:** On 2026-12-10, the design and the exception for patching old changes in place were approved.
+- **Authorization:** Each build in a scratch database needs separate approval. Deployment to `sead_staging` or production is not approved.
 - Scope: how Sqitch changes in this repository give IDs to rows in tracked SEAD tables
 - Goal: every tracked row gets an ID that is written in a change file, so a build from empty always gives the same tracked IDs
 
-Related: the SIMS identity cutover in Shape Shifter ([cutover plan](https://github.com/humlab-sead/sead_shape_shifter/blob/dev/docs/proposals/CUTOVER_AND_DEPLOYMENT/SEAD_IDENTITY_CUTOVER.md)) depends on this proposal. The [ID classification record](./SQITCH_CHANGE_ID_CLASSIFICATION.md) lists how each change gives IDs today. Issue [#486](https://github.com/humlab-sead/sead_change_control/issues/486) covers the change files to patch.
+Related: the SIMS identity cutover in Shape Shifter ([cutover plan](https://github.com/humlab-sead/sead_shape_shifter/blob/dev/docs/proposals/CUTOVER_AND_DEPLOYMENT/SEAD_IDENTITY_CUTOVER.md)) depends on this proposal. The [ID classification record](./SQITCH_CHANGE_ID_CLASSIFICATION.md) lists how each change gives IDs today. Issue [#486](https://github.com/humlab-sead/sead_change_control/issues/486) covers the change files to patch. Delivery: [phase plan](./FIXED_IDS_FOR_TRACKED_TABLES_PHASE_PLAN.md).
 
 ## Summary
 
