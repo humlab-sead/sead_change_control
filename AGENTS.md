@@ -7,6 +7,7 @@ This file is the short operational companion to [.github/copilot-instructions.md
 - Treat deployed change requests as append-only history.
 - Prefer a new corrective CR over rewriting an old deployed CR.
 - Documented exception: the Bugs site-ID realignment rewrites the released 2023 Bugs payload (Track A), with a separate corrective CR for databases that already applied it (Track B). See [REALIGN_BUGS_SITE_IDS.md](docs/proposals/REALIGN_BUGS_SITE_IDS/REALIGN_BUGS_SITE_IDS.md). This approval covers only that payload; it does not authorize other rewrites, scratch database writes, or deployment.
+- Documented exception: the fixed tracked IDs work patches older changes in place. It writes fixed IDs into inserts into tracked tables, removes ID defaults from tracked tables where they are created, and disables `sead_utility.import_pending_results_chronologies`. See [FIXED_IDS_FOR_TRACKED_TABLES.md](docs/proposals/FIXED_IDS_FOR_TRACKED_TABLES/FIXED_IDS_FOR_TRACKED_TABLES.md) and its phase plan. This approval covers only those edits; it does not authorize other rewrites, scratch database writes, or deployment.
 - Use `bin/add-change-request` for new CRs instead of hand-editing plan history.
 - Treat `bin/deploy-staging` as the default deployment entry point for SEAD staging and release validation work; do not substitute ad hoc `sqitch` command sequences unless the task is explicitly about lower-level deploy debugging.
 - A tracked database change should have a GitHub issue.
