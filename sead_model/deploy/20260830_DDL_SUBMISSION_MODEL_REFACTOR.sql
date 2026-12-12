@@ -42,7 +42,7 @@ begin
 
         create table tbl_data_providers (
             data_provider_id integer primary key,
-            data_provider_code text unique,
+            data_provider_code text unique not null,
             data_provider_uuid uuid not null default uuid_generate_v4() unique,
             data_provider_name text not null unique,
             notes text,
