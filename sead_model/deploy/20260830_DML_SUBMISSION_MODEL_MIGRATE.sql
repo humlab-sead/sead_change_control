@@ -240,7 +240,7 @@ create or replace function fn_migrate_submissions()
 end $$;
 
 
-create or replace function fn_migrate_submission_datasets(
+create or replace function fn_migrate_submission(
     p_dataset_ids int[],
     p_submission_id int,
     p_data_provider_id integer, 
@@ -428,6 +428,8 @@ begin
     end if;
 
     raise notice 'Starting migration of submission datasets';
-    perform fn_migrate_submission_datasets();
+
+    perform fn_migrate_submissions();
+
 end;
 $$;
