@@ -15,6 +15,7 @@
 set client_encoding = 'UTF8';
 set client_min_messages = warning;
 
+
 create or replace function fn_reset_sequence( p_table_name text, p_column_name text )
     returns void language plpgsql as $$
     declare
@@ -67,7 +68,6 @@ begin
         if (select count(*) from tbl_data_providers) > 0 then
             raise exception SQLSTATE 'GUARD';
         end if;
-
 
         if not exists (select 1 from tbl_contact_types where contact_type_id = 2)
            or not exists (select 1 from tbl_contact_types where contact_type_id = 4) then
@@ -266,7 +266,6 @@ end $$;
 
 create or replace function fn_migrate_submission_datasets(
     p_dataset_ids int[],
-
     p_submission_id int,
     p_data_provider_id integer, 
     p_submission_name text,
