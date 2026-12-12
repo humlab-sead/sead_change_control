@@ -41,14 +41,14 @@ create or replace function fn_parse_legacy_submission_date(p_date_submitted text
     end;
 $$;
 
-create or replace function fn_migrate_submission_datasets()
-returns void language plpgsql 
-as $$
-declare
-    legacy_provider_count integer;
-    migrated_provider_count integer;
-    migrated_submission_count integer;
-begin
+create or replace function fn_migrate_submissions()
+    returns void language plpgsql 
+    as $$
+    declare
+        v_data_provider_id integer;
+        migrated_provider_count integer;
+        migrated_submission_count integer;
+    begin
 
     begin
 
@@ -65,13 +65,14 @@ begin
         ** MAL submission
         **********************************************************************************************************************/
 
-        perform fn_migrate_submission_datasets(
+        v_data_provider_id := 2;
+        perform fn_migrate_submission(
             p_dataset_ids => ARRAY(
                 select dataset_id
                 from tbl_datasets
-                where master_set_id = 2
+                where master_set_id = v_data_provider_id
             ),
-            p_data_provider_id => 2,
+            p_data_provider_id => v_data_provider_id,
             p_submission_name => 'Environmental Archaeology Lab (Umeå)/MAL',
             p_submission_id => 1,
             p_submission_state_id => 2,
@@ -90,14 +91,15 @@ begin
         ** BugsCEP submission
         **********************************************************************************************************************/
 
-        perform fn_migrate_submission_datasets(
+        v_data_provider_id := 1;
+        perform fn_migrate_submission(
             p_dataset_ids => ARRAY(
                 select dataset_id
                 from tbl_datasets
-                where master_set_id = 1
+                where master_set_id = v_data_provider_id
             ),
             p_submission_id => 2,
-            p_data_provider_id => 1,
+            p_data_provider_id => v_data_provider_id,
             p_submission_name => 'BugsCEP submission (Shape Shifter)',
             p_submission_state_id => 2,
             p_biblio_id => null,
@@ -115,14 +117,15 @@ begin
         ** Ceramics submission
         **********************************************************************************************************************/
 
-        perform fn_migrate_submission_datasets(
+        v_data_provider_id := 3;
+        perform fn_migrate_submission(
             p_dataset_ids => ARRAY(
                 select dataset_id
                 from tbl_datasets
-                where master_set_id = 3
+                where master_set_id = v_data_provider_id
             ),
             p_submission_id => 3,
-            p_data_provider_id => 3,
+            p_data_provider_id => v_data_provider_id,
             p_submission_name => 'The Laboratory for Ceramic Research (Lund/KFL)',
             p_submission_state_id => 2,
             p_biblio_id => null,
@@ -140,16 +143,17 @@ begin
         ** Dendrochronology submission
         **********************************************************************************************************************/
 
-        perform fn_migrate_submission_datasets(
+        v_data_provider_id := 10;
+        perform fn_migrate_submission(
             p_dataset_ids => ARRAY(
                 select distinct dataset_id
                 from tbl_dendro
                 join tbl_analysis_entities using (analysis_entity_id)
                 join tbl_datasets using (dataset_id)
-                where master_set_id = 10
+                where master_set_id = v_data_provider_id
             ),
             p_submission_id => 4,
-            p_data_provider_id => 10,
+            p_data_provider_id => v_data_provider_id,
             p_submission_name => 'Dendrochronology pilot project (Lund)',
             p_submission_state_id => 2,
             p_biblio_id => null,
@@ -167,14 +171,15 @@ begin
         ** aDNA submission
         **********************************************************************************************************************/
 
-        perform fn_migrate_submission_datasets(
+        v_data_provider_id := 12;
+        perform fn_migrate_submission(
             p_dataset_ids => ARRAY(
                 select dataset_id
                 from tbl_datasets
-                where master_set_id = 12
+                where master_set_id = v_data_provider_id
             ),
             p_submission_id => 5,
-            p_data_provider_id => 12,
+            p_data_provider_id => v_data_provider_id,
             p_submission_name => 'SciLifelab Ancient DNA Pilot Project',
             p_submission_state_id => 2,
             p_biblio_id => null,
@@ -195,21 +200,22 @@ begin
         -- total        31566
         -- pilot        27032
         -- living tree  4534
-        perform fn_migrate_submission_datasets(
+        v_data_provider_id := 10;
+        perform fn_migrate_submission(
             p_dataset_ids => ARRAY(
                 select dataset_id
                 from tbl_datasets
-                where master_set_id = 10
+                where master_set_id = v_data_provider_id
                   and dataset_id not in (
                     select distinct dataset_id
                     from tbl_dendro
                     join tbl_analysis_entities using (analysis_entity_id)
                     join tbl_datasets using (dataset_id)
-                    where master_set_id = 10
+                    where master_set_id = v_data_provider_id
                 )
             ),
             p_submission_id => 6,
-            p_data_provider_id => 10,
+            p_data_provider_id => v_data_provider_id,
             p_submission_name => 'Lund Living Trees',
             p_submission_state_id => 2,
             p_biblio_id => null,
