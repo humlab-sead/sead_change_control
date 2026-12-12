@@ -17,10 +17,10 @@ set client_min_messages = warning;
 
 create or replace function fn_reset_sequence( p_table_name text, p_column_name text )
     returns void language plpgsql as $$
-declare
-    v_sequence_name text;
-    v_max_id bigint;
-begin
+    declare
+        v_sequence_name text;
+        v_max_id bigint;
+    begin
     v_sequence_name := pg_get_serial_sequence(p_table_name, p_column_name);
     execute format( 'select max(%I) from %I', p_column_name, p_table_name ) into v_max_id;
     perform setval( v_sequence_name, coalesce(v_max_id, 1), v_max_id is not null );
@@ -28,10 +28,7 @@ end;
 $$;
 
 create or replace function fn_parse_legacy_submission_date(p_date_submitted text)
-returns date
-language sql
-immutable
-as $$
+    returns date language sql immutable as $$
     select case
         when btrim(p_date_submitted) ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}'
             then substring(btrim(p_date_submitted) from 1 for 10)::date
