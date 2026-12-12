@@ -28,6 +28,15 @@ sqitch status --target db:pg://<user>@<host>:<port>/<database> -C general
   --deploy-to-tag latest
 ```
 
+## Promote dev to the staging branch
+
+The Git `staging` branch is separate from a staging database. The branch starts from `main`; a promotion PR carries reviewed changes from `dev` into `staging`.
+
+1. Run `bin/workflow/promote_dev_to_staging.sh prepare` to create a draft promotion PR.
+2. Deploy and validate the candidate using `bin/deploy-staging`; record the exact command and result in the PR description.
+3. Run `bin/workflow/promote_dev_to_staging.sh publish <pull-request-number>` to mark the PR ready.
+4. Merge only after review and required checks pass.
+
 ### Tag a release
 
 ```bash

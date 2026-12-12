@@ -15,6 +15,7 @@ This repository manages forward-only Sqitch changes for the SEAD database across
 
 - Use `projects.txt` as the source of truth for deployment order.
 - Treat `bin/deploy-staging` as the single default entry point for SEAD staging deployment and release validation workflows.
+- Use `bin/workflow/create_change_pr.py` for change PRs into `dev` and `bin/workflow/promote_dev_to_staging.sh` for `dev`-to-`staging` promotions. The `staging` Git branch is separate from a staging database; use `bin/deploy-staging` for database validation.
 - Treat project `sqitch.plan` files as release history, not scratch files.
 - Prefer small, local edits to the owning project, script, or migration.
 - Use existing helper scripts in `bin/` before inventing one-off workflows.

@@ -37,6 +37,10 @@ For deployment and release validation, start with [`deploy-staging`](deploy-stag
 | [`gh-issues`](gh-issues) | Prints all issues in the repository as tab-separated values. |
 | [`add-topic-to-repository`](add-topic-to-repository) | Adds the topic `technical-meeting-issue` to **every** repository in the `humlab-sead` organisation. |
 
+## Pull request workflow
+
+Use [`workflow/create_change_pr.py`](workflow/create_change_pr.py) to stage named paths, create a branch, and open a PR into `dev`. Use [`workflow/promote_dev_to_staging.sh`](workflow/promote_dev_to_staging.sh) to prepare and publish a draft `dev`-to-`staging` promotion PR. Validate database changes with `bin/deploy-staging`; the Git `staging` branch is not a database.
+
 ## Clearinghouse
 
 | Script | Purpose |
@@ -85,4 +89,4 @@ For deployment and release validation, start with [`deploy-staging`](deploy-stag
 
 ## Subfolders
 
-Scripts in subfolders are not listed here: [`create-docs/`](create-docs/README.md), [`dev/`](dev/), [`scripts/`](scripts/) and the supporting files in [`resources/`](resources/).
+Scripts in subfolders are not listed here: [`create-docs/`](create-docs/README.md), [`dev/`](dev/), [`scripts/`](scripts/), [`workflow/`](workflow/), and the supporting files in [`resources/`](resources/).

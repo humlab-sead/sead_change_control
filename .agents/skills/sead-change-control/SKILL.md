@@ -14,6 +14,7 @@ Use this skill for repository-specific SEAD database workflow in this workspace.
 - Sqitch change-request workflow and project ownership rules
 - Local extraction helpers for regenerating live schema CSV snapshots
 - Repository-specific migration and staging validation guidance
+- GitHub change pull requests and dev-to-staging branch promotions
 
 ## Core Rules
 
@@ -21,6 +22,7 @@ Use this skill for repository-specific SEAD database workflow in this workspace.
 - Treat deployed change requests as append-only history.
 - Prefer a corrective CR over rewriting deployed migrations.
 - Route change-request creation, verification, and staging validation through repository workflow rather than ad hoc commands.
+- Use `bin/workflow/create_change_pr.py` for change PRs into `dev` and `bin/workflow/promote_dev_to_staging.sh` for promotion PRs. The Git `staging` branch is separate from the staging database.
 
 ## Procedure
 
