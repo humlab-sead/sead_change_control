@@ -257,9 +257,11 @@ create or replace function fn_migrate_submission(
     p_data_types text DEFAULT NULL,
     p_submission_uuid uuid DEFAULT gen_random_uuid()
 
-) returns void language plpgsql
-as $$
-begin
+    ) returns void language plpgsql
+    as $$
+    declare
+        v_data_provider_code text;
+    begin
 
     /* Parameter checks */
 
@@ -282,6 +284,16 @@ begin
      ** Step 1: Migrate submission tasks.
      **         These are derived from dataset submissions based on submission types not in (10, 11).
      ***************************************************************************************************************/
+
+    v_data_provider_code := (
+        select data_provider_code
+        from tbl_data_providers
+        where data_provider_id = p_data_provider_id
+    );
+
+    if v_data_provider_code is null then
+        raise exception 'Data provider not found or code is missing for ID %', p_data_provider_id;
+    end if;
 
     insert into tbl_submissions (
         submission_id,
