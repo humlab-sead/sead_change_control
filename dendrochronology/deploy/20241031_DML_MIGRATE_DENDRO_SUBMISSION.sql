@@ -30,6 +30,15 @@ begin
     
  	call sead_utility.drop_view('sead_utility.encoded_dendro_analysis_values');
 
+    /*
+        select min(analysis_value_id), max(analysis_value_id), count(*),  max(analysis_value_id) - min(analysis_value_id) + 1
+        from tbl_analysis_values
+        where analysis_entity_id in (select analysis_entity_id from tbl_dendro union select analysis_entity_id from tbl_dendro_dates)
+
+        => analysis_value_id must be a sequential range from 1 to 71958 to avoid collisions with other analysis values
+
+        Locked interval for analysis_value_id in tbl_analysis_values related to dendro data
+    */
 
 	create or replace view sead_utility.encoded_dendro_analysis_values as
         with
@@ -246,6 +255,8 @@ begin
             join tbl_value_types vt using (value_type_id)
             join intermediate_typed_values using (analysis_value_id);
 
+    perform sead_utility.sync_sequence('public', 'tbl_analysis_values');
+
     /* all data */
     with dendro_lookup as (
         select dendro_lookup_id, value_class_id
@@ -287,22 +298,28 @@ begin
         join tbl_dendro_lookup dl using (dendro_lookup_id)
         join tbl_value_classes vc using (name)
     ) 
+
+        -- NOTE! analysis_value_id MUST be in the range (1, 71958)
         insert into tbl_analysis_values (
-            "value_class_id", "analysis_entity_id", "analysis_value"
+            "analysis_value_id", "value_class_id", "analysis_entity_id", "analysis_value"
         )
-            select d."value_class_id", d."analysis_entity_id", d."analysis_value"
-            from existing_dendro_data d
-            left join tbl_analysis_values av using ("analysis_entity_id")
-            where av."analysis_entity_id" is null
+            -- Insert IDs starting from 1
+            select row_number() OVER () as "analysis_value_id", "value_class_id", "analysis_entity_id", "analysis_value"
+            from (
+                select d."value_class_id", d."analysis_entity_id", d."analysis_value"
+                from existing_dendro_data d
+                left join tbl_analysis_values av using ("analysis_entity_id")
+                where av."analysis_entity_id" is null
 
-            union all            
-            
-            select d."value_class_id", d."analysis_entity_id", d."analysis_value"
-            from existing_dendro_dates d
-            left join tbl_analysis_values av using ("analysis_entity_id")
-            where av."analysis_entity_id" is null
-            ;
+                union all            
+                
+                select d."value_class_id", d."analysis_entity_id", d."analysis_value"
+                from existing_dendro_dates d
+                left join tbl_analysis_values av using ("analysis_entity_id")
+                where av."analysis_entity_id" is null
+            ) as x;
 
+    perform sead_utility.sync_sequence('public', 'tbl_analysis_values');
 
     /* SET UNDEFINED FLAG */
     update tbl_analysis_values av
