@@ -299,12 +299,12 @@ begin
         join tbl_value_classes vc using (name)
     ) 
 
-        -- NOTE! analysis_value_id MUST be in the range (1, 71958)
+        -- NOTE! analysis_value_id MUST be in the range (2310, xxx)
         insert into tbl_analysis_values (
             "analysis_value_id", "value_class_id", "analysis_entity_id", "analysis_value"
         )
-            -- Insert IDs starting from 1
-            select row_number() OVER () as "analysis_value_id", "value_class_id", "analysis_entity_id", "analysis_value"
+            -- Insert IDs starting from 2310
+            select 2310 + row_number() OVER () - 1 as "analysis_value_id", "value_class_id", "analysis_entity_id", "analysis_value"
             from (
                 select d."value_class_id", d."analysis_entity_id", d."analysis_value"
                 from existing_dendro_data d
