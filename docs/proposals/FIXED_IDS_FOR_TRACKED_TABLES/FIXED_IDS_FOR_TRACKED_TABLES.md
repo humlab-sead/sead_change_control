@@ -18,6 +18,7 @@ This is worth doing on its own: tracked IDs no longer depend on plan order or se
 ## Problem
 
 - Eight changes insert rows into tracked tables without an ID, so the ID comes from the table sequence when the change runs. The values depend on the plan order and on what ran before.
+- One more change, `bugs:20220916_DDL_RESULTS_CHRONOLOGY`, gets tracked IDs from sequences by calling a function that inserts the rows.
 - One change computes tracked IDs with `row_number()` ordered by a text column. The order depends on the database collation, so the IDs can differ between environments.
 - Builds already show that sequence-assigned IDs are fragile. On 2026-12-07 a build from empty with `--sync-sequences` let the dendrochronology migration take analysis value IDs 2–71959, and the aDNA submission then failed on its fixed ID 71959 (see the [realignment Phase 5 record](../REALIGN_BUGS_SITE_IDS/data/PHASE_5_VALIDATION.md)). Analysis values are not tracked, so this proposal does not fix that case.
 - Nothing stops a new change from relying on a default again.
@@ -46,7 +47,7 @@ Checked in this repository on 2026-12-10:
 - `general:20190411_DDL_ASSIGN_SEQUENCES` calls `sead_utility.set_as_serial` for four tables, two of them tracked (`tbl_species_association_types`, `tbl_project_stages`).
 - A text scan of nine projects found eight changes that leave the ID out of an insert into a tracked table. They are listed in issue #486. One of them, the submission migration, does it inside a function that the change calls.
 - `sead_model:20240924_DML_MEASURED_VALUES_LOOKUPS` gives `tbl_value_qualifier_symbols` IDs with `row_number() over (order by d."symbol")`.
-- `sead_utility.import_pending_results_chronologies` in `utility:20241112_DDL_RESULTS_CHRONOLOGY_IMPORT_UDF` inserts tracked rows (datasets, analysis entities) without IDs when called. It is not expected to be used again.
+- `sead_utility.import_pending_results_chronologies` in `utility:20241112_DDL_RESULTS_CHRONOLOGY_IMPORT_UDF` inserts datasets and analysis entity ages (tracked) and analysis entities (not tracked) without IDs when called. `bugs:20220916_DDL_RESULTS_CHRONOLOGY` calls it when it deploys, before `@2026.10`. In the baseline build the call created 1,387 datasets, 6,808 analysis entities and 6,808 ages. The first scan missed this; it was found on 2026-12-14. After that change is patched, the function is not expected to be used again.
 - `tbl_property_types.uuid` is a UUID column with a random default. It is the only UUID column whose name does not end in `_uuid`.
 - `bin/deploy-staging` deploys release tags in sorted order and stops at the target tag. It never deploys changes placed after a project's last tag. With `@2026.10` as the target, these changes are not deployed:
   - `dendrochronology`: `20250107_DML_SUBMISSION_LUND_ARCHAELOGICAL_DATA_20200630_COMMIT` and `20260101_DML_SUBMISSION_GBG_STH_LIVING_TREES_COMMIT` (no inserts). `20241213_DML_SUBMISSION_LUND_LIVING_TREES_COMMIT` (explicit IDs) was moved before `@2026.10` in the plan on 2026-12-10, so the build includes it.
@@ -65,7 +66,8 @@ A change that inserts a row into a tracked table writes the ID as a literal valu
 2. Replace the `row_number()` IDs in `20240924_DML_MEASURED_VALUES_LOOKUPS` with the ID-to-symbol pairs from the baseline build.
 3. Declare the ID columns of tracked tables as `integer` with no default, in the change that creates each table, and stop later changes from adding a default back (for example `set_as_serial` on a tracked table).
 4. Remove or adjust any statement that now fails, such as a sequence reset on a tracked table that has no sequence.
-5. Make `sead_utility.import_pending_results_chronologies` raise an error when called, saying that the function is no longer valid and must be revised before it is used again.
+5. Patch `bugs:20220916_DDL_RESULTS_CHRONOLOGY` to do its inserts itself instead of calling the function. It takes the dataset, analysis entity and age IDs from two ID map files, written from the baseline build and committed beside its source CSV files. Analysis entities are not tracked, but the ages refer to their IDs. (Decided on 2026-12-14.)
+6. Make `sead_utility.import_pending_results_chronologies` raise an error when called, saying that the function is no longer valid and must be revised before it is used again.
 
 Old changes are patched in place, because databases are built from scratch. This is an exception to the repository guidance that deployed changes are append-only history. Record it in the release notes, as was done for the Bugs site realignment. Editing files on `dev` does not change what existing git tags contain; it changes how the current branch rebuilds the old changes.
 
@@ -108,4 +110,4 @@ A passing build with steps 3 and 4 proves that no deployed change relies on a de
 
 ## Final Recommendation
 
-Patch the eight changes and the computed IDs, disable the results chronology import function, remove the ID defaults from tracked tables where they are created, and accept the result when a build from empty to `@2026.10` succeeds with the same deployed changes as the baseline, no tracked ID column has a default, and the tracked tables match the baseline export.
+Patch the eight changes, the results chronology change and the computed IDs, disable the results chronology import function, remove the ID defaults from tracked tables where they are created, and accept the result when a build from empty to `@2026.10` succeeds with the same deployed changes as the baseline, no tracked ID column has a default, and the tracked tables match the baseline export.

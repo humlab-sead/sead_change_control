@@ -6,6 +6,8 @@ Lists which Sqitch changes in `sead_change_control` insert rows into tracked SEA
 
 Scan of `sead_change_control` on 2026-12-09, read-only. Tracked tables are the 75 tables of `tracked` or `reconciled` entities in the standard target model, as in the [backfill](https://github.com/humlab-sead/sead_shape_shifter/blob/dev/docs/proposals/CUTOVER_AND_DEPLOYMENT/BACKFILL_SEAD_IDENTITIES_INTO_SIMS.md#entity-set-and-names).
 
+**Correction, 2026-12-14:** the scan listed `bugs 20220916_DDL_RESULTS_CHRONOLOGY` as having no writes to tracked tables. That was wrong: when it deploys, it calls `sead_utility.import_pending_results_chronologies`, which inserts datasets and analysis entity ages with IDs from sequences. The scan did not read the function because the `utility` project was left out. The entries below are corrected. The patch is decision `D-1` in the [Phase 2 task plan](./FIXED_IDS_FOR_TRACKED_TABLES_PHASE_2_TASK_PLAN.md#decision-d-1-results-chronology).
+
 ## Scope
 
 Covered: `adna`, `archaeobotany`, `bugs`, `ceramics`, `dendrochronology`, `general`, `isotope`, `mal` and `sead_model`, 108 changes in their `sqitch.plan` files.
@@ -13,7 +15,7 @@ Covered: `adna`, `archaeobotany`, `bugs`, `ceramics`, `dendrochronology`, `gener
 Left out:
 
 - `facet`: inserts only into the `facet` schema.
-- `utility`: its inserts into tracked tables are inside the function `sead_utility.import_pending_results_chronologies`, which writes only when someone calls it. Check it with the other writers that are not change requests.
+- `utility`: its inserts into tracked tables are inside the function `sead_utility.import_pending_results_chronologies`, which writes only when it is called. `bugs 20220916_DDL_RESULTS_CHRONOLOGY` calls it when it deploys (see the correction above).
 - `subsystem`: the Clearinghouse changes will be deprecated; the remaining change adds the `authority` schema.
 - `sead_api`, `security`, `radiocarbon` and `sdf`: no data changes.
 
@@ -21,11 +23,11 @@ Left out:
 
 | Class                                                      | Changes |
 |------------------------------------------------------------|---------|
-| No writes to tracked tables (DDL, views, empty changes)    | 50      |
+| No writes to tracked tables (DDL, views, empty changes)    | 49      |
 | Frozen: explicit IDs, including 4 full-row copies          | 26      |
 | Updates or deletes of existing rows only                   | 23      |
 | Not frozen: ID from a column default or sequence           | 7       |
-| Not frozen: writes inside a function that the change calls | 1       |
+| Not frozen: writes inside a function that the change calls | 2       |
 | Function definition only; nothing written at deploy        | 1       |
 
 ## Changes With IDs That Are Not Frozen
@@ -38,8 +40,9 @@ Left out:
 | `bugs 20190503_DML_TAXA_ADD_SPECIES_ASSOC_TYPES` | `tbl_species_association_types` |
 | `bugs 20190503_DML_DATINGLAB_ADD_UNKNOWN_LAB` | `tbl_dating_labs` |
 | `bugs 20220916_DDL_RESULTS_CHRONOLOGY_LOOKUPS` | `tbl_methods`, `tbl_project_stages`, `tbl_project_types`, `tbl_projects` |
+| `bugs 20220916_DDL_RESULTS_CHRONOLOGY` | `tbl_datasets`, `tbl_analysis_entity_ages`, inside `sead_utility.import_pending_results_chronologies`, which the change calls at the end. Added 2026-12-14. |
 | `sead_model 20260212_DDL_PROPERTY_VALUE_TABLES` | `tbl_property_type_groups`, `tbl_property_types` |
-| `sead_model 20260830_DML_SUBMISSION_MODEL_MIGRATE` | `tbl_submission_tasks`, inside `fn_migrate_submission_datasets`, which the change calls at the end. Providers and submissions get explicit IDs. |
+| `sead_model 20260830_DML_SUBMISSION_MODEL_MIGRATE` | `tbl_submission_tasks`, inside `fn_migrate_submission`, which the change calls at the end. Providers and submissions get explicit IDs. |
 
 These IDs are the same in every build only while the plan order does not change. They are also the changes that fail when the ID defaults are dropped.
 
@@ -54,10 +57,10 @@ These IDs are the same in every build only while the plan order does not change.
 
 The backfill takes S from a dump because a build from the plan is not known to give the same values each time. This scan narrows that reason.
 
-- **IDs:** after [sead_change_control#486](https://github.com/humlab-sead/sead_change_control/issues/486) writes fixed IDs into the eight changes above, every tracked ID in the plan is written in the change files. A build from empty then gives the same tracked IDs whatever the plan order, and dropping the ID defaults breaks no change request in the plan.
+- **IDs:** after [sead_change_control#486](https://github.com/humlab-sead/sead_change_control/issues/486) writes fixed IDs into the nine changes above and the qualifier symbols, every tracked ID in the plan is written in the change files. A build from empty then gives the same tracked IDs whatever the plan order, and dropping the ID defaults breaks no change request in the plan.
 - **UUIDs:** most changes still take UUIDs from the column default, so each build gets new values. This matters only if a database built after the backfill must match SIMS on existing rows.
 - **Choice of S:** with #486 done, a fresh build is a real alternative to the dump of S, as long as the UUID question is settled one of two ways. Either the UUIDs of existing rows are adopted once and only new rows must match SIMS, or databases that must match SIMS are copies of the database the backfill read. With a fresh build, the open question about a starting point taken partway through the plan no longer applies.
-- **Still unchecked:** functions that insert tracked rows when called, such as `sead_utility.import_pending_results_chronologies`, and writers outside `sead_change_control`.
+- **Still unchecked:** other functions that insert tracked rows when called, and writers outside `sead_change_control`.
 
 ## Method
 
@@ -102,7 +105,7 @@ A Python script read the change files as text. It did not connect to a database 
 | bugs | `20191212_DML_UPDATE_SAMPLE_ALT_REFS` | Frozen: explicit IDs | tbl_alt_ref_types (explicit ID) |
 | bugs | `20231211_DML_SUBMISSION_BUGS_20231219_COMMIT` | Frozen: explicit IDs | tbl_biblio (explicit ID; UUID default); tbl_contacts (explicit ID); tbl_datasets (explicit ID; UUID default); tbl_ecocode_definitions (explicit ID); tbl_ecocode_groups (explicit ID); tbl_locations (explicit ID); tbl_physical_samples (explicit ID); tbl_rdb_codes (explicit ID); tbl_rdb_systems (explicit ID; UUID default); tbl_relative_ages (explicit ID; UUID default); tbl_sample_groups (explicit ID; UUID default); tbl_site_other_records (explicit ID; UUID default); tbl_sites (explicit ID; UUID default); tbl_taxa_tree_authors (explicit ID); tbl_taxa_tree_families (explicit ID); tbl_taxa_tree_genera (explicit ID); tbl_taxa_tree_master (explicit ID) |
 | bugs | `20220916_DDL_RESULTS_CHRONOLOGY_LOOKUPS` | **Not frozen: ID from default or sequence** | tbl_methods (ID from default/sequence; UUID default); tbl_project_stages (ID from default/sequence); tbl_project_types (ID from default/sequence); tbl_projects (ID from default/sequence) |
-| bugs | `20220916_DDL_RESULTS_CHRONOLOGY` | No writes to tracked tables |  |
+| bugs | `20220916_DDL_RESULTS_CHRONOLOGY` | Not frozen: writes inside a function that the change calls | tbl_analysis_entity_ages (ID from default/sequence); tbl_datasets (ID from default/sequence; UUID default) |
 | bugs | `20200422_DML_UPDATE_BUGS_REFERENCES_YEAR` | Updates or deletes existing rows only | tbl_biblio (update) |
 | bugs | `20200316_DDL_BUGS_ECOCODE_GEOJSON` | No writes to tracked tables |  |
 | bugs | `20240602_DML_RRB_KOCH_UPDATE` | Updates or deletes existing rows only | tbl_ecocode_definitions (update) |

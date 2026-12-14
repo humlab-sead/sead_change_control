@@ -10,7 +10,7 @@ Fixed IDs go in before the defaults are removed. A wrong ID then shows up as a c
 
 ## Problem
 
-Eight changes insert tracked rows without an ID, and one computes IDs with `row_number()`. Every tracked table still has an ID default, so nothing stops a change from relying on it. The proposal gives the target state and the checks. This plan fixes the order: the baseline must exist before any edit, and the compare must show that the new IDs are the same as before.
+Eight changes insert tracked rows without an ID, one more does so by calling the results chronology import function, and one computes IDs with `row_number()`. Every tracked table still has an ID default, so nothing stops a change from relying on it. The proposal gives the target state and the checks. This plan fixes the order: the baseline must exist before any edit, and the compare must show that the new IDs are the same as before.
 
 ## Scope
 
@@ -18,7 +18,8 @@ Covered:
 
 - the validation manifest and the baseline build at `@2026.10`
 - the eight changes in #486 and the qualifier symbol IDs in `sead_model:20240924_DML_MEASURED_VALUES_LOOKUPS`
-- disabling `sead_utility.import_pending_results_chronologies`
+- fixed IDs in `bugs:20220916_DDL_RESULTS_CHRONOLOGY`, which calls `sead_utility.import_pending_results_chronologies` when it deploys
+- disabling that function
 - removing ID defaults from tracked tables, and fixing statements that then fail
 - the final acceptance run, the evidence record and the release note
 
@@ -31,12 +32,14 @@ Not covered: everything in the proposal's Non-Goals, including UUID columns, tab
 - Several deploy files call `setval`, `sync_sequences` or `set_as_serial` (for example lookups in `ceramics`, `dendrochronology`, `isotope`, `mal` and `general`). Which of these touch tracked tables has not been checked.
 - `bin/deploy-staging` supports `--create-database --source-type empty --deploy-to-tag`, the build the proposal uses.
 - On 2026-12-10, `dendrochronology:20241213_DML_SUBMISSION_LUND_LIVING_TREES_COMMIT` was moved before `@2026.10`. The baseline must include that plan change.
-- No manifest, baseline record or release note for this work exists yet.
+- The manifest and baseline record from Phase 1 are in [data/](./data/PHASE_1_BASELINE.md). No release note for this work exists yet.
 - Assumption: the manifest and the baseline record go in a `data/` folder beside this plan, as in [REALIGN_BUGS_SITE_IDS](../REALIGN_BUGS_SITE_IDS/data/), and the release note goes in [docs/RELEASE-NOTES.md](../../RELEASE-NOTES.md). The Phase 1 task plan confirms these locations.
 
 ## Phase Plan
 
 ### Phase 1: Manifest And Baseline
+
+**Status:** done on 2026-12-13, baseline commit `fbe28b5`. See the [baseline record](./data/PHASE_1_BASELINE.md).
 
 **Goal**
 
@@ -90,8 +93,9 @@ Make every insert into a tracked table write its ID, with the values from the ba
 
 **Focus**
 
-- Patch the eight changes in #486 so each insert lists the ID column and writes the baseline ID. This includes the `tbl_submission_tasks` insert inside `fn_migrate_submission_datasets`.
+- Patch the eight changes in #486 so each insert lists the ID column and writes the baseline ID. This includes the `tbl_submission_tasks` insert inside `fn_migrate_submission`.
 - Replace the `row_number()` IDs in `20240924_DML_MEASURED_VALUES_LOOKUPS` with the baseline ID-to-symbol pairs.
+- Patch `bugs:20220916_DDL_RESULTS_CHRONOLOGY` to do its inserts itself, with IDs from two map files written from the baseline, instead of calling `sead_utility.import_pending_results_chronologies`. Do this before or together with disabling the function, because the build runs this change.
 - Make `sead_utility.import_pending_results_chronologies` raise an error that says it must be revised before use.
 - Search deploy files for `nextval` and computed IDs in inserts into manifest tables.
 
@@ -110,7 +114,7 @@ Make every insert into a tracked table write its ID, with the values from the ba
 - `PH2-AC-1` (from `P-AC-1`) A build from empty to `@2026.10` finishes with no errors.
 - `PH2-AC-2` (from `P-AC-2`) Its registry lists the same changes as the baseline.
 - `PH2-AC-3` (from `P-AC-4`) Its export of every manifest table equals the baseline.
-- `PH2-AC-4` (from `P-AC-5`) No deploy file inserts into a manifest table with an ID from `nextval` or from a computation such as `row_number()`, and none of the nine changes leaves the ID out.
+- `PH2-AC-4` (from `P-AC-5`) No deploy file inserts into a manifest table with an ID from `nextval` or from a computation such as `row_number()`, and none of the ten changes leaves the ID out.
 - `PH2-AC-5` (from `P-AC-7`) Calling `sead_utility.import_pending_results_chronologies` raises an error saying the function must be revised before use.
 
 **Validation Milestones**
@@ -124,7 +128,7 @@ Make every insert into a tracked table write its ID, with the values from the ba
 - Source criteria: `P-AC-1`, `P-AC-2`, `P-AC-4`, `P-AC-5`, `P-AC-7`.
 - Fixed: old changes are patched in place; IDs come from the baseline build, not from staging or production.
 - Constraint: no ID default is removed in this phase. A difference in the compare means a wrong ID in a patched file.
-- The changes are listed in #486; the task plan reads each one to find its inserts, including any inside functions.
+- The changes are listed in #486, including `bugs:20220916_DDL_RESULTS_CHRONOLOGY`, which was added on 2026-12-14; the task plan reads each one to find its inserts, including any inside functions.
 
 **Readiness**
 
