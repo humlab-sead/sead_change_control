@@ -1,0 +1,7 @@
+-- Revert utility:20261214_DML_NATIONAL_HERITAGE_SITE_REGISTER from pg
+
+BEGIN;
+
+-- XXX Add DDLs here.
+
+COMMIT;
