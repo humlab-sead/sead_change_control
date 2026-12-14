@@ -87,7 +87,7 @@ Acceptance criteria:
   * **Current → required:** approval given in the planning session on 2026-12-10: database `sead_staging_fixed_ids_baseline`, with read-only `SELECT`s and `\copy ... to` on it as the deploy user. The user runs the `T3.1` build. Copy this into the approvals table of the record, with the date.
   * **Constraints:** stop and report if approval is not given. Do not reuse an approval from another proposal.
   * **Validation:** `V-6`.
-* [ ] `T2.2` **Change:** write the export script.
+* [x] `T2.2` **Change:** write the export script.
   * **Target:** `docs/proposals/FIXED_IDS_FOR_TRACKED_TABLES/scripts/export_tracked_tables.sh` `NEW`.
   * **Current → required:** no export with exclusions and sort order → `export_tracked_tables.sh DBNAME MANIFEST OUTDIR`.
   * **Implementation:** `#!/bin/bash` with `set -euo pipefail` (shell-tooling rule). Connection from the standard `PGHOST`, `PGPORT` and `PGUSER` variables and `~/.pgpass`; no connection strings in the file. Set `PGOPTIONS='-c default_transaction_read_only=on'`. Skip `#` lines in the manifest. For each table: read its columns from `information_schema.columns` in `ordinal_position` order, drop the excluded columns, and fail if a remaining column has `data_type = 'uuid'` or the table or PK column is missing. Run `\copy (select <columns> from public.<table> order by <pk>) to 'OUTDIR/tables/<table>.csv' with (format csv, header)`. Write `OUTDIR/sha256.tsv` (table, row count, SHA-256 of the file) and `OUTDIR/registry.tsv` from `select project, change, change_id, script_hash from sqitch.changes order by project, change`.
@@ -106,7 +106,7 @@ Acceptance criteria:
 
 **Tasks:**
 
-* [ ] `T3.1` **Change:** build the baseline database.
+* [x] `T3.1` **Change:** build the baseline database.
   * **Target:** the approved scratch database.
   * **Current → required:** none → a build from empty to `@2026.10` of the unchanged plan.
   * **Implementation:** commit the phase plan, this task plan and Areas 1 and 2 first, so the worktree has no uncommitted changes. Record `git rev-parse HEAD`. The user runs, from the repository root:
@@ -119,7 +119,7 @@ Acceptance criteria:
     Keep the log locally.
   * **Constraints:** no `--sync-sequences`. After the build, `git status` may show only the two `bugs:@2023.12` payloads rezipped by the hooks; record them. Any other change stops the phase.
   * **Validation:** `V-2`.
-* [ ] `T3.2` **Change:** export twice and write the record.
+* [x] `T3.2` **Change:** export twice and write the record.
   * **Target:** `data/PHASE_1_BASELINE.md`, `data/baseline_sha256.tsv`, `data/baseline_registry.tsv`, all `NEW`.
   * **Implementation:** run `T2.2` twice into two new folders under the session scratch area, compare the two `sha256.tsv` and `registry.tsv` files, then copy the first run's files to `data/`. The record holds: approvals; the `sead_change_control` commit; the Shape Shifter commit; the build command and its result; the list of dropped entities; the number of registry rows; the payload note from `T3.1`; the two export runs and whether they matched.
   * **Validation:** `V-4`, `V-6`.
@@ -161,17 +161,17 @@ Acceptance criteria:
 | Area | Status | Dependencies | Notes |
 | --- | --- | --- | --- |
 | Area 1: Manifest | Done | None | 2026-12-10: `V-1` passed (75 rows, `tbl_property_types` excludes `uuid,date_updated`, dropped `abundance_element_group`, commit line `8b8ccb4e`). |
-| Area 2: Export script | In progress | Area 1 | 2026-12-10: `T2.1` approval recorded; `T2.2` script written, passes `bash -n`, `shellcheck` and the argument checks (OUTDIR inside the repository, OUTDIR not empty). `V-4` and `V-5` need the baseline database. |
-| Area 3: Baseline | Not started | Areas 1 and 2, `T2.1` | |
+| Area 2: Export script | Done | Area 1 | 2026-12-13: `V-4` (two identical runs, 75 tables) and `V-5` passed. |
+| Area 3: Baseline | Done | Areas 1 and 2, `T2.1` | 2026-12-13: baseline at `fbe28b5`, 164 registry rows. Deviation: built before the commit and not rebuilt; see the record. |
 
 ## Definition Of Done
 
-* [ ] `PH1-AC-1` to `PH1-AC-3` have the evidence in the coverage table.
-* [ ] All six deliverables are committed; no CSV export is committed.
-* [ ] `V-1` to `V-6` pass and their results are in the record.
-* [ ] No change file, plan file or `bin/` script changed.
-* [ ] The phase plan progress for Phase 1 is updated.
-* [ ] Deviations, such as a different table count or extra files changed by the build, are recorded.
+* [x] `PH1-AC-1` to `PH1-AC-3` have the evidence in the coverage table.
+* [x] All six deliverables are committed; no CSV export is committed.
+* [x] `V-1` to `V-6` pass and their results are in the record.
+* [x] No change file, plan file or `bin/` script changed.
+* [x] The phase plan progress for Phase 1 is updated.
+* [x] Deviations, such as a different table count or extra files changed by the build, are recorded.
 
 ## Risks And Open Questions
 

@@ -31,12 +31,14 @@ Not covered: everything in the proposal's Non-Goals, including UUID columns, tab
 - Several deploy files call `setval`, `sync_sequences` or `set_as_serial` (for example lookups in `ceramics`, `dendrochronology`, `isotope`, `mal` and `general`). Which of these touch tracked tables has not been checked.
 - `bin/deploy-staging` supports `--create-database --source-type empty --deploy-to-tag`, the build the proposal uses.
 - On 2026-12-10, `dendrochronology:20241213_DML_SUBMISSION_LUND_LIVING_TREES_COMMIT` was moved before `@2026.10`. The baseline must include that plan change.
-- No manifest, baseline record or release note for this work exists yet.
+- The manifest and baseline record from Phase 1 are in [data/](./data/PHASE_1_BASELINE.md). No release note for this work exists yet.
 - Assumption: the manifest and the baseline record go in a `data/` folder beside this plan, as in [REALIGN_BUGS_SITE_IDS](../REALIGN_BUGS_SITE_IDS/data/), and the release note goes in [docs/RELEASE-NOTES.md](../../RELEASE-NOTES.md). The Phase 1 task plan confirms these locations.
 
 ## Phase Plan
 
 ### Phase 1: Manifest And Baseline
+
+**Status:** done on 2026-12-13, baseline commit `fbe28b5`. See the [baseline record](./data/PHASE_1_BASELINE.md).
 
 **Goal**
 
