@@ -1,28 +1,62 @@
 
+-- Classifies a site name or national site identifier by its shape (used for profiling, not for matching).
+-- Returns 'Empty' for NULL, blank and the literal text 'NULL'.
 create or replace function sead_utility.get_site_name_type(p_site_name text) returns text as $$
 begin
-    p_site_name := upper(trim(p_site_name));
+    p_site_name := upper(trim(nullif(p_site_name, 'NULL')));
+    if p_site_name is null or p_site_name = '' then
+        return 'Empty';
+    end if;
+    -- a trailing '?' only marks an uncertain number
+    p_site_name := regexp_replace(p_site_name, '\s*\?$', '');
     return case
+        when p_site_name ~ '\mL\d+:\d+' then 'Lnnnn:mmmm'
+        when p_site_name ~ '^\d+$' then 'nnn'
+        when p_site_name ~ '^\d+\s*:\s*\d+$' then 'nnn:mm'
         when p_site_name ~ '^RAÄ \d+$' then 'RAÄ nnn'
-        when p_site_name ~ '^RAÄ \d+:\d+$' then 'RAÄ nnn:mm'
+        when p_site_name ~ '^RAÄ \d+\s*:\s*\d+$' then 'RAÄ nnn:mm'
         when p_site_name ~ '^[A-ZÅÄÖÁÉÍÓÚ\- ]+$' then 'Abc'
-        when p_site_name ~ 'L\d+:\d+' then 'Lnnnn:mmmm'
         when p_site_name ~ '^[A-ZÅÄÖÁÉÍÓÚ\- ]+ RAÄ \d+$' then 'Abc RAÄ nnn'
-        when p_site_name ~ '^[A-ZÅÄÖÁÉÍÓÚ\- ]+ RAÄ \d+:\d+$' then 'Abc RAÄ nnn:mm'
+        when p_site_name ~ '^[A-ZÅÄÖÁÉÍÓÚ\- ]+ RAÄ \d+\s*[:_]\s*\d+$' then 'Abc RAÄ nnn:mm'
         when p_site_name ~ '^[A-ZÅÄÖÁÉÍÓÚ\- ]+ \d+$' then 'Abc nnn'
-        when p_site_name ~ '^[A-ZÅÄÖÁÉÍÓÚ\- ]+ \d+:\d+$' then 'Abc nnn:mm'
+        when p_site_name ~ '^[A-ZÅÄÖÁÉÍÓÚ\- ]+ \d+\s*[:_]\s*\d+$' then 'Abc nnn:mm'
+        when p_site_name ~ '^[A-ZÅÄÖÁÉÍÓÚ\- ]+ (RAÄ )?\d+(\s*[:_]\s*\d+)?(\s*(;|\+)\s*([A-ZÅÄÖÁÉÍÓÚ\- ]+ )?(RAÄ )?\d+(\s*[:_]\s*\d+)?)+$' then 'List of Abc nnn[:mm]'
         when p_site_name ~ '^\d+ [A-ZÅÄÖÁÉÍÓÚ\- ]+$' then 'nnn Abc'
         when p_site_name ~ '^BOTHNIA.+LINE.+$' then 'Bothnia line...'
+        when p_site_name ~ '^MHM ?\d+' then 'MHM nnnnn'
         when p_site_name ~ '^KV\. [A-ZÅÄÖÁÉÍÓÚ,\- ]+$' then 'Kv. Abc'
         else 'Other'
     end;
 end;
-$$ language plpgsql;
+$$ language plpgsql immutable;
 
-create or replace function sead_utility.normalize_site_identifier(p_site_name text, p_national_site_identifier text, parish text) returns text as $$
+drop function if exists sead_utility.normalize_site_identifier(text, text, text);
+
+-- Returns every RAÄ reference found in site_name and national_site_identifier, as an array of match keys.
+--
+--   * 'Lnnnn:mmmm'                  lämningsnummer, found anywhere in either field, returned first
+--   * '<Socken> nnn' or '<Socken> nnn:mm'   raa_nummer; 'Raä ' is removed, '_' and ' :' are read as ':',
+--                                   the socken is written with initial capitals (match with lower() on both sides)
+--   * 'Raä nnn[:mm]' or 'nnn[:mm]'  has no socken in the text: p_socken is put in front when it is exactly one
+--                                   socken (a ' socken' suffix is removed). With none or several sockens,
+--                                   the bare 'nnn[:mm]' is returned.
+--   * 'A nnn; B nnn' or 'A nnn + nnn'  one key per item
+--
+-- A key without ':mm' is dropped when the same text has the same key with ':mm'.
+-- Keys from national_site_identifier come before keys from site_name. Returns an empty array if nothing is found.
+-- Does not look anything up in the database.
+create or replace function sead_utility.normalize_site_identifier(p_site_name text, p_national_site_identifier text, p_socken text)
+returns text[] as $$
 declare
-    v_site_type text;
-    v_national_site_identifier_type text;
+    v_socken text;
+    v_value text;
+    v_item text;
+    v_match text[];
+    v_lamningsnummer text[] := '{}';
+    v_keys text[] := '{}';
+    v_result text[] := '{}';
+    v_parish text;
+    v_key text;
 begin
     /*
     -- combinations of types for site_name and national_site_identifier
@@ -30,83 +64,57 @@ begin
     from tbl_sites s
     group by sead_utility.get_site_name_type(s.site_name), sead_utility.get_site_name_type(s.national_site_identifier)
 
-    | site_name_type  | national_site_identifier_type | count |
-    |-----------------|-------------------------------|-------|
-    | nnn Abc         | Other                         | 74    |
-    | Abc             | RAÄ nnn:mm                    | 1     |
-    | Abc             | Abc nnn                       | 423   |
-    | Abc             | Other                         | 1809  |
-    | Abc nnn         | RAÄ nnn:mm                    | 2     |
-    | Abc             | Abc nnn:mm                    | 4     |
-    | Bothnia line... | Abc nnn:mm                    | 5     |
-    | Abc nnn:mm      | RAÄ nnn:mm                    | 6     |
-    | Abc nnn:mm      | Abc RAÄ nnn:mm                | 1     |
-    | Abc nnn         | Abc nnn:mm                    | 3     |
-    | Abc RAÄ nnn     | Abc nnn                       | 39    |
-    | Abc RAÄ nnn     | Abc nnn:mm                    | 100   |
-    | Abc RAÄ nnn     | RAÄ nnn                       | 16    |
-    | Other           | Lnnnn:mmmm                    | 1     |
-    | Abc nnn         | RAÄ nnn                       | 10    |
-    | Abc nnn         | Other                         | 36    |
-    | Kv. Abc         | Abc nnn                       | 13    |
-    | Abc nnn:mm      | Abc nnn:mm                    | 4     |
-    | Abc nnn         | Lnnnn:mmmm                    | 22    |
-    | Abc nnn         | Abc RAÄ nnn                   | 5     |
-    | Abc RAÄ nnn     | RAÄ nnn:mm                    | 6     |
-    | Abc nnn         | Abc RAÄ nnn:mm                | 2     |
-    | Abc             | RAÄ nnn                       | 1     |
-    | Abc nnn:mm      | RAÄ nnn                       | 2     |
-    | Abc nnn:mm      | Abc nnn                       | 1     |
-    | Abc             | Lnnnn:mmmm                    | 103   |
-    | Abc nnn:mm      | Lnnnn:mmmm                    | 67    |
-    | Abc             | Abc RAÄ nnn:mm                | 2     |
-    | Abc RAÄ nnn     | Other                         | 14    |
-    | Other           | Other                         | 376   |
-    | Other           | Abc nnn                       | 182   |
-    | Bothnia line... | Other                         | 55    |
-    | Abc nnn:mm      | Other                         | 9     |
-    | Abc RAÄ nnn:mm  | Abc nnn:mm                    | 5     |
-    | Other           | Abc nnn:mm                    | 2     |
-    | Abc nnn         | Abc nnn                       | 58    |
-    | Abc RAÄ nnn:mm  | RAÄ nnn:mm                    | 3     |
-
+    (The counts previously listed here were produced with the older classifier, which had no 'Empty', 'nnn', 'nnn:mm',
+     'List of ...' and 'MHM' types; re-run the query for current counts.)
     */
-    v_site_type := sead_utility.get_site_name_type(p_site_name);
-    v_national_site_identifier_type := sead_utility.get_site_name_type(p_national_site_identifier);
-    if v_site_type = 'Other' then
-        return p_national_site_identifier;
-    end if;
-    if v_national_site_identifier_type = 'Other' then
-        return p_site_name;
-    end if;
-    if v_site_type = v_national_site_identifier_type then
-        return p_site_name;
-    end if;
-    if v_site_type = 'Lnnnn:mmmm' then
-        return p_site_name;
-    end if;
-    if v_national_site_identifier_type = 'Lnnnn:mmmm' then
-        return p_national_site_identifier;
+
+    -- one single socken is usable as the parish for numbers written without parish
+    if p_socken is not null and position(',' in p_socken) = 0 then
+        v_socken := nullif(trim(regexp_replace(p_socken, '\s+socken$', '', 'i')), '');
     end if;
 
-    if v_site_type in ('Abc', 'Abc nnn') and v_national_site_identifier_type in ('Abc nnn', 'Abc nnn:mm', 'Abc RAÄ nnn:mm') then
-        return regexp_replace(p_national_site_identifier, 'RAÄ ', '', 'gi');
-    end if;
-    if v_national_site_identifier_type in ('Abc nnn:mm', 'Abc RAÄ nnn:mm') then
-        return regexp_replace(p_national_site_identifier, 'RAÄ ', '', 'gi');
-    end if;
-    if v_site_type in ('Abc nnn:mm', 'Abc RAÄ nnn:mm') then
-        return regexp_replace(p_site_name, 'RAÄ ', '', 'gi');
-    end if;
-    if v_national_site_identifier_type = 'Abc nnn' then
-        return p_national_site_identifier;
-    end if;
-    if p_site_name is null then
-        return regexp_replace(p_national_site_identifier, 'RAÄ ', '', 'gi');
-    end if;
-    return regexp_replace(p_site_name, 'RAÄ ', '', 'gi');
+    foreach v_value in array array[p_national_site_identifier, p_site_name] loop
+        v_value := nullif(trim(nullif(v_value, 'NULL')), '');
+        continue when v_value is null;
+
+        -- lämningsnummer, e.g. L1991:4570
+        for v_match in select regexp_matches(upper(v_value), '\mL\d{4,}:\d+', 'g') loop
+            v_lamningsnummer := v_lamningsnummer || v_match[1];
+        end loop;
+
+        -- raa_nummer: split lists like 'Nätra 307; Nätra 318' and 'Hogdal 444 + 445'
+        foreach v_item in array regexp_split_to_array(v_value, '\s*(;|\+)\s*') loop
+            v_item := trim(v_item);
+            v_item := regexp_replace(v_item, '\s*\?$', '');                        -- uncertain number
+            v_item := regexp_replace(v_item, '(\d)\s*[_:]\s*(\d)', '\1:\2', 'g');  -- '44_1', '14 :1' -> '44:1', '14:1'
+            v_item := regexp_replace(v_item, '(^|\s)raä\s+', '\1', 'gi');          -- 'Slöinge Raä 114' -> 'Slöinge 114'
+            if v_item ~ '^L\d' or position(',' in v_item) > 0 then
+                continue;
+            end if;
+            v_match := regexp_match(v_item, '^(.*[^\s\d:])?\s*(\d+)(:\d+)?$');
+            if v_match is null then
+                continue;
+            end if;
+            v_parish := coalesce(nullif(initcap(trim(v_match[1])), ''), v_socken);
+            v_key := case when v_parish is null then '' else v_parish || ' ' end || v_match[2] || coalesce(v_match[3], '');
+            if not v_key = any(v_keys) then
+                v_keys := v_keys || v_key;
+            end if;
+        end loop;
+    end loop;
+
+    v_result := (select coalesce(array_agg(distinct x), '{}') from unnest(v_lamningsnummer) x);
+
+    -- keep the order of discovery, drop 'X nnn' when 'X nnn:mm' is also present
+    foreach v_key in array v_keys loop
+        if v_key !~ ':' and exists (select 1 from unnest(v_keys) o where o like v_key || ':%') then
+            continue;
+        end if;
+        v_result := v_result || v_key;
+    end loop;
+    return v_result;
 end;
-$$ language plpgsql;
+$$ language plpgsql immutable;
 
 with swedish_sites as (
    select distinct s.site_id, s.site_name, s.national_site_identifier
@@ -146,16 +154,36 @@ with swedish_sites as (
     JOIN tbl_location_types lt USING (location_type_id)
     GROUP BY s.site_id, s.site_name, s.national_site_identifier
     ORDER BY s.site_id
- ), site_with_normalized_identifiers as (
-    select sead_utility.normalize_site_identifier(s.site_name, s.national_site_identifier, slt.socken) as normalized_site_identifier,
-           slt.*
+ ), site_keys as (
+    -- one row per match key; a site with a list of RAÄ numbers gets several rows
+    select slt.site_id, k.key
     from swedish_sites s
     join site_location_types slt using (site_id)
+    cross join lateral unnest(sead_utility.normalize_site_identifier(s.site_name, s.national_site_identifier, slt.socken)) as k(key)
+ ), matches as (
+    -- 1. lämningsnummer, 2. raa_nummer written exactly, 3. raa_nummer where SEAD has no ':mm' (may match several rows)
+    select sk.site_id, sk.key, nsr.lamningsnummer, nsr.raa_nummer, 'lamningsnummer' as match_type
+    from site_keys sk
+    join national_heritage_register.sites_sweden nsr on nsr.lamningsnummer = sk.key
+    union all
+    select sk.site_id, sk.key, nsr.lamningsnummer, nsr.raa_nummer, 'raa_nummer'
+    from site_keys sk
+    join national_heritage_register.sites_sweden nsr on lower(nsr.raa_nummer) = lower(sk.key)
+    union all
+    select sk.site_id, sk.key, nsr.lamningsnummer, nsr.raa_nummer, 'raa_nummer without :mm'
+    from site_keys sk
+    join national_heritage_register.sites_sweden nsr on lower(split_part(nsr.raa_nummer, ':', 1)) = lower(sk.key)
+    where sk.key !~ ':' and sk.key !~ '^L'
  )
-select nsr.lamningsnummer, s.*
-from site_with_normalized_identifiers s
-left join national_heritage_register.sites_sweden nsr on s.normalized_site_identifier in (nsr.lamningsnummer, nsr.raa_nummer)
-where nsr.lamningsnummer is not null;
+select m.lamningsnummer, m.raa_nummer, m.match_type, m.key as matched_key, slt.*
+from matches m
+join site_location_types slt using (site_id)
+order by slt.site_id, m.match_type;
+
+-- Sites with no match key at all (nothing to reconcile on; check these by hand)
+-- select s.site_id, s.site_name, s.national_site_identifier
+-- from tbl_sites s
+-- where cardinality(sead_utility.normalize_site_identifier(s.site_name, s.national_site_identifier, null)) = 0;
 
 /*
  select location_name ~ '^.* {län|kommun|socken}$', *
