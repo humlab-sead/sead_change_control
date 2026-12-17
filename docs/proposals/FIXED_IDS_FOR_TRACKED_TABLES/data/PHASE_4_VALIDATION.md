@@ -70,9 +70,9 @@ Paths for `scripts/` and `data/` are in `docs/proposals/FIXED_IDS_FOR_TRACKED_TA
 | `V-6` | `diff data/baseline_sha256.tsv <out>/sha256.tsv` | No difference, 75 tables |
 | `V-7` | `select sead_utility.import_pending_results_chronologies('test')` | `ERROR:  sead_utility.import_pending_results_chronologies is no longer valid and must be revised before it is used` (psql exit 1) |
 | `V-8` | The four `\copy ... to` exports of the [Phase 2 plan](../FIXED_IDS_FOR_TRACKED_TABLES_PHASE_2_TASK_PLAN.md#validation-and-testing) on the baseline and final databases, then `diff -r` | No difference in `analysis_entities.csv` (163,311 lines), `dataset_submissions.csv` (143,906), `dataset_contacts.csv` (46,327) or `ecocodes.csv` (41,997) |
-| `V-9` | `git diff --name-only f9bdbf6..HEAD \| grep -v '^docs/'` | Run after the docs commit; result in the section below |
-| `V-10` | Review of this record and `sha256sum data/*.tsv` | See the section below |
-| `V-11` | Review of the release note | See the section below |
+| `V-9` | `git diff --name-only f9bdbf6..HEAD \| grep -v '^docs/'` | Pass on 2026-12-17: after the docs commit `8dcd26c`, no file outside `docs/` differs between `f9bdbf6` and `HEAD` (only `RELEASE-NOTES.md`, the phase plan, the task plan and this record). Repeated on the last commit before the push, with the same result. |
+| `V-10` | Review of this record and `sha256sum data/*.tsv` | Pass on 2026-12-17: `git log` for the three baseline files lists only `6cad8d5` and `96ede5d`; the three SHA-256 values in this record equal `sha256sum data/*.tsv`; the approval is dated before the commit `f9bdbf6` and the build; `V-1` to `V-9` have results |
+| `V-11` | Review of the release note | Pass on 2026-12-17: `git diff` of `docs/RELEASE-NOTES.md` adds 8 lines and removes none; they name 16 changes (`project:change`), the function, the approval date 2026-12-10 and the exception; the link to this record resolves |
 
 `T2.3` (the guarded block in `dendrochronology:20231120_DML_DENDRO_MODEL`) and the `tbl_submission_tasks` insert in `fn_migrate_submission` are not run by a build from empty. As in Phases 2 and 3, they are covered only by `V-1`, `V-2` and review.
 

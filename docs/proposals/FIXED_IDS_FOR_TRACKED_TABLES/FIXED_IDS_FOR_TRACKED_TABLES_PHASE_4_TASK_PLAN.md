@@ -138,7 +138,7 @@ Acceptance criteria:
 * [x] `T3.3` **Change:** mark Phase 4 done.
   * **Target:** `FIXED_IDS_FOR_TRACKED_TABLES_PHASE_PLAN.md`: a `**Status:**` line under `### Phase 4`, in the form of Phases 2 and 3 (date, commit `C`, branch, link to the record); and in "Current Position", replace "No release note for this work exists yet." with a sentence that names the release note. This task plan: tick tasks, fill the progress tracker and the Definition Of Done.
   * **Validation:** `V-10`.
-* [ ] `T3.4` **Change:** commit Area 3 and check the commits after `C`.
+* [x] `T3.4` **Change:** commit Area 3 and check the commits after `C`.
   * **Implementation:** commit the files of `T3.1` to `T3.3` only (not the unrelated uncommitted files) and push. Run `V-9`.
   * **Validation:** `V-9`.
 
@@ -211,7 +211,7 @@ Paths for `scripts/` and `data/` are in `docs/proposals/FIXED_IDS_FOR_TRACKED_TA
 | --- | --- | --- | --- |
 | Area 1: Final build | Done | None | Approved and built 2026-12-17 on `f9bdbf6`, exit 0. `V-1` to `V-3` pass. |
 | Area 2: Full check | Done | Area 1 | `V-4` to `V-8` pass 2026-12-17. 15 changed hashes, as in Phase 3. |
-| Area 3: Record, release note, phase plan | In progress | Area 2 | `T3.1` to `T3.3` written; `T3.4` (commit, push, `V-9` to `V-11`) open. |
+| Area 3: Record, release note, phase plan | Done | Area 2 | Committed `8dcd26c` 2026-12-17; `V-9` to `V-11` pass. |
 | Area 4: Issue #486 | Not started | Area 3 | Needs approval of the text |
 
 ## Definition Of Done
