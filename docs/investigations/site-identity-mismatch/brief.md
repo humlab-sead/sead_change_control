@@ -1,6 +1,6 @@
 # Investigation brief: historical SEAD site identity mismatches
 
-**Status:** The [findings](./findings.md) are partially conclusive. Planning and implementation tracking for Bugs site-ID realignment have moved to [REALIGN_BUGS_SITE_IDS](../../proposals/REALIGN_BUGS_SITE_IDS/).
+**Status:** The [findings](./findings.md) are partially conclusive. Planning and implementation tracking for Bugs site-ID realignment have moved to [REALIGN_BUGS_SITE_IDS](../../proposals/done/REALIGN_BUGS_SITE_IDS/).
 
 ## Objective
 

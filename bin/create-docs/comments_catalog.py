@@ -459,6 +459,10 @@ def export_sql(args: argparse.Namespace) -> None:
 
 def sync_comments(args: argparse.Namespace) -> None:
     exclusions_path = getattr(args, "excludes", None)
+    if exclusions_path is None:
+        catalog_exclusions_path = args.catalog.with_name("excludes.txt")
+        if catalog_exclusions_path.is_file():
+            exclusions_path = catalog_exclusions_path
     exclusions = load_exclusions(exclusions_path) if exclusions_path is not None else []
     catalog_before_exclusions = load_catalog(args.catalog, args.schema)
     database_before_exclusions = load_database_objects(args)

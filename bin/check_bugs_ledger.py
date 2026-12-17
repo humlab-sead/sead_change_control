@@ -23,7 +23,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import NamedTuple, Optional
 
-MAP_PATH = Path(__file__).resolve().parents[1] / "docs/proposals/REALIGN_BUGS_SITE_IDS/data/site_id_map.tsv"
+MAP_PATH = Path(__file__).resolve().parents[1] / "docs/proposals/done/REALIGN_BUGS_SITE_IDS/data/site_id_map.tsv"
 APPROVED_SITE_COUNT = 1410
 SITE_TABLE = "tbl_sites"
 MAX_KEYS_SHOWN = 10

@@ -23,10 +23,10 @@ For 1,297 Bugs sites, the repository now restores the 2019 site IDs in place of 
 
 ## Documentation and process
 
-- [`OPERATIONS.md`](../../OPERATIONS.md): new "Bugs Full Imports" section.
-- [`RELEASE-NOTES.md`](../../RELEASE-NOTES.md): the correction, its validation, and the link policy (no redirects).
+- [`OPERATIONS.md`](../../../OPERATIONS.md): new "Bugs Full Imports" section.
+- [`RELEASE-NOTES.md`](../../../RELEASE-NOTES.md): the correction, its validation, and the link policy (no redirects).
 - New in `docs/proposals/`: index, proposal, phase plan, task plans 0–6, validation records, and [link impact assessment](./data/PHASE_6_LINK_IMPACT.md).
-- New in [`docs/investigations/site-identity-mismatch/`](../../investigations/site-identity-mismatch/): brief, findings, earlier plan, and scripts.
+- New in [`docs/investigations/site-identity-mismatch/`](../../../investigations/site-identity-mismatch/): brief, findings, earlier plan, and scripts.
 - `AGENTS.md`: the `psql` example now uses `127.0.0.1:9033`.
 - Issues: [#460](https://github.com/humlab-sead/sead_change_control/issues/460) and [#162](https://github.com/humlab-sead/sead_change_control/issues/162) updated; [sead_bugs_import#67](https://github.com/humlab-sead/sead_bugs_import/issues/67) filed.
 

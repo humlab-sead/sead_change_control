@@ -19,10 +19,10 @@
 - Phase 1 crosswalk, Phase 4 ledger snapshot, and Phase 5 results are available.
 - Production is currently identical to staging (user statement, 2026-12-07; not checked by a query).
 - A notice is not a redirect. Do not describe one as the other.
-- Agents do not write to databases ([AGENTS.md](../../../AGENTS.md)). Each new database or host that an agent reads needs the user's approval.
+- Agents do not write to databases ([AGENTS.md](../../../../AGENTS.md)). Each new database or host that an agent reads needs the user's approval.
 - Nothing here authorizes a production deployment or a Bugs import.
 
-**Sources:** [Approved proposal](./REALIGN_BUGS_SITE_IDS.md), [Phase 6](./REALIGN_BUGS_SITE_IDS_PHASE_PLAN.md#phase-6-prevent-recurrence-and-resolve-external-references), [Phase 5 validation](./data/PHASE_5_VALIDATION.md), [investigation findings](../../investigations/site-identity-mismatch/findings.md).
+**Sources:** [Approved proposal](./REALIGN_BUGS_SITE_IDS.md), [Phase 6](./REALIGN_BUGS_SITE_IDS_PHASE_PLAN.md#phase-6-prevent-recurrence-and-resolve-external-references), [Phase 5 validation](./data/PHASE_5_VALIDATION.md), [investigation findings](../../../investigations/site-identity-mismatch/findings.md).
 
 **Acceptance criteria:**
 
@@ -47,7 +47,7 @@
 | Crosswalk and `sead_staging_phase5`, 2026-12-07 | 1,297 IDs are vacated, within 4235–5531. None is occupied; the site sequence is at 6486. | The sequence will not hand them out again. A submission with fixed IDs prepared from an older database could still use one. |
 | Untagged changes in the Sqitch plans | None carries a site data file with a vacated ID. | No known pending change conflicts with reserving them. |
 | [sead_bugs_import#67](https://github.com/humlab-sead/sead_bugs_import/issues/67) | The site lookup defect is filed. A second copy of the lookup is in `SiteOtherProxiesBugsTableConverter`. Not observed or reproduced. | Blocks the next full import (`D-3`), not this phase. |
-| [Findings](../../investigations/site-identity-mismatch/findings.md) E8 | A commenter on #438 reports a 2025-08-28 export containing ID 4412. It has not been inspected. | At least one export may hold 2023 IDs. |
+| [Findings](../../../investigations/site-identity-mismatch/findings.md) E8 | A commenter on #438 reports a 2025-08-28 export containing ID 4412. It has not been inspected. | At least one export may hold 2023 IDs. |
 
 ## Scope
 

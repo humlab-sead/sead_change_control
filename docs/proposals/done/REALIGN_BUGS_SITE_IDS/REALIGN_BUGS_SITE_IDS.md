@@ -2,12 +2,14 @@
 
 ## Status
 
-- **Approved:** On 2026-12-06, the three-track correction and the exception for editing the released 2023 import payload were approved.
-- **Scope:** Bugs site IDs and their dependent records, import ledger, future import baseline, and link compatibility.
-- **Goal:** Keep the 2019 IDs for sites present in both Bugs imports without breaking databases that already applied the 2023 import.
-- **Authorization:** Additional scratch database writes and staging or production deployment require separate approval.
+- **Implemented** (the changes are in `main`; this proposal does not record the pull request numbers). The three-track correction and the exception for editing the released 2023 import payload were approved on 2026-12-06.
+- Scope: Bugs site IDs and their dependent records, import ledger, future import baseline, and link compatibility.
+- Goal: keep the 2019 IDs for sites present in both Bugs imports without breaking databases that already applied the 2023 import.
+- Validation: on 2026-12-07 two databases built from `empty` to `@2026.10` agreed with the crosswalk for all 1,410 site links, with no orphaned references. Record: [PHASE_5_VALIDATION.md](./data/PHASE_5_VALIDATION.md). Summary: [TLDR_DONE.md](./TLDR_DONE.md).
+- Remaining follow-up: this work deployed nothing to `sead_staging` or production, which needs separate approval. As of 2026-12-07 the next full Bugs import was blocked until `sead_bugs_import#67` is fixed or the importer is replaced.
+- Paths such as `docs/proposals/REALIGN_BUGS_SITE_IDS/...` in the task plans and records name the folder as it was before it moved to `done/`.
 
-Related: [phase plan](./REALIGN_BUGS_SITE_IDS_PHASE_PLAN.md), [investigation findings](../../investigations/site-identity-mismatch/findings.md), [crosswalk record](../../investigations/site-identity-mismatch/archive/phase-1-summary.md), and [earlier realignment plan](../../investigations/site-identity-mismatch/realignment-plan.md).
+Related: [phase plan](./REALIGN_BUGS_SITE_IDS_PHASE_PLAN.md), [investigation findings](../../../investigations/site-identity-mismatch/findings.md), [crosswalk record](../../../investigations/site-identity-mismatch/archive/phase-1-summary.md), and [earlier realignment plan](../../../investigations/site-identity-mismatch/realignment-plan.md).
 
 ## Summary
 
@@ -34,7 +36,7 @@ The same Bugs key `SITE000234` (Glanllynnau) has `site_id = 2278` in the 2019 im
 
 The [crosswalk](./data/site_id_map.tsv) contains 1,415 source keys: 1,410 current sites with distinct target IDs and five historical-only keys with no target ID. It was checked against a staging-derived scratch database; the 2019 target range was unoccupied in that checked database. This does **not** establish the contents of every deployed database.
 
-The two corrected 2023 payloads are committed on the `site-identity-mismatch-realignment` branch. The corrective Bugs change request, its Sqitch plan entry, and the candidate ledger snapshot are committed drafts, not validated deliverables. The change request references a nonexistent site-table column and omits the required `bugs_table = 'TSite'` ledger filter; do not deploy it before correction and validation. Issue #460 reports an authorized replay of the 2023 change request in one scratch database; the corrective change request's two-state replay, revert checks, and ledger comparison remain pending. The [earlier realignment plan](../../investigations/site-identity-mismatch/realignment-plan.md) is historical; use the phase task plans for current progress. Neither staging deployment nor production deployment is authorized.
+The two corrected 2023 payloads are committed on the `site-identity-mismatch-realignment` branch. The corrective Bugs change request, its Sqitch plan entry, and the candidate ledger snapshot are committed drafts, not validated deliverables. The change request references a nonexistent site-table column and omits the required `bugs_table = 'TSite'` ledger filter; do not deploy it before correction and validation. Issue #460 reports an authorized replay of the 2023 change request in one scratch database; the corrective change request's two-state replay, revert checks, and ledger comparison remain pending. The [earlier realignment plan](../../../investigations/site-identity-mismatch/realignment-plan.md) is historical; use the phase task plans for current progress. Neither staging deployment nor production deployment is authorized.
 
 ## Proposed Design
 

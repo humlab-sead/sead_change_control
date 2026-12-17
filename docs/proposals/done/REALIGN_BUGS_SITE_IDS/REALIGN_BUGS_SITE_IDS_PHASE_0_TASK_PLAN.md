@@ -8,7 +8,7 @@
 
 **Phase status:** Complete. The authorized current staging and test checks passed; the historical dump source port and unsupported historical comparisons remain documented limitations.
 
-**Sources:** [Approved proposal](./REALIGN_BUGS_SITE_IDS.md), [Phase 0](./REALIGN_BUGS_SITE_IDS_PHASE_PLAN.md#phase-0-gates-and-baseline), and the [earlier Phase 0 record](../../investigations/site-identity-mismatch/realignment-plan.md#phase-0--gates-and-baseline).
+**Sources:** [Approved proposal](./REALIGN_BUGS_SITE_IDS.md), [Phase 0](./REALIGN_BUGS_SITE_IDS_PHASE_PLAN.md#phase-0-gates-and-baseline), and the [earlier Phase 0 record](../../../investigations/site-identity-mismatch/realignment-plan.md#phase-0--gates-and-baseline).
 
 **Acceptance criteria:**
 
@@ -25,12 +25,12 @@ Read-only checks of the named staging, test, and existing scratch databases are 
 | --- | --- | --- |
 | [Issue #460](https://github.com/humlab-sead/sead_change_control/issues/460) and the approved proposal | The 1,297 shared keys use 2019 IDs; 113 newer keys retain 2023 IDs. The proposal leaves five 2019-only keys without target IDs. | The decision is documented; Phase 1 validates the complete mapping. |
 | Earlier Phase 0.2 record and user confirmation on 2026-12-06 | Reports `2101–3402` empty, 113 sites in `5532–5644`, no rows in three supplementary child tables for `4235–5644`, and `4412` present but `2278` absent. The user identified the historical query target as staging `sead_staging` at `localhost:9023`. | Attribute the target to that confirmation and preserve the results as historical; do not infer another database's state. |
-| Earlier Phase 0.4 record and [`create-dbs`](../../investigations/site-identity-mismatch/create-dbs) | The recorded dump source is `sead_staging`; three scratch databases were created from it. The script compares a database signature after restoration and contains destructive database recreation commands. | Record the names and scope of those copies, not their current state. Do not rerun the script without separate authorization. |
+| Earlier Phase 0.4 record and [`create-dbs`](../../../investigations/site-identity-mismatch/create-dbs) | The recorded dump source is `sead_staging`; three scratch databases were created from it. The script compares a database signature after restoration and contains destructive database recreation commands. | Record the names and scope of those copies, not their current state. Do not rerun the script without separate authorization. |
 | Local dump `data/sead_staging.sql.gz` | The Git-ignored archive passed gzip integrity and its pre- and post-move SHA-256 values match. Read-only inspection of its `COPY` data reproduced the site and ledger counts in `V-3`. | The archive supports the historical snapshot record, not a claim about a current database or the state of the confirmed Phase 0.2 query target. |
 | Earlier Phase 0.4 record and `create-dbs::db_signature` | The record attributes function and view comparisons to the script, but the current script and the script at commit `2bfab6b` do not compare those counts. The signature labels `tbl_sites` links as `tsite_links` but filters only on `sead_table`. | Treat the function/view comparison as reported, not proven by this script. Use both table predicates when checking `TSite` links. |
 | Current `create-dbs` and its local environment | The script uses the same host and `PGPORT` for the dump source and all scratch copies; the current local environment sets `PGPORT=9033`. The user identified `localhost:9023` as the intended staging source and `localhost:9033` as the intended test target. | The current script does not perform that cross-port copy. Its present configuration does not establish which port produced the historical dump. |
-| Read-only schema inspection at `localhost:9023/sead_staging` and `localhost:9033/sead_staging`, and [Track B deploy draft](../../../bugs/deploy/20261030_DML_REALIGN_BUGS_SITE_IDS.sql) | Neither checked database's `public.tbl_sites` has a `bugs_identifier` column, but the draft joins sites using that column. | The original `V-5` query was corrected to join by `site_id`. Track B needs a separate schema-compatible correction and validation before replay. |
-| [`realignment-checks.sql`](../../investigations/site-identity-mismatch/realignment-checks.sql) | Its comment says 133 rows in `5532–5644`; the Phase 0 record and dump inspection show 113. | Use the query result, not the stale comment, when recording the baseline. |
+| Read-only schema inspection at `localhost:9023/sead_staging` and `localhost:9033/sead_staging`, and [Track B deploy draft](../../../../bugs/deploy/20261030_DML_REALIGN_BUGS_SITE_IDS.sql) | Neither checked database's `public.tbl_sites` has a `bugs_identifier` column, but the draft joins sites using that column. | The original `V-5` query was corrected to join by `site_id`. Track B needs a separate schema-compatible correction and validation before replay. |
+| [`realignment-checks.sql`](../../../investigations/site-identity-mismatch/realignment-checks.sql) | Its comment says 133 rows in `5532–5644`; the Phase 0 record and dump inspection show 113. | Use the query result, not the stale comment, when recording the baseline. |
 
 ## Scope
 
@@ -63,7 +63,7 @@ Read-only checks of the named staging, test, and existing scratch databases are 
 
 **Objective:** Keep the existing dump in the proposal's data directory without exposing it through Git or breaking the scratch script's path.
 
-**Affected files:** Local dump `data/sead_staging.sql.gz`, [`.gitignore`](../../../.gitignore), and [`create-dbs`](../../investigations/site-identity-mismatch/create-dbs).
+**Affected files:** Local dump `data/sead_staging.sql.gz`, [`.gitignore`](../../../../.gitignore), and [`create-dbs`](../../../investigations/site-identity-mismatch/create-dbs).
 
 **Dependencies:** The user's explicit authorization to move the dump and update the ignore rule and script path.
 

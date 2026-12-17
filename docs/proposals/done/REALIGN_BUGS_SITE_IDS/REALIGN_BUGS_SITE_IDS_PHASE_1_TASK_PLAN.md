@@ -8,7 +8,7 @@
 
 **Phase status:** Complete on 2026-12-06. Both phase criteria and the issue-reference task have evidence. No pull request exists yet for the branch, so the file is not on `dev`; the issue link is pinned to the commit.
 
-**Sources:** [Approved proposal](./REALIGN_BUGS_SITE_IDS.md), [Phase 1](./REALIGN_BUGS_SITE_IDS_PHASE_PLAN.md#phase-1-freeze-the-crosswalk), [earlier Phase 1 work](../../investigations/site-identity-mismatch/realignment-plan.md#phase-1--freeze-the-crosswalk-as-a-reviewable-artifact), and [Phase 1 record](../../investigations/site-identity-mismatch/archive/phase-1-summary.md).
+**Sources:** [Approved proposal](./REALIGN_BUGS_SITE_IDS.md), [Phase 1](./REALIGN_BUGS_SITE_IDS_PHASE_PLAN.md#phase-1-freeze-the-crosswalk), [earlier Phase 1 work](../../../investigations/site-identity-mismatch/realignment-plan.md#phase-1--freeze-the-crosswalk-as-a-reviewable-artifact), and [Phase 1 record](../../../investigations/site-identity-mismatch/archive/phase-1-summary.md).
 
 **Acceptance criteria:**
 
@@ -25,7 +25,7 @@ The Phase 0 mapping decision and completed baseline are recorded in the [Phase 0
 | --- | --- | --- |
 | [Crosswalk](./data/site_id_map.tsv) | The relocated file has 1,415 source keys and SHA-256 `8a6430e0d6c849f4f0aa0eda16697dec28dbec1e6653c7f785770e242a6f312b`, matching the Phase 1 record and its pre-move value. | Use this file as the common mapping. The move did not change its bytes. |
 | Commit `799ad5c6447e850f3d3786a89581cffc51fe566a` | The generator and the 2019, 2020, and 2023 inputs preserved at this commit reproduce the crosswalk byte for byte and pass all 39 checks. | Use these pre-rewrite inputs for retrospective regeneration; record their hashes in `V-2`. The historical record does not contain input hashes proving the exact bytes used in the earlier run. |
-| Commit `305b468` and the current [generator](../../investigations/site-identity-mismatch/site_id_map.py) | Track A changed the 2023 payloads after Phase 1. With the current payloads, the generator rejects three old-input assertions and writes no output. | Do not treat a current-input rerun as a reproduction of Phase 1. |
+| Commit `305b468` and the current [generator](../../../investigations/site-identity-mismatch/site_id_map.py) | Track A changed the 2023 payloads after Phase 1. With the current payloads, the generator rejects three old-input assertions and writes no output. | Do not treat a current-input rerun as a reproduction of Phase 1. |
 | Phase 1 record and the retained Phase 0 staging dump | The record reports five zero-result comparisons in `sead_staging_validation`. A separate read-only comparison of the dump found all 1,410 site links, no old-ID mismatches or orphans, and no target-ID collisions. | The dump check supports the recorded result but is not a new check of the historical scratch database or any current target. |
 | [Issue #460](https://github.com/humlab-sead/sead_change_control/issues/460) | Its progress section names `docs/investigations/site-identity-mismatch/site_id_map.tsv`, the path before this move. The earlier Phase 1 task requested issue-level audit evidence. | Publish the moved file and update the issue reference after authorization; until then the issue does not identify the new location. |
 
@@ -43,7 +43,7 @@ The 2020 trace is retained as an input to `id_2020`; its assignments are not ado
 
 **Objective:** Account for every source key and reproduce the frozen mapping from preserved inputs preceding Track A.
 
-**Affected files:** [Crosswalk](./data/site_id_map.tsv), [generator](../../investigations/site-identity-mismatch/site_id_map.py), and the input files named in `V-2`.
+**Affected files:** [Crosswalk](./data/site_id_map.tsv), [generator](../../../investigations/site-identity-mismatch/site_id_map.py), and the input files named in `V-2`.
 
 **Dependencies:** The Phase 0 mapping decision and commit `799ad5c`.
 
@@ -62,7 +62,7 @@ The 2020 trace is retained as an input to `id_2020`; its assignments are not ado
 
 **Objective:** Preserve what was reported about the checked scratch database and distinguish it from the separately inspected dump.
 
-**Affected files:** [Phase 1 record](../../investigations/site-identity-mismatch/archive/phase-1-summary.md), this plan, and the local Phase 0 dump.
+**Affected files:** [Phase 1 record](../../../investigations/site-identity-mismatch/archive/phase-1-summary.md), this plan, and the local Phase 0 dump.
 
 **Dependencies:** `T1.1` and the retained Phase 0 dump.
 
@@ -81,7 +81,7 @@ The 2020 trace is retained as an input to `id_2020`; its assignments are not ado
 
 **Objective:** Keep the crosswalk with the proposal without leaving local references or the generator's default output at the old location.
 
-**Affected files:** [Crosswalk](./data/site_id_map.tsv), [generator](../../investigations/site-identity-mismatch/site_id_map.py), [entry point](../../investigations/site-identity-mismatch/build-site-id-map), [proposal](./REALIGN_BUGS_SITE_IDS.md), the earlier Phase 1 records, and the three SQL comments listed under Deliverables.
+**Affected files:** [Crosswalk](./data/site_id_map.tsv), [generator](../../../investigations/site-identity-mismatch/site_id_map.py), [entry point](../../../investigations/site-identity-mismatch/build-site-id-map), [proposal](./REALIGN_BUGS_SITE_IDS.md), the earlier Phase 1 records, and the three SQL comments listed under Deliverables.
 
 **Dependencies:** `T1.1`; user authorization to move the artifact and update paths.
 
