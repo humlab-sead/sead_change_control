@@ -138,6 +138,8 @@ Ready for a task plan.
 
 ### Phase 3: Remove ID Defaults From Tracked Tables
 
+**Status:** done on 2026-12-17, built and checked on commit `acc9182` (branch `fix/fixed-ids-phase-2-inserts`, not yet merged into `dev`). See the [Phase 3 record](./data/PHASE_3_VALIDATION.md).
+
 **Goal**
 
 Declare every tracked ID column as `integer` with no default where its table is created, so that a build fails if any change still relies on a default.

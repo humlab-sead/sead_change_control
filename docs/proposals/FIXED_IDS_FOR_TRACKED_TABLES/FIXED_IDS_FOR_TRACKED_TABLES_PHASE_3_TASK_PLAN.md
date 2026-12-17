@@ -125,12 +125,12 @@ Rule for every edit: change only the declaration of the ID column. Keep the colu
 
 **Tasks:**
 
-* [ ] `T3.1` **Change:** get approval for the scratch database.
+* [x] `T3.1` **Change:** get approval for the scratch database.
   * **Target:** approvals table in `data/PHASE_3_VALIDATION.md` `NEW`.
   * **Approved on 2026-12-17** (user's reply in the planning session): the scratch database `sead_staging_fixed_ids_phase3` for the first build, and work on the current branch `fix/fixed-ids-phase-2-inserts`. The reply named no read access to `sead_staging_fixed_ids_baseline`. Copy this into the record, and ask for that read access (the second sentence below) before `V-5`'s negative control, `V-7` and any `T3.4` fix.
   * **Implementation:** ask for `sead_staging_fixed_ids_phase3` on port 9033, the same server as the baseline, with `SELECT`s and `\copy ... to` as the deploy user, in read-only transactions (`default_transaction_read_only = on`). Ask for the same reads on `sead_staging_fixed_ids_baseline` (the negative control in `V-5`, the comparison in `V-7`, and baseline IDs for `T3.4`). Each rebuild after a fix needs its own approval. Stop if not approved. Earlier approvals do not carry over.
   * **Validation:** `V-8`.
-* [ ] `T3.2` **Change:** build from the committed edits.
+* [x] `T3.2` **Change:** build from the committed edits.
   * **Target:** the approved database.
   * **Implementation:** commit Areas 1 and 2 on `fix/fixed-ids-phase-2-inserts` (or a branch made from it) so the build runs from clean deploy folders; push it with an upstream. Run `T1.1`'s check and `find_unfixed_inserts.py` on that commit (`V-1`, `V-2`). Record `HEAD` before and after the build; if they differ, the build does not count. The user runs, from the repository root:
 
@@ -141,18 +141,18 @@ Rule for every edit: change only the declaration of the ID column. Keep the colu
 
   * **Constraints:** no `--sync-sequences`. Keep the log locally (`logs/` is git-ignored).
   * **Validation:** `V-3`.
-* [ ] `T3.3` **Change:** run the database checks and compare with the baseline.
+* [x] `T3.3` **Change:** run the database checks and compare with the baseline.
   * **Target:** `data/PHASE_3_VALIDATION.md`.
   * **Implementation:** run `V-4` to `V-7` as listed below. Export into a new folder outside the repository. Do not commit the CSV files.
   * **Constraints:** any difference stops the phase until it is explained and fixed. To see which rows differ, export the baseline database in the same way and `diff` the two CSV files.
   * **Validation:** `V-4`, `V-5`, `V-6`, `V-7`.
-* [ ] `T3.4` **Change (only if the build fails):** write the ID in an insert that the build exposes.
+* [x] `T3.4` **Change (only if the build fails):** *Not needed: the build passed with no fix (2026-12-17).* write the ID in an insert that the build exposes.
   * **Target:** the change named in the error.
   * **Current → required:** an insert, `\copy` or function that leaves out a tracked ID, which fails with `null value in column "<pk>" ... violates not-null constraint` → the insert writes the ID the row has in the baseline database.
   * **Implementation:** find the row with a read-only query on `sead_staging_fixed_ids_baseline`; follow the Phase 2 rule (a `left join` or list that fails on a missing ID, never an inner join). Add the file to the list of expected changed hashes in `V-4` and to the record. Then repeat `V-1`, `V-2` and the build with a new approval.
   * **Constraints:** do not add a default back and do not change a table's ID declaration to make the build pass. If the fix would change any exported value, stop and report.
   * **Validation:** `V-1` to `V-7`.
-* [ ] `T3.5` **Change:** write the record and update the phase plan.
+* [x] `T3.5` **Change:** write the record and update the phase plan.
   * **Target:** `data/PHASE_3_VALIDATION.md` `NEW`; `FIXED_IDS_FOR_TRACKED_TABLES_PHASE_PLAN.md` (Phase 3 status line, as Phase 2 has).
   * **Implementation:** record approvals, commit, `HEAD` before and after, the build command, the `V-1` output before and after the edits, every check result, the list of changed hashes, any `T3.4` fix, and deviations (such as the uncommitted unrelated files and the build exit status if not captured). Add the Phase 3 status line with the build commit. Tick the tasks and the progress tracker here.
   * **Validation:** `V-8`.
@@ -186,6 +186,8 @@ All paths for `scripts/` and `data/` are in `docs/proposals/FIXED_IDS_FOR_TRACKE
 | `V-8` | Record review | Read `data/PHASE_3_VALIDATION.md` | `PH3-AC-1`–`PH3-AC-4` | Approvals dated before the build; every check recorded; `HEAD` the same before and after | Not run |
 | `V-9` | Script quality | `shellcheck scripts/check_pk_defaults.sh`; `python3 -m py_compile scripts/find_default_id_declarations.py` | `PH3-AC-3` | No output, exit 0 | `shellcheck` passes on `scripts/export_tracked_tables.sh`; new scripts do not exist yet |
 
+**Result note for `V-4` (2026-12-17):** the second part found 15 changed hashes, not 16. `sead_model:SEAD_DATABASE_MODEL` keeps its hash because its file only loads `tables.sql` with `\i`, and Sqitch hashes only the named file. See deviation 1 in the [record](./data/PHASE_3_VALIDATION.md).
+
 Planned tests and their inputs:
 
 - `V-1` positive case: the edited tree. Negative case: the unedited tree (72 findings), run before `T2.1`. A manual extra case: restore one `serial primary key` line in a scratch copy and confirm the script reports it. Do not do this in the working tree.
@@ -211,20 +213,20 @@ The build does not run `fn_migrate_submission` or the guarded dendrochronology m
 | Area | Status | Dependencies | Notes |
 | --- | --- | --- | --- |
 | Area 1: Check scripts | Done | None | `T1.1`, `T1.2` pass `V-9` (2026-12-17). `V-1` on the unpatched tree: 72 findings in 6 files, as planned. |
-| Area 2: Remove the defaults | Done | `T1.1` | `T2.1` to `T2.5` done 2026-12-17: 70 declarations in 5 files, two calls in a sixth, one comment. `V-1` and `V-2` exit 0 on the working tree; `V-3` to `V-6` wait for the build. Not yet committed. |
-| Area 3: Build, compare, record | In progress | Areas 1 and 2, `T3.1` | Scratch database approved for the first build. Record started: [PHASE_3_VALIDATION.md](./data/PHASE_3_VALIDATION.md). Waiting for the commit and the user's build. |
+| Area 2: Remove the defaults | Done | `T1.1` | `T2.1` to `T2.5` done 2026-12-17 (commit `acc9182`): 70 declarations in 5 files, two calls in a sixth, one comment. `V-1` to `V-6` pass. |
+| Area 3: Build, compare, record | Done | Areas 1 and 2, `T3.1` | Built, exported and compared 2026-12-17 on `acc9182`: `V-1` to `V-9` pass. `T3.4` was not needed. Record: [PHASE_3_VALIDATION.md](./data/PHASE_3_VALIDATION.md). |
 
 ## Definition Of Done
 
-* [ ] `PH3-AC-1` to `PH3-AC-4` have the evidence in the coverage table.
-* [ ] `V-1` to `V-9` pass and their results are in the record.
-* [ ] `V-1` was run on the unpatched tree and its output (72 findings) is in the record.
-* [ ] No `sqitch.plan`, `bin/` script or baseline file changed; no ID default was added anywhere; no CSV export is committed.
-* [ ] The Phase 2 results still hold (`V-2`, `V-7`).
-* [ ] Every change fixed under `T3.4`, if any, is named in the record with its baseline ID source.
-* [ ] The phase plan status for Phase 3 and this tracker are updated.
-* [ ] Deviations are recorded.
-* [ ] No unresolved question affects implementation, correctness or validation.
+* [x] `PH3-AC-1` to `PH3-AC-4` have the evidence in the coverage table.
+* [x] `V-1` to `V-9` pass and their results are in the record.
+* [x] `V-1` was run on the unpatched tree and its output (72 findings) is in the record.
+* [x] No `sqitch.plan`, `bin/` script or baseline file changed; no ID default was added anywhere; no CSV export is committed. (The uncommitted `bin/create-docs` edits predate this phase; see deviation 2 in the record.)
+* [x] The Phase 2 results still hold (`V-2`, `V-7`).
+* [x] Every change fixed under `T3.4`, if any, is named in the record with its baseline ID source.
+* [x] The phase plan status for Phase 3 and this tracker are updated.
+* [x] Deviations are recorded.
+* [x] No unresolved question affects implementation, correctness or validation.
 
 ## Risks And Open Questions
 
