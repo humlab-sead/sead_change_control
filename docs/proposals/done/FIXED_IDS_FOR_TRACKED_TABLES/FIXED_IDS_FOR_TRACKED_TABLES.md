@@ -22,7 +22,7 @@ This is worth doing on its own: tracked IDs no longer depend on plan order or se
 - Eight changes insert rows into tracked tables without an ID, so the ID comes from the table sequence when the change runs. The values depend on the plan order and on what ran before.
 - One more change, `bugs:20220916_DDL_RESULTS_CHRONOLOGY`, gets tracked IDs from sequences by calling a function that inserts the rows.
 - One change computes tracked IDs with `row_number()` ordered by a text column. The order depends on the database collation, so the IDs can differ between environments.
-- Builds already show that sequence-assigned IDs are fragile. On 2026-12-07 a build from empty with `--sync-sequences` let the dendrochronology migration take analysis value IDs 2–71959, and the aDNA submission then failed on its fixed ID 71959 (see the [realignment Phase 5 record](../../REALIGN_BUGS_SITE_IDS/data/PHASE_5_VALIDATION.md)). Analysis values are not tracked, so this proposal does not fix that case.
+- Builds already show that sequence-assigned IDs are fragile. On 2026-12-07 a build from empty with `--sync-sequences` let the dendrochronology migration take analysis value IDs 2–71959, and the aDNA submission then failed on its fixed ID 71959 (see the [realignment Phase 5 record](../REALIGN_BUGS_SITE_IDS/data/PHASE_5_VALIDATION.md)). Analysis values are not tracked, so this proposal does not fix that case.
 - Nothing stops a new change from relying on a default again.
 
 ## Scope

@@ -33,7 +33,7 @@ Not covered: everything in the proposal's Non-Goals, including UUID columns, tab
 - `bin/deploy-staging` supports `--create-database --source-type empty --deploy-to-tag`, the build the proposal uses.
 - On 2026-12-10, `dendrochronology:20241213_DML_SUBMISSION_LUND_LIVING_TREES_COMMIT` was moved before `@2026.10`. The baseline must include that plan change.
 - The manifest and baseline record from Phase 1 are in [data/](./data/PHASE_1_BASELINE.md). The release note for this work is in [docs/RELEASE-NOTES.md](../../../RELEASE-NOTES.md), under "Fixed IDs for tracked tables".
-- Assumption: the manifest and the baseline record go in a `data/` folder beside this plan, as in [REALIGN_BUGS_SITE_IDS](../../REALIGN_BUGS_SITE_IDS/data/), and the release note goes in [docs/RELEASE-NOTES.md](../../../RELEASE-NOTES.md). The Phase 1 task plan confirms these locations.
+- Assumption: the manifest and the baseline record go in a `data/` folder beside this plan, as in [REALIGN_BUGS_SITE_IDS](../REALIGN_BUGS_SITE_IDS/data/), and the release note goes in [docs/RELEASE-NOTES.md](../../../RELEASE-NOTES.md). The Phase 1 task plan confirms these locations.
 
 ## Phase Plan
 

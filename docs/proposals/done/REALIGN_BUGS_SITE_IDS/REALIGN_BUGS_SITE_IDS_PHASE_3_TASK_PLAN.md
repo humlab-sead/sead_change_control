@@ -8,7 +8,7 @@
 
 **Phase status:** Complete on 2026-12-06. All tasks and acceptance criteria have evidence ([PHASE_3_VALIDATION.md](./data/PHASE_3_VALIDATION.md)). The user accepted issue #460's statement as the authorization record for the earlier `sead_staging_phase_3_2` writes.
 
-**Sources:** [Approved proposal](./REALIGN_BUGS_SITE_IDS.md), [Phase 3](./REALIGN_BUGS_SITE_IDS_PHASE_PLAN.md#phase-3-validate-the-candidate-correction), [Phase 2 task plan](./REALIGN_BUGS_SITE_IDS_PHASE_2_TASK_PLAN.md), and the [earlier Phase 3 checklist](../../investigations/site-identity-mismatch/realignment-plan.md#phase-3--validate-before-touching-sqitch).
+**Sources:** [Approved proposal](./REALIGN_BUGS_SITE_IDS.md), [Phase 3](./REALIGN_BUGS_SITE_IDS_PHASE_PLAN.md#phase-3-validate-the-candidate-correction), [Phase 2 task plan](./REALIGN_BUGS_SITE_IDS_PHASE_2_TASK_PLAN.md), and the [earlier Phase 3 checklist](../../../investigations/site-identity-mismatch/realignment-plan.md#phase-3--validate-before-touching-sqitch).
 
 **Acceptance criteria:**
 
@@ -16,7 +16,7 @@
 - [x] `PH3-AC-2` (from `P-AC-3`): Track B reaches the approved IDs from the original state, makes no ID changes in the already-realigned state, verifies both results, and reverts each to its starting state without orphans. Evidence: `T2.1`, `T2.2`, `T3.2`, `V-3`, `V-6`. *Evidence 2026-12-06: both starting states, in a disposable container restored from the staging dump. See [PHASE_3_VALIDATION.md](./data/PHASE_3_VALIDATION.md).*
 - [x] `PH3-AC-3` (from `P-AC-4`): The restored Track C snapshot has the same 1,410 site links as the Track B result and preserves unrelated ledger rows and trace IDs. Evidence: `T4.1`, `T4.2`, `V-4`, `V-7`. *Evidence 2026-12-06: Track C snapshot restored into a copy of the original ledger. See [PHASE_3_VALIDATION.md](./data/PHASE_3_VALIDATION.md).*
 
-The proposal is approved, but this plan authorizes no database writes, scratch restores, deployments, or changes to the draft SQL. The repository's [agent rules](../../../AGENTS.md) prohibit agents from writing to the database; an appropriately authorized operator must perform any approved scratch writes.
+The proposal is approved, but this plan authorizes no database writes, scratch restores, deployments, or changes to the draft SQL. The repository's [agent rules](../../../../AGENTS.md) prohibit agents from writing to the database; an appropriately authorized operator must perform any approved scratch writes.
 
 ## Repository Findings
 
@@ -26,12 +26,12 @@ The proposal is approved, but this plan authorizes no database writes, scratch r
 | --- | --- | --- |
 | [Phase 2 task plan](./REALIGN_BUGS_SITE_IDS_PHASE_2_TASK_PLAN.md) and `V-1` | The current crosswalk and payload hashes match the Phase 2 comparison. Public IDs, child references, permitted ranges, and the Glanllynnau mapping passed read-only checks; the complete payload comparison is recorded there. | Reuse those results only for the same hashes. Phase 2 remains open on gzip byte reproducibility. |
 | [Issue #460](https://github.com/humlab-sead/sead_change_control/issues/460) | It reports separately authorized and completed Phase 3.2 writes to `sead_staging_phase_3_2`, but does not contain the detailed assertions, artifact hashes, or starting-state record. | Obtain the original evidence before claiming replay acceptance. That historical authorization does not cover new writes. |
-| [Track B deploy](../../../bugs/deploy/20261030_DML_REALIGN_BUGS_SITE_IDS.sql), [verify](../../../bugs/verify/20261030_DML_REALIGN_BUGS_SITE_IDS.sql), and [revert](../../../bugs/revert/20261030_DML_REALIGN_BUGS_SITE_IDS.sql) | The draft `bugs_trace` counts, joins, and updates use `sead_table = 'tbl_sites'` but omit `bugs_table = 'TSite'`. | This conflicts with the approved two-condition rule. Stop before replay; identify and authorize the correction, then recheck the candidate and preserve non-site rows. |
+| [Track B deploy](../../../../bugs/deploy/20261030_DML_REALIGN_BUGS_SITE_IDS.sql), [verify](../../../../bugs/verify/20261030_DML_REALIGN_BUGS_SITE_IDS.sql), and [revert](../../../../bugs/revert/20261030_DML_REALIGN_BUGS_SITE_IDS.sql) | The draft `bugs_trace` counts, joins, and updates use `sead_table = 'tbl_sites'` but omit `bugs_table = 'TSite'`. | This conflicts with the approved two-condition rule. Stop before replay; identify and authorize the correction, then recheck the candidate and preserve non-site rows. |
 | Track B deploy, verify, and revert; Phase 0 read-only schema checks | The drafts join or update `public.tbl_sites` using `bugs_identifier`, which is absent from both checked databases. | Obtain separate authorization to correct and validate the site lookup before replay; do not assume the draft can run against these schemas. |
 | Track B verify and deploy scripts | Verify accepts either the original or the realigned site-ID state. Deploy changes FK deferrability before its transaction and synchronizes sequences after commit. | A successful verify alone does not prove a successful realignment. Capture independent state assertions and define scratch recovery before any write. |
-| [2023 wrapper](../../../bugs/deploy/20231211_DML_SUBMISSION_BUGS_20231219_COMMIT.sql) and its payload directory | The wrapper includes `public.sql` and `bugs_import.sql`, while this checkout has the `.sql.gz` files, not those uncompressed paths. | Identify the recorded replay preparation or an approved isolated preparation before any new replay. Do not assume the wrapper can run directly from this checkout. |
-| [Scratch setup script](../../investigations/site-identity-mismatch/create-dbs) | It drops and recreates three named databases, can refresh the staging dump, and compares against the source database. All three are restored from the same dump. | Do not run it as a planning check or treat its names as approvals. Separate authorization is required for every database affected and for any dump refresh. |
-| [Draft Track C snapshot](../../../bugs/deploy/20261030_DML_REALIGN_BUGS_SITE_IDS/bugs_trace_ledger.sql.gz) | The candidate gzip passes integrity; its SQL begins with `TRUNCATE TABLE bugs_import.bugs_trace RESTART IDENTITY`. The embedded Track B map matches the 1,410 current crosswalk rows. | Integrity and map equality are static checks, not a restore or a Track B comparison. A restore is destructive and must target an explicitly approved isolated database. |
+| [2023 wrapper](../../../../bugs/deploy/20231211_DML_SUBMISSION_BUGS_20231219_COMMIT.sql) and its payload directory | The wrapper includes `public.sql` and `bugs_import.sql`, while this checkout has the `.sql.gz` files, not those uncompressed paths. | Identify the recorded replay preparation or an approved isolated preparation before any new replay. Do not assume the wrapper can run directly from this checkout. |
+| [Scratch setup script](../../../investigations/site-identity-mismatch/create-dbs) | It drops and recreates three named databases, can refresh the staging dump, and compares against the source database. All three are restored from the same dump. | Do not run it as a planning check or treat its names as approvals. Separate authorization is required for every database affected and for any dump refresh. |
+| [Draft Track C snapshot](../../../../bugs/deploy/20261030_DML_REALIGN_BUGS_SITE_IDS/bugs_trace_ledger.sql.gz) | The candidate gzip passes integrity; its SQL begins with `TRUNCATE TABLE bugs_import.bugs_trace RESTART IDENTITY`. The embedded Track B map matches the 1,410 current crosswalk rows. | Integrity and map equality are static checks, not a restore or a Track B comparison. A restore is destructive and must target an explicitly approved isolated database. |
 
 No separate Phase 3 output artifact was found in the investigation directory. The crosswalk and local Phase 0 dump were already moved to this proposal's `data` directory. The draft ledger and embedded SQL map are operational change-request inputs under `bugs/deploy/`, not investigation outputs; do not move them.
 
@@ -47,7 +47,7 @@ No separate Phase 3 output artifact was found in the investigation directory. Th
 
 **Objective:** Identify the exact candidate inputs and determine what the reported Phase 3.2 run actually proved.
 
-**Affected files and resources:** [Crosswalk](./data/site_id_map.tsv), [2023 wrapper](../../../bugs/deploy/20231211_DML_SUBMISSION_BUGS_20231219_COMMIT.sql), its two gzip payloads, the Phase 2 comparison, issue #460, and this plan.
+**Affected files and resources:** [Crosswalk](./data/site_id_map.tsv), [2023 wrapper](../../../../bugs/deploy/20231211_DML_SUBMISSION_BUGS_20231219_COMMIT.sql), its two gzip payloads, the Phase 2 comparison, issue #460, and this plan.
 
 **Dependencies:** Phase 1 mapping, Phase 2 comparison, and access to the original replay record.
 
@@ -78,7 +78,7 @@ No separate Phase 3 output artifact was found in the investigation directory. Th
 
 **Objective:** Ensure the draft change request is suitable for the approved site-link tests.
 
-**Affected files:** Track B deploy, verify, revert, and [embedded map](../../../bugs/deploy/20261030_DML_REALIGN_BUGS_SITE_IDS/site_id_map.sql).
+**Affected files:** Track B deploy, verify, revert, and [embedded map](../../../../bugs/deploy/20261030_DML_REALIGN_BUGS_SITE_IDS/site_id_map.sql).
 
 **Dependencies:** `T1.1`; a separate implementation request for any draft SQL correction.
 
@@ -128,7 +128,7 @@ No separate Phase 3 output artifact was found in the investigation directory. Th
 
 **Objective:** Compare the restored snapshot with the corrected database and original ledger without changing unrelated rows.
 
-**Affected files and resources:** [Draft snapshot](../../../bugs/deploy/20261030_DML_REALIGN_BUGS_SITE_IDS/bugs_trace_ledger.sql.gz), an explicitly approved isolated restore target, and `data/PHASE_3_VALIDATION.md` (**NEW**).
+**Affected files and resources:** [Draft snapshot](../../../../bugs/deploy/20261030_DML_REALIGN_BUGS_SITE_IDS/bugs_trace_ledger.sql.gz), an explicitly approved isolated restore target, and `data/PHASE_3_VALIDATION.md` (**NEW**).
 
 **Dependencies:** `T1.3`, a validated Track B result from `T3.2`, and the unchanged candidate snapshot.
 

@@ -1,6 +1,6 @@
 # Summary: why a SEAD site number changed between data imports
 
-> **Archived historical summary:** This describes the investigation as recorded on 2026-10-28, not its current status. See the [phase plan](../../../proposals/REALIGN_BUGS_SITE_IDS/REALIGN_BUGS_SITE_IDS_PHASE_PLAN.md) and its task plans for current progress.
+> **Archived historical summary:** This describes the investigation as recorded on 2026-10-28, not its current status. See the [phase plan](../../../proposals/done/REALIGN_BUGS_SITE_IDS/REALIGN_BUGS_SITE_IDS_PHASE_PLAN.md) and its task plans for current progress.
 
 **Related:** [brief.md](../brief.md), [findings.md](../findings.md), [realignment-plan.md](../realignment-plan.md)<br>
 **Status:** Summary for readers who work with the data rather than the code. Cause established at the level of the import files; live database state not checked. No data was changed.  
