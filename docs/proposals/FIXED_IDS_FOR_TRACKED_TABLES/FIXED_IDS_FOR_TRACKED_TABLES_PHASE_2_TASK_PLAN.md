@@ -272,7 +272,7 @@ No check runs `fn_migrate_submission`, so `T2.4` is verified only by review, `V-
 * [x] `V-1` to `V-8` pass and their results are in the record.
 * [x] No ID default, plan file, `bin/` script or baseline file changed. (Checked on commit `e2d8c59`.)
 * [x] No CSV export is committed. (The two map files `dataset_ids.csv` and `entity_ids.csv` are deliverables, not exports.)
-* [ ] The phase plan progress for Phase 2 is updated.
+* [x] The phase plan progress for Phase 2 is updated.
 * [x] Deviations are recorded (two, in the record).
 
 ## Risks And Open Questions
