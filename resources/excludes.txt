@@ -11,3 +11,4 @@ geography_columns
 typed_analysis_values
 *.*_uuid
 tbl_dataset_methods
+spatial_ref_sys
