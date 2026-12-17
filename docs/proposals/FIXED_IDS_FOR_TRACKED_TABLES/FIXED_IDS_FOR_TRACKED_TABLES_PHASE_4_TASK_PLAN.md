@@ -154,7 +154,7 @@ Acceptance criteria:
 
 **Tasks:**
 
-* [ ] `T4.1` **Change:** post one comment on #486.
+* [x] `T4.1` **Change:** post one comment on #486.
   * **Target:** `https://github.com/humlab-sead/sead_change_control/issues/486`.
   * **Implementation:** draft a short comment: the ten changes are patched, ID defaults are removed from the 75 tracked tables, the import function is disabled, the final build on `C` matches the baseline, a link to `data/PHASE_4_VALIDATION.md` on the branch at the pushed commit, and that the issue closes when the branch is merged into `dev`. Show the text to the user. After approval: `gh issue comment 486 --body-file - <<'EOF' … EOF`. Do not close the issue.
   * **Constraints:** no post without the user's approval.
@@ -212,19 +212,19 @@ Paths for `scripts/` and `data/` are in `docs/proposals/FIXED_IDS_FOR_TRACKED_TA
 | Area 1: Final build | Done | None | Approved and built 2026-12-17 on `f9bdbf6`, exit 0. `V-1` to `V-3` pass. |
 | Area 2: Full check | Done | Area 1 | `V-4` to `V-8` pass 2026-12-17. 15 changed hashes, as in Phase 3. |
 | Area 3: Record, release note, phase plan | Done | Area 2 | Committed `8dcd26c` 2026-12-17; `V-9` to `V-11` pass. |
-| Area 4: Issue #486 | Not started | Area 3 | Needs approval of the text |
+| Area 4: Issue #486 | Done | Area 3 | Comment posted 2026-12-17 after approval: [comment](https://github.com/humlab-sead/sead_change_control/issues/486#issuecomment-7807447402). |
 
 ## Definition Of Done
 
-* [ ] `PH4-AC-1` to `PH4-AC-5` have the evidence in the coverage table, recorded in `data/PHASE_4_VALIDATION.md`.
-* [ ] `V-1` to `V-11` pass, all on the same final commit `C` (`V-9` for the later docs commits).
-* [ ] The record covers `P-AC-1` to `P-AC-7` in one table.
-* [ ] No deploy, verify or revert file, `sqitch.plan`, `bin/` script or baseline file changed in this phase; no CSV export or build log is committed.
-* [ ] The release note names the patched changes as an exception to append-only history.
-* [ ] The phase plan shows Phase 4 as done, and this tracker is updated.
-* [ ] #486 has the result comment, posted after the user's approval.
-* [ ] Deviations are recorded.
-* [ ] No unresolved question affects correctness or validation.
+* [x] `PH4-AC-1` to `PH4-AC-5` have the evidence in the coverage table, recorded in `data/PHASE_4_VALIDATION.md`.
+* [x] `V-1` to `V-11` pass, all on the same final commit `C` (`V-9` for the later docs commits).
+* [x] The record covers `P-AC-1` to `P-AC-7` in one table.
+* [x] No deploy, verify or revert file, `sqitch.plan`, `bin/` script or baseline file changed in this phase; no CSV export or build log is committed.
+* [x] The release note names the patched changes as an exception to append-only history.
+* [x] The phase plan shows Phase 4 as done, and this tracker is updated.
+* [x] #486 has the result comment, posted after the user's approval.
+* [x] Deviations are recorded.
+* [x] No unresolved question affects correctness or validation.
 
 ## Risks And Open Questions
 

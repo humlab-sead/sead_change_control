@@ -104,3 +104,7 @@ Paths for `scripts/` and `data/` are in `docs/proposals/FIXED_IDS_FOR_TRACKED_TA
 | `P-AC-7` function raises the error | `PH4-AC-3` | Pass |
 
 The Phase 2 and 3 results still hold: `V-8` shows no difference in the four tables outside the manifest.
+
+## Issue #486 (`T4.1`, 2026-12-17)
+
+After the user approved the text, one comment was posted on [#486](https://github.com/humlab-sead/sead_change_control/issues/486#issuecomment-7807447402). It states the result, names `f9bdbf6` and links this record at commit `7394499`. The issue stays open; it closes when the branch is merged into `dev`.
