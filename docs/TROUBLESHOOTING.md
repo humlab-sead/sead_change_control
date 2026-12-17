@@ -63,7 +63,7 @@ Check these first:
 2. Confirm the target scope is compatible with the selected source type.
 3. Review [projects.txt](../projects.txt) for deployment order.
 4. Inspect the relevant project `sqitch.plan` files for CR and tag placement.
-5. Use narrow status checks such as `sqitch status --target staging -C general` when you need a quick sanity check.
+5. For a quick check, run `make status port=<port> database=<database> user=<user> projects=general`. See [Check release state](OPERATIONS.md#check-release-state).
 
 If the question is about routine staging deployment, return to the normal `bin/deploy-staging` path rather than improvising per-project deploy sequences.
 

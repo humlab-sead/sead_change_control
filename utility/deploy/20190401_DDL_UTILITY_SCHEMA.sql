@@ -589,6 +589,10 @@ begin;
             return regexp_replace(w, 'ves$', 'fe');    -- knives→knife
             end if;
         end if;
+        -- genera -> genus
+        if w = 'genera' then
+            return 'genus';
+        end if;
         -- generic trailing -s
         if right(w,1) = 's' then
             return left(w, length(w)-1);
@@ -606,7 +610,7 @@ begin;
         last   text;         -- last token to singularize
         result text;
     begin
-        base  := regexp_replace(lower(p_table), '^tbl_', '');
+        base  := regexp_replace(lower(p_tablename), '^tbl_', '');
         parts := string_to_array(base, '_');
         if parts is null or array_length(parts,1) is null then
             return base;
@@ -1310,6 +1314,75 @@ begin;
 
     end;
     $udf$ language plpgsql;
+
+
+    create or replace function sead_utility.select_to_insert( p_target regclass, p_query  text )
+    returns text
+    language plpgsql
+    as $function$
+    declare
+        v_view    text := '_insert_source_' || md5(random()::text);
+        v_target  text;
+        v_columns text;
+        v_values  text;
+        v_result  text;
+    begin
+        -- A temporary view exposes the query's column names and types.
+        execute format('create temp view %I as %s', v_view, p_query);
+
+        -- Build a schema-qualified target name.
+        select format('%I.%I', n.nspname, c.relname)
+        into v_target
+        from pg_class as c
+        join pg_namespace as n on n.oid = c.relnamespace
+        where c.oid = p_target;
+
+        -- Generate both lists from the query's output columns.
+        select
+            string_agg(format('%I', a.attname), ', ' order by a.attnum),
+            string_agg(
+                case
+                    when t.typcategory = 'N' then
+                        format(
+                            $expr$
+                            case
+                                when q.%1$I::text ~
+                                    '^[+-]?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?$'
+                                then q.%1$I::text
+                                else pg_catalog.quote_nullable(q.%1$I)
+                            end
+                            $expr$,
+                            a.attname
+                        )
+                    else
+                        format('pg_catalog.quote_nullable(q.%I)', a.attname)
+                end,
+                E',\n\t\t' order by a.attnum
+            )
+        into v_columns, v_values
+        from pg_attribute as a
+        join pg_type as t on t.oid = a.atttypid
+        where a.attrelid = to_regclass(format('pg_temp.%I', v_view))
+          and a.attnum > 0
+          and NOT a.attisdropped;
+
+        -- Execute the SELECT and serialize its values as SQL literals.
+        execute format(
+            $sql$
+            select %L || E'\n' || string_agg('(' || concat_ws(', ', %s) || ')', E',\n') || ';'
+            from pg_temp.%I as q
+            $sql$,
+            format('insert into %s (%s) values', v_target, v_columns),
+            v_values,
+            v_view
+        )
+        into v_result;
+
+        execute format('drop view pg_temp.%I', v_view);
+
+        return v_result;
+    end;
+    $function$;
 
 commit;
 

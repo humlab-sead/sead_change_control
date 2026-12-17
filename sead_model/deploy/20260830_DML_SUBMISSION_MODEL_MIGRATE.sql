@@ -15,23 +15,21 @@
 set client_encoding = 'UTF8';
 set client_min_messages = warning;
 
-create or replace function reset_sequence( p_table_name text, p_column_name text )
+
+create or replace function fn_reset_sequence( p_table_name text, p_column_name text )
     returns void language plpgsql as $$
-declare
-    v_sequence_name text;
-    v_max_id bigint;
-begin
+    declare
+        v_sequence_name text;
+        v_max_id bigint;
+    begin
     v_sequence_name := pg_get_serial_sequence(p_table_name, p_column_name);
     execute format( 'select max(%I) from %I', p_column_name, p_table_name ) into v_max_id;
     perform setval( v_sequence_name, coalesce(v_max_id, 1), v_max_id is not null );
 end;
 $$;
 
-create or replace function parse_legacy_submission_date(p_date_submitted text)
-returns date
-language sql
-immutable
-as $$
+create or replace function fn_parse_legacy_submission_date(p_date_submitted text)
+    returns date language sql immutable as $$
     select case
         when btrim(p_date_submitted) ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}'
             then substring(btrim(p_date_submitted) from 1 for 10)::date
@@ -43,68 +41,38 @@ as $$
     end;
 $$;
 
-create or replace function migrate_legacy_submission_date()
-returns void language plpgsql 
-as $$
-declare
-    legacy_provider_count integer;
-    migrated_provider_count integer;
-    migrated_submission_count integer;
-begin
-
+create or replace function fn_migrate_submissions()
+    returns void language plpgsql 
+    as $$
+    declare
+        v_data_provider_id integer;
+        migrated_provider_count integer;
+        migrated_submission_count integer;
     begin
 
-        /* Migrate historical submission data
-
-| submission_id | submission_state_id | biblio_id | upload_date | submission_date | submission_identifier                            | issue_identifier                                              | author | notes                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | data_provider_id | submission_name                                | source_name                                                                        | data_types                  | submission_uuid |
-|---------------|---------------------|-----------|-------------|-----------------|--------------------------------------------------|---------------------------------------------------------------|--------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|------------------|------------------------------------------------|------------------------------------------------------------------------------------|-----------------------------|-----------------|
-| 3             | 2                   |           |             | 2023-12-19      | 20231211_DML_SUBMISSION_BUGS_20231219_COMMIT     | https://github.com/humlab-sead/sead_change_control/issues/162 |        | Full (inital) non-incremental import of BugsCEP data version 20230705.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 1                | BugsCEP submission (Shape Shifter)             | bugsdata_20230705.mdb                                                              | palaeoentomology,entomology | z               |
-| 1             | 2                   |           |             | 2010-01-01      | 20100101_DML_SUBMISSION_MAL_000_COMMIT           | https://github.com/humlab-sead/sead_change_control/issues/221 |        | Initial MAL data (equivalent to sead_master_9).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 2                | Environmental Archaeology Lab (Umeå)/MAL       | sead_master_9                                                                      | dendrochronology            |                 |
-| 4             | 2                   |           |             |                 | 20200109_DML_SUBMISSION_CERAMICS_COMMIT          | https://github.com/humlab-sead/sead_change_control/issues/205 |        | Related to https://github.com/humlab-sead/sead_change_control/issues/20                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 3                | The Laboratory for Ceramic Research (Lund/KFL) | ceramics_data_latest_20200107.xlsx                                                 | ceramics                    |                 |
-| 5             | 2                   |           |             |                 | 20240119_DML_SUBMISSION_DENDROCHRONOLOGY_COMMIT  | https://github.com/humlab-sead/sead_change_control/issues/218 |        |                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10               | Dendrochronology  pilot project (Lund)         | building_dendro_2023-12_import_v6.xlsx                                             | dendrochronology            |                 |
-| 7             | 2                   |           | 2025-02-17  | 2024-11-14      | 20250108_DML_SUBMISSION_ADNA_001_COMMIT          | https://github.com/humlab-sead/sead_change_control/issues/329 |        | Import options:<br>check_only: false<br>data_types: adna<br>dbname: sead_staging_202414_adna<br>dump_to_csv: true<br>filename: data/input/SEAD_aDNA_data_20241114_RM.xlsx<br>output_folder: ./data/output/<br>submission_id: <br>submission_name: 20250108_DML_SUBMISSION_ADNA_001_COMMIT<br>table_names: <br>timestamp: false<br>transfer_format: csv<br>user:                                                                                                                                                                                                                                                                                                                                                      | 12               | SciLifelab Ancient DNA Pilot Project           | https://github.com/user-attachments/files/18618551/SEAD_aDNA_data_20241114_RM.xlsx | adna                        |                 |
-| 10            | 2                   |           | 2025-03-07  | 2023-12-31      | 20241213_DML_SUBMISSION_LUND_LIVING_TREES_COMMIT | https://github.com/humlab-sead/sead_change_control/issues/348 |        | Living tree data from Lund Dendrochronology, 2023-12<br>check_only: false<br>data_types: dendrochronology<br>dbname: sead_staging_202502_living_trees<br>dump_to_csv: true<br>explode: true<br>filename: /home/roger/source/sead_clearinghouse_import//data/dendro/lund_living_trees_20241213/lund_living_trees_20241213_RM.xlsx<br>host: null<br>output_folder: /home/roger/source/sead_clearinghouse_import//data/dendro/lund_living_trees_20241213/output<br>port: 5432<br>register: true<br>skip: false<br>submission_id: null<br>submission_name: 20241213_DML_LUND_LIVING_TREES_COMMIT<br>table_names: null<br>tidy_xml: false<br>timestamp: false<br>transfer_format: csv<br>user: null<br>xml_filename: null | 10               | Lund Living Trees                              | lund_living_trees_20241213_RM.xlsx                                                 | dendrochronology            |                 |
-        
-        */
+    begin
 
         if (select count(*) from tbl_data_providers) > 0 then
             raise exception SQLSTATE 'GUARD';
         end if;
-
 
         if not exists (select 1 from tbl_contact_types where contact_type_id = 2)
            or not exists (select 1 from tbl_contact_types where contact_type_id = 4) then
             raise exception 'Contact types 2 (Analysed by) and 4 (Samples taken by) are required';
         end if;
 
-
-        /*********************************************************************************************************************
-        ** Initialize data providers from tbl_dataset_masters
-        **********************************************************************************************************************/
-
-        select count(*) into legacy_provider_count from tbl_dataset_masters;
-
-        insert into tbl_data_providers ( data_provider_id, data_provider_uuid, data_provider_name, notes, contact_id, biblio_id, url )
-            select master_set_id, master_set_uuid, master_name, master_notes, contact_id, biblio_id, url
-            from tbl_dataset_masters;
-
-        select count(*) into migrated_provider_count from tbl_data_providers;
-
-        if migrated_provider_count <> legacy_provider_count then
-            raise exception 'Provider migration count mismatch: expected %, migrated %', legacy_provider_count, migrated_provider_count;
-        end if;
-
         /*********************************************************************************************************************
         ** MAL submission
         **********************************************************************************************************************/
 
-        perform fn_migrate_submission_datasets(
+        v_data_provider_id := 2;
+        perform fn_migrate_submission(
             p_dataset_ids => ARRAY(
                 select dataset_id
                 from tbl_datasets
-                where master_set_id = 2
+                where master_set_id = v_data_provider_id
             ),
-            p_data_provider_id => 2,
+            p_data_provider_id => v_data_provider_id,
             p_submission_name => 'Environmental Archaeology Lab (Umeå)/MAL',
             p_submission_id => 1,
             p_submission_state_id => 2,
@@ -123,14 +91,15 @@ begin
         ** BugsCEP submission
         **********************************************************************************************************************/
 
-        perform fn_migrate_submission_datasets(
+        v_data_provider_id := 1;
+        perform fn_migrate_submission(
             p_dataset_ids => ARRAY(
                 select dataset_id
                 from tbl_datasets
-                where master_set_id = 1
+                where master_set_id = v_data_provider_id
             ),
             p_submission_id => 2,
-            p_data_provider_id => 1,
+            p_data_provider_id => v_data_provider_id,
             p_submission_name => 'BugsCEP submission (Shape Shifter)',
             p_submission_state_id => 2,
             p_biblio_id => null,
@@ -148,14 +117,15 @@ begin
         ** Ceramics submission
         **********************************************************************************************************************/
 
-        perform fn_migrate_submission_datasets(
+        v_data_provider_id := 3;
+        perform fn_migrate_submission(
             p_dataset_ids => ARRAY(
                 select dataset_id
                 from tbl_datasets
-                where master_set_id = 3
+                where master_set_id = v_data_provider_id
             ),
             p_submission_id => 3,
-            p_data_provider_id => 3,
+            p_data_provider_id => v_data_provider_id,
             p_submission_name => 'The Laboratory for Ceramic Research (Lund/KFL)',
             p_submission_state_id => 2,
             p_biblio_id => null,
@@ -173,16 +143,17 @@ begin
         ** Dendrochronology submission
         **********************************************************************************************************************/
 
-        perform fn_migrate_submission_datasets(
+        v_data_provider_id := 10;
+        perform fn_migrate_submission(
             p_dataset_ids => ARRAY(
                 select distinct dataset_id
                 from tbl_dendro
                 join tbl_analysis_entities using (analysis_entity_id)
                 join tbl_datasets using (dataset_id)
-                where master_set_id = 10
+                where master_set_id = v_data_provider_id
             ),
             p_submission_id => 4,
-            p_data_provider_id => 10,
+            p_data_provider_id => v_data_provider_id,
             p_submission_name => 'Dendrochronology pilot project (Lund)',
             p_submission_state_id => 2,
             p_biblio_id => null,
@@ -200,14 +171,15 @@ begin
         ** aDNA submission
         **********************************************************************************************************************/
 
-        perform fn_migrate_submission_datasets(
+        v_data_provider_id := 12;
+        perform fn_migrate_submission(
             p_dataset_ids => ARRAY(
                 select dataset_id
                 from tbl_datasets
-                where master_set_id = 12
+                where master_set_id = v_data_provider_id
             ),
             p_submission_id => 5,
-            p_data_provider_id => 12,
+            p_data_provider_id => v_data_provider_id,
             p_submission_name => 'SciLifelab Ancient DNA Pilot Project',
             p_submission_state_id => 2,
             p_biblio_id => null,
@@ -228,21 +200,22 @@ begin
         -- total        31566
         -- pilot        27032
         -- living tree  4534
-        perform fn_migrate_submission_datasets(
+        v_data_provider_id := 10;
+        perform fn_migrate_submission(
             p_dataset_ids => ARRAY(
                 select dataset_id
                 from tbl_datasets
-                where master_set_id = 10
+                where master_set_id = v_data_provider_id
                   and dataset_id not in (
                     select distinct dataset_id
                     from tbl_dendro
                     join tbl_analysis_entities using (analysis_entity_id)
                     join tbl_datasets using (dataset_id)
-                    where master_set_id = 10
+                    where master_set_id = v_data_provider_id
                 )
             ),
             p_submission_id => 6,
-            p_data_provider_id => 10,
+            p_data_provider_id => v_data_provider_id,
             p_submission_name => 'Lund Living Trees',
             p_submission_state_id => 2,
             p_biblio_id => null,
@@ -267,9 +240,8 @@ begin
 end $$;
 
 
-create or replace function fn_migrate_submission_datasets(
+create or replace function fn_migrate_submission(
     p_dataset_ids int[],
-
     p_submission_id int,
     p_data_provider_id integer, 
     p_submission_name text,
@@ -285,9 +257,11 @@ create or replace function fn_migrate_submission_datasets(
     p_data_types text DEFAULT NULL,
     p_submission_uuid uuid DEFAULT gen_random_uuid()
 
-) returns void language plpgsql
-as $$
-begin
+    ) returns void language plpgsql
+    as $$
+    declare
+        v_data_provider_code text;
+    begin
 
     /* Parameter checks */
 
@@ -310,6 +284,16 @@ begin
      ** Step 1: Migrate submission tasks.
      **         These are derived from dataset submissions based on submission types not in (10, 11).
      ***************************************************************************************************************/
+
+    v_data_provider_code := (
+        select data_provider_code
+        from tbl_data_providers
+        where data_provider_id = p_data_provider_id
+    );
+
+    if v_data_provider_code is null then
+        raise exception 'Data provider not found or code is missing for ID %', p_data_provider_id;
+    end if;
 
     insert into tbl_submissions (
         submission_id,
@@ -342,7 +326,7 @@ begin
             p_data_types
         );
         
-    perform reset_sequence('tbl_submissions', 'submission_id');
+    perform fn_reset_sequence('tbl_submissions', 'submission_id');
 
     /***************************************************************************************************************
      ** Step 2: Migrate submission tasks.
@@ -350,7 +334,7 @@ begin
      ***************************************************************************************************************/
 
     insert into tbl_submission_tasks (
-        -- submission_task_id,
+        submission_task_id,
         submission_task_type_id,
         contact_id,
         submission_id,
@@ -359,12 +343,12 @@ begin
         notes
     )
         select
-            -- source.dataset_submission_id,
+            source.dataset_submission_id,
             source.submission_type_id,
             source.contact_id,
             p_submission_id,
             datasets.biblio_id,
-            parse_legacy_submission_date(source.date_submitted),
+            fn_parse_legacy_submission_date(source.date_submitted),
             source.notes
         from tbl_dataset_submissions source
         join tbl_datasets datasets on datasets.dataset_id = source.dataset_id
@@ -384,7 +368,7 @@ begin
                 when 11 then 2
             end,
             source.dataset_id,
-            parse_legacy_submission_date(source.date_submitted)
+            fn_parse_legacy_submission_date(source.date_submitted)
         from tbl_dataset_submissions source
         where source.dataset_id = any(p_dataset_ids)
           and source.submission_type_id in (10, 11)
@@ -397,7 +381,7 @@ begin
                     when 10 then 4
                     when 11 then 2
                 end
-                and target.event_date is not distinct from parse_legacy_submission_date(source.date_submitted)
+                and target.event_date is not distinct from fn_parse_legacy_submission_date(source.date_submitted)
             );
 
 
@@ -434,7 +418,30 @@ $$;
 
 do $$
 begin
+
+
+    /*********************************************************************************************************************
+    ** Initialize data providers from tbl_dataset_masters
+    **********************************************************************************************************************/
+
+    if not exists (select 1 from public.tbl_data_providers) then
+    insert into public.tbl_data_providers (data_provider_id, data_provider_code, data_provider_name, notes, contact_id, biblio_id, url)
+        values
+            ( 1, 'bugscep', 'Bugs database', 'The Bugs Coleopteran Ecology Package (BugsCEP), and all earlier versions. Data imported from this system or marked as belonging to it. Quaternary fossil insects.', NULL, NULL, 'http://www.bugscep.com/'),
+            ( 2, 'mal',  'Environmental Archaeology Lab (Umeå)/MAL', 'Data created by staff at the Environmental Archaeology Lab, Umeå University, Sweden.', NULL, NULL, 'https://www.umu.se/forskning/infrastruktur/mal/'),
+            ( 3, 'ceramic_kfl', 'The Laboratory for Ceramic Research (Lund/KFL)', 'Data created by staff at the Laboratory for Ceramic Research at Lund University, Sweden.', NULL, NULL, 'http://www.geology.lu.se/research/laboratories-equipment/the-laboratory-for-ceramic-research'),
+            (10, 'dendro_lund', 'The Laboratory for Wood Anatomy and Dendrochronology (Lund)', NULL, NULL, NULL, 'https://www.geology.lu.se/research/laboratories-equipment/the-laboratory-for-wood-anatomy-and-dendrochronology'),
+            (11, 'sth_kfl', 'Archaeological Research Laboratory (Stockholm/KFL)', NULL, NULL, NULL, ''),
+            (12, 'scilifelab', 'SciLifelab Ancient DNA', NULL, NULL, 762, 'https://www.scilifelab.se/units/ancient-dna/'),
+            (13, 'dendro_sth', 'Dendrochronology (Stockholm)', NULL, NULL, NULL, 'https://www.su.se/enheter/institutionen-for-naturgeografi/forskning/infrastruktur/stockholms-dendrokronologiska-laboratorium'),
+            (14, 'dendro_guld', 'Dendrochronology (Gothenburg)', NULL, NULL, NULL, 'https://www.gu.se/en/research/guld'),
+            (15, 'arbodat-pilot', 'Arbodat Pilot', NULL, NULL, NULL, ''),
+            (16, 'afl_sth', 'Arkeologiska forskningslaboratoriet (AFL), Stockholms universitet', NULL, NULL, NULL, 'https://www.su.se/enheter/institutionen-for-arkeologi-och-antikens-kultur');
+    end if;
+
     raise notice 'Starting migration of submission datasets';
-    perform fn_migrate_submission_datasets();
+
+    perform fn_migrate_submissions();
+
 end;
 $$;

@@ -36,7 +36,7 @@ begin
         drop table if exists tbl_dendro_lookup;
 
         create table if not exists tbl_dendro_lookup (
-            dendro_lookup_id serial primary key,
+            dendro_lookup_id integer primary key,
             method_id int4,
             name varchar collate "pg_catalog"."default" not null,
             description text collate "pg_catalog"."default",
@@ -66,7 +66,7 @@ begin
         );
 
         create table if not exists tbl_age_types (
-            age_type_id serial primary key,
+            age_type_id integer primary key,
             age_type character varying(150) not null,
             description text,
             date_updated timestamp with time zone default now()
