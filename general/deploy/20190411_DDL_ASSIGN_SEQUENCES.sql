@@ -9,17 +9,15 @@
   Reviewer
   Approver
   Idempotent    Yes
-  Notes
+  Notes         tbl_species_association_types and tbl_project_stages are left out: tracked IDs have no default (issue #486).
 *****************************************************************************************************************/
 
 do $$
 begin
     begin
 
-        perform sead_utility.set_as_serial('tbl_species_association_types', 'association_type_id');
         perform sead_utility.set_as_serial('tbl_sample_coordinates', 'sample_coordinate_id');
         perform sead_utility.set_as_serial('tbl_sample_location_type_sampling_contexts', 'sample_location_type_sampling_context_id');
-        perform sead_utility.set_as_serial('tbl_project_stages', 'project_stage_id');
 
     exception when sqlstate 'GUARD' then
         raise notice 'ALREADY EXECUTED';

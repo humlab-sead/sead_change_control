@@ -84,21 +84,21 @@ Rule for every mapping: join or list the ID so that a missing entry gives a `NUL
 
 **Tasks:**
 
-* [ ] `T1.1` **Change:** fixed method IDs.
+* [x] `T1.1` **Change:** fixed method IDs.
   * **Target:** `bugs/deploy/20190503_DML_METHOD_ADD_BUGS_METHODS.sql`, `new_methods` and the `insert into tbl_methods`.
   * **Current → required:** literal IDs unused and wrong → baseline IDs, listed in the insert.
   * **Implementation:** replace the first value of each row, keep the row order, add `method_id` to the insert and select lists. `Cal` 156, `CalAMS` 157, `GeolPer` 158, `Interp 14C` 159, `ESR` 160, `He-U` 161, `Cl36` 162, `U-Trend` 163, `Be10` 164, `K-Ar` 165, `Orb-Tuning` 166, `Pa231/U235` 167, `Pb210` 168, `Th230/U234` 169, `Fis-Track` 170.
   * **Validation:** `V-1`, `V-5`.
-* [ ] `T1.2` **Change:** fixed species association type IDs.
+* [x] `T1.2` **Change:** fixed species association type IDs.
   * **Target:** `bugs/deploy/20190503_DML_TAXA_ADD_SPECIES_ASSOC_TYPES.sql`, `new_species_association_types`.
   * **Implementation:** add `association_type_id` to the values list and to the insert. 96 `dung in burrows parasitised by`, 97 `found breeding in same log as`, 98 `found in same log as`, 99 `inquiline with?`, 100 `in same habitat as?`, 101 `in same habitat, but not in burials, as`, 102 `in same log as`, 103 `in same ponds as`, 104 `in same pools as`, 105 `in same streams as`, 106 `in same upland habitat as`, 107 `in same upland pools as`, 108 `in same wood as`, 109 `in similar woodland pools as`, 110 `is endoparasite of pupae of`, 111 `is found with`, 112 `is kleptoparasitic in burrows of`, 113 `is kleptoparasitic in nests of`, 114 `is kleptoparasitic on`, 115 `is kleptoparasitised by`, 116 `is loosely associated with`, 117 `is predated in nests by`, 118 `on burnt ground with`, 119 `predated on by`, 120 `pupae parasitized by?`.
   * **Constraints:** keep the `left join` filter and `order by`.
   * **Validation:** `V-1`, `V-5`.
-* [ ] `T1.3` **Change:** fixed dating lab IDs.
+* [x] `T1.3` **Change:** fixed dating lab IDs.
   * **Target:** `bugs/deploy/20190503_DML_DATINGLAB_ADD_UNKNOWN_LAB.sql`, `new_dating_labs`.
   * **Implementation:** add `dating_lab_id` to the values list and insert: `VERA` 912, `UBA` 913, `SWAN` 914, `LUS` 915, `Unknown` 916, `SacA` 917, `SUERC` 918.
   * **Validation:** `V-1`, `V-5`.
-* [ ] `T1.4` **Change:** fixed IDs for the chronology lookups.
+* [x] `T1.4` **Change:** fixed IDs for the chronology lookups.
   * **Target:** `bugs/deploy/20220916_DDL_RESULTS_CHRONOLOGY_LOOKUPS.sql`, four inserts.
   * **Implementation:** add the ID column and value to each: `project_stage_id` 7, `project_type_id` 9, `method_id` 174, `project_id` 506. Leave the `on conflict ... do update` clauses as they are; they do not set the ID.
   * **Validation:** `V-1`, `V-5`.
@@ -115,26 +115,26 @@ Rule for every mapping: join or list the ID so that a missing entry gives a `NUL
 
 **Tasks:**
 
-* [ ] `T2.1` **Change:** fixed IDs for the aDNA accession link.
+* [x] `T2.1` **Change:** fixed IDs for the aDNA accession link.
   * **Target:** `adna/deploy/20260201_DML_ADNA_ACCESSION_LINK.sql`.
   * **Implementation:** write `sample_group_description_type_id` 81 in the description type insert. In the description insert, `left join` a `values` list of `(sample_group_id, sample_group_description_id)`: (13952, 9406), (13953, 9407), (13954, 9408), (13955, 9409), (13956, 9410), and select the ID from it.
   * **Validation:** `V-1`, `V-5`.
-* [ ] `T2.2` **Change:** fixed ecocode group and definition IDs.
+* [x] `T2.2` **Change:** fixed ecocode group and definition IDs.
   * **Target:** `archaeobotany/deploy/20200315_DML_ECOCODE_ADD_SYSTEM_4.sql`, the definition list and the two insert loops.
   * **Implementation:** insert `ecocode_group_id` from `v_group.local_ecocode_group_id`. Replace each definition's first value with its baseline ID below, and insert it as `ecocode_definition_id` from `v_definition.local_ecocode_definition_id`. Correct the header line that says the script has no hard-coded identities. By abbreviation: `6a` 159, `7a` 160, `4d` 161, `1b` 162, `5a` 163, `7b` 164, `9b` 165, `9c` 166, `1c` 167, `3c` 168, `8b` 169, `6` 170, `7e` 171, `6d` 172, `1e` 173, `2c` 174, `7d` 175, `4a` 176, `2b` 177, `2a` 178, `1d` 179, `7c` 180, `1a` 181, `1` 182, `3a` 183, `6c` 184, `8d` 185, `4b` 186, `5b` 187, `8c` 188, `9e` 189, `8a` 190, `6b` 191, `4c` 192, `1f` 193, `9d` 194, `3b` 195, `9a` 196, `1g` 197.
   * **Constraints:** `tbl_ecocodes` is not tracked and keeps its default; it must still receive the same definition ID per taxon list.
   * **Validation:** `V-1`, `V-5`, `V-8`.
-* [ ] `T2.3` **Change:** fixed property type IDs.
+* [x] `T2.3` **Change:** fixed property type IDs.
   * **Target:** `sead_model/deploy/20260212_DDL_PROPERTY_VALUE_TABLES.sql`, two inserts.
   * **Implementation:** write `property_type_group_id` 1 and `property_type_id` 1.
   * **Validation:** `V-1`, `V-5`.
-* [ ] `T2.4` **Change:** fixed submission task ID.
+* [x] `T2.4` **Change:** fixed submission task ID.
   * **Target:** `sead_model/deploy/20260830_DML_SUBMISSION_MODEL_MIGRATE.sql::fn_migrate_submission`, the `insert into tbl_submission_tasks`.
   * **Current → required:** `submission_task_id` from the default → copied from `source.dataset_submission_id`.
   * **Implementation:** uncomment `submission_task_id,` and `source.dataset_submission_id,`.
   * **Constraints:** do not change the guard in `fn_migrate_submissions()`. The copied ID comes from the sequence of `tbl_dataset_submissions`, which is not tracked. This is an exception to the proposal's rule; see Risks And Open Questions.
   * **Validation:** `V-1`, `V-3`.
-* [ ] `T2.5` **Change:** fixed qualifier symbol IDs.
+* [x] `T2.5` **Change:** fixed qualifier symbol IDs.
   * **Target:** `sead_model/deploy/20240924_DML_MEASURED_VALUES_LOOKUPS.sql`, the `tbl_value_qualifier_symbols` insert.
   * **Current → required:** `row_number() over (order by d."symbol")` → a literal `(qualifier_symbol_id, symbol)` list, `left join`ed on `symbol`; keep the join to `tbl_value_qualifiers` for `cardinal_qualifier_id`.
   * **Implementation:** 1 `<`, 2 `<=`, 3 `=`, 4 `>`, 5 `>=`, 6 `~`, 7 `~<=`, 8 `~>=`, 9 `±`, 10 `∼`, 11 `≃`, 12 `≈`, 13 `≈≤`, 14 `≐`, 15 `≠`, 16 `⪆`, 17 `at least`, 18 `at most`, 19 `≈ but ≠`, 20 `ca`, 21 `ca.`, 22 `close to`, 23 `efter`, 24 `equal to`, 25 `eventuellt`, 26 `före`, 27 `from`, 28 `from ca.`, 29 `högst`, 30 `less than`, 31 `lika med`, 32 `max`, 33 `mer än`, 34 `min`, 35 `mindre än`, 36 `minst`, 37 `more than`, 38 `nära`, 39 `not equal to`, 40 `plus/minus`, 41 `skiljt från`, 42 `to`, 43 `to ca.`.
@@ -153,16 +153,16 @@ Rule for every mapping: join or list the ID so that a missing entry gives a `NUL
 
 **Tasks:**
 
-* [ ] `T3.1` **Change:** write the two ID map files from the baseline database.
+* [x] `T3.1` **Change:** write the two ID map files from the baseline database.
   * **Target:** `bugs/deploy/20220916_DDL_RESULTS_CHRONOLOGY/dataset_ids.csv` `NEW` and `entity_ids.csv` `NEW`.
   * **Implementation:** connect as the deploy user with `default_transaction_read_only = on`. Write the rows ordered by dataset ID and analysis entity ID. `dataset_ids.csv` (`count_sheet_code,dataset_id`, 1,387 rows): `tbl_datasets` where `dataset_name like 'simpledate\_%'`, code = name without the prefix. `entity_ids.csv` (`physical_sample_id,analysis_entity_id,analysis_entity_age_id`, 6,808 rows): `bugs_import.results_chronology_import` rows with `analysis_entity_id` set, joined to `tbl_analysis_entity_ages` on `analysis_entity_id`.
   * **Validation:** `V-2`.
-* [ ] `T3.2` **Change:** move the import into the change with fixed IDs.
+* [x] `T3.2` **Change:** move the import into the change with fixed IDs.
   * **Target:** `bugs/deploy/20220916_DDL_RESULTS_CHRONOLOGY.sql`, the `do $$` block that calls the function.
   * **Implementation:** before the block, load the two map files into temporary tables with `\copy`, with paths relative to `bugs/` like the existing loads. Replace the call with the function's steps for this change request, in the same order (lines 85 to 251 of the utility file before `T3.3`): split `identifier`; find sample group and physical sample; mark rejected rows, including `Invalid age range`; call `sead_utility.sync_sequences('public')`; then insert datasets, dataset submissions, dataset contacts, analysis entities and ages, with count sheets in `count_sheet_code` order. Take `dataset_id`, `analysis_entity_id` and `analysis_entity_age_id` from them with `left join`. Keep the `update` statements that record `analysis_entity_id` and `dataset_id` in the staging table. End with `sead_utility.sync_sequences('public')`, as the function does.
   * **Constraints:** same values as the function writes. Keep the source CSV loads and corrections above the block unchanged and before the `identifier` split. Create a dataset for every count sheet, including those with no accepted rows. Insert dataset submissions in count sheet order, type 8 before type 3 for each dataset, and contacts in count sheet order, so that their sequence IDs stay the same. Leave out the `exception when others` handler, so that a missing or duplicate ID stops the deploy. The branch that updates an analysis entity already in the dataset is not needed: the datasets are new, and each accepted row has its own physical sample.
   * **Validation:** `V-3`, `V-4`, `V-5`, `V-8`.
-* [ ] `T3.3` **Change:** disable the function.
+* [x] `T3.3` **Change:** disable the function.
   * **Target:** `utility/deploy/20241112_DDL_RESULTS_CHRONOLOGY_IMPORT_UDF.sql`.
   * **Current → required:** the import body → `raise exception 'sead_utility.import_pending_results_chronologies is no longer valid and must be revised before it is used';`. Keep the signature, the staging table creation and the header, and add a header note with the date and #486.
   * **Validation:** `V-1`, `V-6`.
@@ -179,15 +179,15 @@ Rule for every mapping: join or list the ID so that a missing entry gives a `NUL
 
 **Tasks:**
 
-* [ ] `T4.1` **Change:** write the search script.
+* [x] `T4.1` **Change:** write the search script.
   * **Target:** `docs/proposals/FIXED_IDS_FOR_TRACKED_TABLES/scripts/find_unfixed_inserts.py` `NEW`.
   * **Implementation:** argument `--manifest FILE`; scan `*/deploy/**/*.{sql,sql.gz,sh,py,psql}` from the repository root, ignoring SQL comments. Report (a) `insert into` or `copy` on a manifest table whose column list lacks the primary key column; no column list means a full-row copy and passes; (b) `nextval`, `row_number(` or `max(<name>_id)` lines in any file that inserts into a manifest table. Exit 1 if anything is reported. Read files only. Run it on the unpatched files first: it must report the 16 inserts in 9 files and the `row_number()` in `20240924_DML_MEASURED_VALUES_LOOKUPS`. Save that output for the record.
   * **Validation:** `V-1`.
-* [ ] `T4.2` **Change:** get approval for the scratch database.
+* [x] `T4.2` **Change:** get approval for the scratch database.
   * **Target:** approvals table in `data/PHASE_2_VALIDATION.md` `NEW`.
   * **Implementation:** ask for `sead_staging_fixed_ids_phase2` on port 9033, the same server as the baseline, with `SELECT`s and `\copy ... to` as the deploy user, in read-only transactions (`default_transaction_read_only = on`). Ask for the same reads on `sead_staging_fixed_ids_baseline`, for `T3.1` and `V-8`. Stop if not approved.
   * **Validation:** `V-7`.
-* [ ] `T4.3` **Change:** build, export, compare and record.
+* [x] `T4.3` **Change:** build, export, compare and record.
   * **Target:** the approved database; `data/PHASE_2_VALIDATION.md` `NEW`.
   * **Implementation:** commit all edits first on a branch, so the build runs from a clean worktree. Push the branch with an upstream, because `bin/deploy-staging` runs `git pull`. Record `HEAD` before and after the build; if they differ, the build does not count. The user runs, from the repository root:
 
@@ -259,21 +259,21 @@ No check runs `fn_migrate_submission`, so `T2.4` is verified only by review, `V-
 
 | Area | Status | Dependencies | Notes |
 | --- | --- | --- | --- |
-| Area 1: Bugs lookups | Not started | None | |
-| Area 2: aDNA, archaeobotany, SEAD model | Not started | None | |
-| Area 3: Results chronology | Not started | Baseline database | `D-1` decided 2026-12-14: option A. |
-| Area 4: Checks and build | Not started | Areas 1 to 3, `T4.2` | Do `T4.1` before Areas 1 to 3. |
+| Area 1: Bugs lookups | Done | None | `T1.1` to `T1.4` pass `V-1` and `V-5` (2026-12-17). |
+| Area 2: aDNA, archaeobotany, SEAD model | Done | None | `T2.1` to `T2.5` pass their checks (2026-12-17). `T2.4` is checked by review, `V-1` and `V-3`; the build does not run it. |
+| Area 3: Results chronology | Done | Baseline database | `T3.1` to `T3.3` pass their checks (2026-12-17). `D-1` decided 2026-12-14: option A. |
+| Area 4: Checks and build | Done | Areas 1 to 3, `T4.2` | Built, exported and compared 2026-12-17 on `e2d8c59`: `V-1` to `V-8` pass. Record: [PHASE_2_VALIDATION.md](./data/PHASE_2_VALIDATION.md). |
 
 ## Definition Of Done
 
 * [x] `D-1` is decided, and the proposal, phase plan and `AGENTS.md` exception name the chronology change.
 * [x] Issue #486 names the chronology change.
-* [ ] `PH2-AC-1` to `PH2-AC-5` have the evidence in the coverage table.
-* [ ] `V-1` to `V-8` pass and their results are in the record.
-* [ ] No ID default, plan file, `bin/` script or baseline file changed.
-* [ ] No CSV export is committed.
-* [ ] The phase plan progress for Phase 2 is updated.
-* [ ] Deviations are recorded.
+* [x] `PH2-AC-1` to `PH2-AC-5` have the evidence in the coverage table.
+* [x] `V-1` to `V-8` pass and their results are in the record.
+* [x] No ID default, plan file, `bin/` script or baseline file changed. (Checked on commit `e2d8c59`.)
+* [x] No CSV export is committed. (The two map files `dataset_ids.csv` and `entity_ids.csv` are deliverables, not exports.)
+* [x] The phase plan progress for Phase 2 is updated.
+* [x] Deviations are recorded (two, in the record).
 
 ## Risks And Open Questions
 

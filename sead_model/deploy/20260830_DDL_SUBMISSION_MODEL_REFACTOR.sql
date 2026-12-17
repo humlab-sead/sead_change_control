@@ -52,7 +52,7 @@ begin
         );
 
         create table tbl_submissions (
-            submission_id serial primary key,
+            submission_id integer primary key,
             submission_state_id integer null references tbl_submission_states(submission_state_id) on update cascade,
             biblio_id integer references tbl_biblio(biblio_id) on update cascade,
             upload_date date,
@@ -75,7 +75,7 @@ begin
         );
 
         create table tbl_submission_tasks (
-            submission_task_id serial primary key,
+            submission_task_id integer primary key,
             submission_task_type_id integer not null references tbl_submission_task_types(submission_task_type_id) on update cascade,
             contact_id integer not null references tbl_contacts(contact_id) on update cascade,
             submission_id integer not null references tbl_submissions(submission_id) on update cascade,

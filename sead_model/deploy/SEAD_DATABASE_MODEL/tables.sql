@@ -1,5 +1,5 @@
 CREATE TABLE "public"."tbl_abundance_elements" (
-  "abundance_element_id" serial primary key,
+  "abundance_element_id" integer primary key,
   "record_type_id" int4,
   "element_name" varchar(100) COLLATE "pg_catalog"."default" NOT NULL,
   "element_description" text COLLATE "pg_catalog"."default",
@@ -26,7 +26,7 @@ CREATE TABLE "public"."tbl_abundances" (
   "date_updated" timestamp with time zone DEFAULT now()
 );
 CREATE TABLE "public"."tbl_activity_types" (
-  "activity_type_id" serial primary key,
+  "activity_type_id" integer primary key,
   "activity_type" varchar(50) unique  COLLATE "pg_catalog"."default" DEFAULT NULL::character varying,
   "description" text COLLATE "pg_catalog"."default",
   "date_updated" timestamp with time zone DEFAULT now()
@@ -59,7 +59,7 @@ CREATE TABLE "public"."tbl_aggregate_samples" (
   "date_updated" timestamp with time zone DEFAULT now()
 );
 CREATE TABLE "public"."tbl_alt_ref_types" (
-  "alt_ref_type_id" serial primary key,
+  "alt_ref_type_id" integer primary key,
   "alt_ref_type" varchar(50) unique COLLATE "pg_catalog"."default" NOT NULL,
   "date_updated" timestamp with time zone DEFAULT now(),
   "description" text COLLATE "pg_catalog"."default"
@@ -71,7 +71,7 @@ CREATE TABLE "public"."tbl_analysis_entities" (
   "date_updated" timestamp with time zone DEFAULT now()
 );
 CREATE TABLE "public"."tbl_analysis_entity_ages" (
-  "analysis_entity_age_id" serial primary key,
+  "analysis_entity_age_id" integer primary key,
   "age" numeric(20, 5),
   "age_older" numeric(20, 5),
   "age_younger" numeric(20, 5),
@@ -102,7 +102,7 @@ CREATE TABLE "public"."tbl_analysis_entity_prep_methods" (
   "date_updated" timestamp with time zone DEFAULT now()
 );
 CREATE TABLE "public"."tbl_biblio" (
-  "biblio_id" serial primary key,
+  "biblio_id" integer primary key,
   "author" varchar COLLATE "pg_catalog"."default",
   "biblio_keyword_id" int4,
   "bugs_author" varchar(255) COLLATE "pg_catalog"."default" DEFAULT NULL::character varying,
@@ -167,7 +167,7 @@ CREATE TABLE "public"."tbl_chron_controls" (
   "notes" text COLLATE "pg_catalog"."default"
 );
 CREATE TABLE "public"."tbl_chronologies" (
-  "chronology_id" serial primary key,
+  "chronology_id" integer primary key,
   "age_model" text COLLATE "pg_catalog"."default",
   "relative_age_type_id" int4,
   "chronology_name" text unique COLLATE "pg_catalog"."default",
@@ -189,20 +189,20 @@ CREATE TABLE "public"."tbl_collections_or_journals" (
   "volume_editor" varchar COLLATE "pg_catalog"."default"
 );
 CREATE TABLE "public"."tbl_colours" (
-  "colour_id" serial primary key,
+  "colour_id" integer primary key,
   "colour_name" varchar(30) unique COLLATE "pg_catalog"."default" NOT NULL,
   "date_updated" timestamp with time zone DEFAULT now(),
   "method_id" int4 NOT NULL,
   "rgb" int4
 );
 CREATE TABLE "public"."tbl_contact_types" (
-  "contact_type_id" serial primary key,
+  "contact_type_id" integer primary key,
   "contact_type_name" varchar(150) COLLATE "pg_catalog"."default" NOT NULL,
   "date_updated" timestamp with time zone DEFAULT now(),
   "description" text COLLATE "pg_catalog"."default"
 );
 CREATE TABLE "public"."tbl_contacts" (
-  "contact_id" serial primary key,
+  "contact_id" integer primary key,
   "address_1" varchar(255) COLLATE "pg_catalog"."default",
   "address_2" varchar(255) COLLATE "pg_catalog"."default",
   "location_id" int4,
@@ -214,7 +214,7 @@ CREATE TABLE "public"."tbl_contacts" (
   "date_updated" timestamp with time zone DEFAULT now()
 );
 CREATE TABLE "public"."tbl_coordinate_method_dimensions" (
-  "coordinate_method_dimension_id" serial primary key,
+  "coordinate_method_dimension_id" integer primary key,
   "dimension_id" int4 NOT NULL,
   "method_id" int4 NOT NULL,
   "limit_upper" numeric(18, 10),
@@ -222,13 +222,13 @@ CREATE TABLE "public"."tbl_coordinate_method_dimensions" (
   "date_updated" timestamp with time zone DEFAULT now()
 );
 CREATE TABLE "public"."tbl_data_type_groups" (
-  "data_type_group_id" serial primary key,
+  "data_type_group_id" integer primary key,
   "data_type_group_name" varchar(25) unique COLLATE "pg_catalog"."default",
   "date_updated" timestamp with time zone DEFAULT now(),
   "description" text COLLATE "pg_catalog"."default"
 );
 CREATE TABLE "public"."tbl_data_types" (
-  "data_type_id" serial primary key,
+  "data_type_id" integer primary key,
   "data_type_group_id" int4 NOT NULL,
   "data_type_name" varchar(25) unique COLLATE "pg_catalog"."default" DEFAULT NULL::character varying,
   "date_updated" timestamp with time zone DEFAULT now(),
@@ -242,7 +242,7 @@ CREATE TABLE "public"."tbl_dataset_contacts" (
   "date_updated" timestamp with time zone DEFAULT now()
 );
 CREATE TABLE "public"."tbl_dataset_masters" (
-  "master_set_id" serial primary key,
+  "master_set_id" integer primary key,
   "contact_id" int4,
   "biblio_id" int4,
   "master_name" varchar(100) unique COLLATE "pg_catalog"."default",
@@ -251,7 +251,7 @@ CREATE TABLE "public"."tbl_dataset_masters" (
   "date_updated" timestamp with time zone DEFAULT now()
 );
 CREATE TABLE "public"."tbl_dataset_submission_types" (
-  "submission_type_id" serial primary key,
+  "submission_type_id" integer primary key,
   "submission_type" varchar(60) COLLATE "pg_catalog"."default" NOT NULL,
   "description" text COLLATE "pg_catalog"."default",
   "date_updated" timestamp with time zone DEFAULT now()
@@ -266,7 +266,7 @@ CREATE TABLE "public"."tbl_dataset_submissions" (
   "date_updated" timestamp with time zone DEFAULT now()
 );
 CREATE TABLE "public"."tbl_datasets" (
-  "dataset_id" serial primary key,
+  "dataset_id" integer primary key,
   "master_set_id" int4,
   "data_type_id" int4 NOT NULL,
   "method_id" int4,
@@ -277,7 +277,7 @@ CREATE TABLE "public"."tbl_datasets" (
   "date_updated" timestamp with time zone DEFAULT now()
 );
 CREATE TABLE "public"."tbl_dating_labs" (
-  "dating_lab_id" serial primary key,
+  "dating_lab_id" integer primary key,
   "contact_id" int4,
   "international_lab_id" varchar(10) COLLATE "pg_catalog"."default" NOT NULL,
   "lab_name" varchar(100) COLLATE "pg_catalog"."default" DEFAULT NULL::character varying,
@@ -285,7 +285,7 @@ CREATE TABLE "public"."tbl_dating_labs" (
   "date_updated" timestamp with time zone DEFAULT now()
 );
 CREATE TABLE "public"."tbl_dating_material" (
-  "dating_material_id" serial primary key,
+  "dating_material_id" integer primary key,
   "geochron_id" int4 NOT NULL,
   "taxon_id" int4,
   "material_dated" varchar COLLATE "pg_catalog"."default",
@@ -294,13 +294,13 @@ CREATE TABLE "public"."tbl_dating_material" (
   "date_updated" timestamp with time zone DEFAULT now()
 );
 CREATE TABLE "public"."tbl_dating_uncertainty" (
-  "dating_uncertainty_id" serial primary key,
+  "dating_uncertainty_id" integer primary key,
   "date_updated" timestamp with time zone DEFAULT now(),
   "description" text COLLATE "pg_catalog"."default",
   "uncertainty" varchar unique COLLATE "pg_catalog"."default"
 );
 CREATE TABLE "public"."tbl_dendro_lookup" (
-    "dendro_lookup_id" serial primary key,
+    "dendro_lookup_id" integer primary key,
     "method_id" int4,
     "name" varchar collate "pg_catalog"."default" not null,
     "description" text collate "pg_catalog"."default",
@@ -314,7 +314,7 @@ CREATE TABLE "public"."tbl_dendro" (
     "dendro_lookup_id" integer not null
 );
 CREATE TABLE "public"."tbl_age_types" (
-    "age_type_id" serial primary key,
+    "age_type_id" integer primary key,
     "age_type" character varying(150) not null,
     "description" text,
     "date_updated" timestamp with time zone default now()
@@ -347,7 +347,7 @@ CREATE TABLE "public"."tbl_dendro_date_notes"
     "date_updated" timestamp with time zone default now()
 );
 CREATE TABLE "public"."tbl_dimensions" (
-  "dimension_id" serial primary key,
+  "dimension_id" integer primary key,
   "date_updated" timestamp with time zone DEFAULT now(),
   "dimension_abbrev" varchar(40) COLLATE "pg_catalog"."default",
   "dimension_description" text COLLATE "pg_catalog"."default",
@@ -356,7 +356,7 @@ CREATE TABLE "public"."tbl_dimensions" (
   "method_group_id" int4
 );
 CREATE TABLE "public"."tbl_ecocode_definitions" (
-  "ecocode_definition_id" serial primary key,
+  "ecocode_definition_id" integer primary key,
   "abbreviation" varchar(10) COLLATE "pg_catalog"."default" DEFAULT NULL::character varying,
   "date_updated" timestamp with time zone DEFAULT now(),
   "definition" text COLLATE "pg_catalog"."default",
@@ -366,7 +366,7 @@ CREATE TABLE "public"."tbl_ecocode_definitions" (
   "sort_order" int2 DEFAULT 0
 );
 CREATE TABLE "public"."tbl_ecocode_groups" (
-  "ecocode_group_id" serial primary key,
+  "ecocode_group_id" integer primary key,
   "date_updated" timestamp with time zone DEFAULT now(),
   "definition" text COLLATE "pg_catalog"."default" DEFAULT NULL::character varying,
   "ecocode_system_id" int4 DEFAULT 0,
@@ -374,7 +374,7 @@ CREATE TABLE "public"."tbl_ecocode_groups" (
   "abbreviation" varchar(255) COLLATE "pg_catalog"."default"
 );
 CREATE TABLE "public"."tbl_ecocode_systems" (
-  "ecocode_system_id" serial primary key,
+  "ecocode_system_id" integer primary key,
   "biblio_id" int4,
   "date_updated" timestamp with time zone DEFAULT now(),
   "definition" text COLLATE "pg_catalog"."default" DEFAULT NULL::character varying,
@@ -388,13 +388,13 @@ CREATE TABLE "public"."tbl_ecocodes" (
   "taxon_id" int4 DEFAULT 0
 );
 CREATE TABLE "public"."tbl_feature_types" (
-  "feature_type_id" serial primary key,
+  "feature_type_id" integer primary key,
   "feature_type_name" varchar(128) COLLATE "pg_catalog"."default",
   "feature_type_description" text COLLATE "pg_catalog"."default",
   "date_updated" timestamp with time zone DEFAULT now()
 );
 CREATE TABLE "public"."tbl_features" (
-  "feature_id" serial primary key,
+  "feature_id" integer primary key,
   "feature_type_id" int4 NOT NULL,
   "feature_name" varchar COLLATE "pg_catalog"."default",
   "feature_description" text COLLATE "pg_catalog"."default",
@@ -420,14 +420,14 @@ CREATE TABLE "public"."tbl_geochronology" (
   "dating_uncertainty_id" int4
 );
 CREATE TABLE "public"."tbl_horizons" (
-  "horizon_id" serial primary key,
+  "horizon_id" integer primary key,
   "date_updated" timestamp with time zone DEFAULT now(),
   "description" text COLLATE "pg_catalog"."default",
   "horizon_name" varchar(15) COLLATE "pg_catalog"."default" NOT NULL,
   "method_id" int4 NOT NULL
 );
 CREATE TABLE "public"."tbl_identification_levels" (
-  "identification_level_id" serial primary key,
+  "identification_level_id" integer primary key,
   "identification_level_abbrev" varchar(50)  COLLATE "pg_catalog"."default" DEFAULT NULL::character varying,
   "identification_level_name" varchar(50)  unique COLLATE "pg_catalog"."default" DEFAULT NULL::character varying,
   "notes" text COLLATE "pg_catalog"."default",
@@ -452,7 +452,7 @@ CREATE TABLE "public"."tbl_keywords" (
   "keyword" varchar COLLATE "pg_catalog"."default"
 );
 CREATE TABLE "public"."tbl_languages" (
-  "language_id" serial primary key,
+  "language_id" integer primary key,
   "date_updated" timestamp with time zone DEFAULT now(),
   "language_name_english" varchar(100) COLLATE "pg_catalog"."default" DEFAULT NULL::character varying,
   "language_name_native" varchar(100) COLLATE "pg_catalog"."default" DEFAULT NULL::character varying
@@ -467,13 +467,13 @@ CREATE TABLE "public"."tbl_lithology" (
   "sample_group_id" int4 NOT NULL
 );
 CREATE TABLE "public"."tbl_location_types" (
-  "location_type_id" serial primary key,
+  "location_type_id" integer primary key,
   "date_updated" timestamp with time zone DEFAULT now(),
   "description" text COLLATE "pg_catalog"."default",
   "location_type" varchar(40) unique COLLATE "pg_catalog"."default"
 );
 CREATE TABLE "public"."tbl_locations" (
-  "location_id" serial primary key,
+  "location_id" integer primary key,
   "location_name" varchar(255) COLLATE "pg_catalog"."default" NOT NULL,
   "location_type_id" int4 NOT NULL,
   "default_lat_dd" numeric(18, 10),
@@ -522,13 +522,13 @@ CREATE TABLE "public"."tbl_measured_values" (
   "measured_value" numeric(20, 10) NOT NULL
 );
 CREATE TABLE "public"."tbl_method_groups" (
-  "method_group_id" serial primary key,
+  "method_group_id" integer primary key,
   "date_updated" timestamp with time zone DEFAULT now(),
   "description" text COLLATE "pg_catalog"."default" NOT NULL,
   "group_name" varchar(100) unique COLLATE "pg_catalog"."default" NOT NULL
 );
 CREATE TABLE "public"."tbl_methods" (
-  "method_id" serial primary key,
+  "method_id" integer primary key,
   "biblio_id" int4,
   "date_updated" timestamp with time zone DEFAULT now(),
   "description" text COLLATE "pg_catalog"."default" NOT NULL,
@@ -539,7 +539,7 @@ CREATE TABLE "public"."tbl_methods" (
   "unit_id" int4
 );
 CREATE TABLE "public"."tbl_modification_types" (
-  "modification_type_id" serial primary key,
+  "modification_type_id" integer primary key,
   "modification_type_name" varchar(128) unique COLLATE "pg_catalog"."default",
   "modification_type_description" text COLLATE "pg_catalog"."default",
   "date_updated" timestamp with time zone DEFAULT now()
@@ -551,7 +551,7 @@ CREATE TABLE "public"."tbl_physical_sample_features" (
   "physical_sample_id" int4 NOT NULL
 );
 CREATE TABLE "public"."tbl_physical_samples" (
-  "physical_sample_id" serial primary key,
+  "physical_sample_id" integer primary key,
   "sample_group_id" int4 NOT NULL DEFAULT 0,
   "alt_ref_type_id" int4,
   "sample_type_id" int4 NOT NULL,
@@ -560,19 +560,19 @@ CREATE TABLE "public"."tbl_physical_samples" (
   "date_sampled" varchar COLLATE "pg_catalog"."default"
 );
 CREATE TABLE "public"."tbl_project_stages" (
-  "project_stage_id" serial primary key,
+  "project_stage_id" integer primary key,
   "stage_name" varchar unique COLLATE "pg_catalog"."default",
   "description" text COLLATE "pg_catalog"."default",
   "date_updated" timestamp with time zone DEFAULT now()
 );
 CREATE TABLE "public"."tbl_project_types" (
-  "project_type_id" serial primary key,
+  "project_type_id" integer primary key,
   "project_type_name" varchar unique COLLATE "pg_catalog"."default",
   "description" text COLLATE "pg_catalog"."default",
   "date_updated" timestamp with time zone DEFAULT now()
 );
 CREATE TABLE "public"."tbl_projects" (
-  "project_id" serial primary key,
+  "project_id" integer primary key,
   "project_type_id" int4,
   "project_stage_id" int4,
   "project_name" varchar(150) COLLATE "pg_catalog"."default",
@@ -605,14 +605,14 @@ CREATE TABLE "public"."tbl_rdb" (
   "date_updated" timestamp with time zone DEFAULT now()
 );
 CREATE TABLE "public"."tbl_rdb_codes" (
-  "rdb_code_id" serial primary key,
+  "rdb_code_id" integer primary key,
   "date_updated" timestamp with time zone DEFAULT now(),
   "rdb_category" varchar(4) COLLATE "pg_catalog"."default" DEFAULT NULL::character varying,
   "rdb_definition" varchar(200) COLLATE "pg_catalog"."default" DEFAULT NULL::character varying,
   "rdb_system_id" int4 DEFAULT 0
 );
 CREATE TABLE "public"."tbl_rdb_systems" (
-  "rdb_system_id" serial primary key,
+  "rdb_system_id" integer primary key,
   "biblio_id" int4 NOT NULL,
   "location_id" int4 NOT NULL,
   "rdb_first_published" int2,
@@ -622,7 +622,7 @@ CREATE TABLE "public"."tbl_rdb_systems" (
   "date_updated" timestamp with time zone DEFAULT now()
 );
 CREATE TABLE "public"."tbl_record_types" (
-  "record_type_id" serial primary key,
+  "record_type_id" integer primary key,
   "record_type_name" varchar(50) unique COLLATE "pg_catalog"."default" DEFAULT NULL::character varying,
   "record_type_description" text COLLATE "pg_catalog"."default",
   "date_updated" timestamp with time zone DEFAULT now()
@@ -634,13 +634,13 @@ CREATE TABLE "public"."tbl_relative_age_refs" (
   "relative_age_id" int4 NOT NULL
 );
 CREATE TABLE "public"."tbl_relative_age_types" (
-  "relative_age_type_id" serial primary key,
+  "relative_age_type_id" integer primary key,
   "age_type" varchar unique COLLATE "pg_catalog"."default",
   "description" text COLLATE "pg_catalog"."default",
   "date_updated" timestamp with time zone DEFAULT now()
 );
 CREATE TABLE "public"."tbl_relative_ages" (
-  "relative_age_id" serial primary key,
+  "relative_age_id" integer primary key,
   "relative_age_type_id" int4,
   "relative_age_name" varchar(50) COLLATE "pg_catalog"."default",
   "description" text COLLATE "pg_catalog"."default",
@@ -690,7 +690,7 @@ CREATE TABLE "public"."tbl_sample_description_sample_group_contexts" (
   "date_updated" timestamp with time zone DEFAULT now()
 );
 CREATE TABLE "public"."tbl_sample_description_types" (
-  "sample_description_type_id" serial primary key,
+  "sample_description_type_id" integer primary key,
   "type_name" varchar(255) unique COLLATE "pg_catalog"."default",
   "type_description" text COLLATE "pg_catalog"."default",
   "date_updated" timestamp with time zone DEFAULT now()
@@ -725,13 +725,13 @@ CREATE TABLE "public"."tbl_sample_group_description_type_sampling_contexts" (
   "date_updated" timestamp with time zone DEFAULT now()
 );
 CREATE TABLE "public"."tbl_sample_group_description_types" (
-  "sample_group_description_type_id" serial primary key,
+  "sample_group_description_type_id" integer primary key,
   "type_name" varchar(255) unique COLLATE "pg_catalog"."default",
   "type_description" varchar COLLATE "pg_catalog"."default",
   "date_updated" timestamp with time zone DEFAULT now()
 );
 CREATE TABLE "public"."tbl_sample_group_descriptions" (
-  "sample_group_description_id" serial primary key,
+  "sample_group_description_id" integer primary key,
   "group_description" varchar COLLATE "pg_catalog"."default",
   "sample_group_description_type_id" int4 NOT NULL,
   "date_updated" timestamp with time zone DEFAULT now(),
@@ -766,14 +766,14 @@ CREATE TABLE "public"."tbl_sample_group_references" (
   "sample_group_id" int4 DEFAULT 0
 );
 CREATE TABLE "public"."tbl_sample_group_sampling_contexts" (
-  "sampling_context_id" serial primary key,
+  "sampling_context_id" integer primary key,
   "sampling_context" varchar(40) COLLATE "pg_catalog"."default" NOT NULL,
   "description" text COLLATE "pg_catalog"."default",
   "sort_order" int2 NOT NULL DEFAULT 0,
   "date_updated" timestamp with time zone DEFAULT now()
 );
 CREATE TABLE "public"."tbl_sample_groups" (
-  "sample_group_id" serial primary key,
+  "sample_group_id" integer primary key,
   "site_id" int4 DEFAULT 0,
   "sampling_context_id" int4,
   "method_id" int4 NOT NULL,
@@ -803,7 +803,7 @@ CREATE TABLE "public"."tbl_sample_location_type_sampling_contexts" (
   "date_updated" timestamp with time zone DEFAULT now()
 );
 CREATE TABLE "public"."tbl_sample_location_types" (
-  "sample_location_type_id" serial primary key,
+  "sample_location_type_id" integer primary key,
   "location_type" varchar(255) unique COLLATE "pg_catalog"."default",
   "location_type_description" text COLLATE "pg_catalog"."default",
   "date_updated" timestamp with time zone DEFAULT now()
@@ -823,19 +823,19 @@ CREATE TABLE "public"."tbl_sample_notes" (
   "date_updated" timestamp with time zone DEFAULT now()
 );
 CREATE TABLE "public"."tbl_sample_types" (
-  "sample_type_id" serial primary key,
+  "sample_type_id" integer primary key,
   "type_name" varchar(40) unique  COLLATE "pg_catalog"."default" NOT NULL,
   "description" text COLLATE "pg_catalog"."default",
   "date_updated" timestamp with time zone DEFAULT now()
 );
 CREATE TABLE "public"."tbl_season_types" (
-  "season_type_id" serial primary key,
+  "season_type_id" integer primary key,
   "date_updated" timestamp with time zone DEFAULT now(),
   "description" text COLLATE "pg_catalog"."default",
   "season_type" varchar(30) unique COLLATE "pg_catalog"."default"
 );
 CREATE TABLE "public"."tbl_seasons" (
-  "season_id" serial primary key,
+  "season_id" integer primary key,
   "date_updated" timestamp with time zone DEFAULT now(),
   "season_name" varchar(20) unique COLLATE "pg_catalog"."default" DEFAULT NULL::character varying,
   "season_type" varchar(30) COLLATE "pg_catalog"."default" DEFAULT NULL::character varying,
@@ -868,7 +868,7 @@ CREATE TABLE "public"."tbl_site_natgridrefs" (
   "date_updated" timestamp with time zone DEFAULT now()
 );
 CREATE TABLE "public"."tbl_site_other_records" (
-  "site_other_records_id" serial primary key,
+  "site_other_records_id" integer primary key,
   "site_id" int4,
   "biblio_id" int4,
   "record_type_id" int4,
@@ -892,7 +892,7 @@ CREATE TABLE "public"."tbl_site_references" (
   "date_updated" timestamp with time zone DEFAULT now()
 );
 CREATE TABLE "public"."tbl_sites" (
-  "site_id" serial primary key,
+  "site_id" integer primary key,
   "altitude" numeric(18, 10),
   "latitude_dd" numeric(18, 10),
   "longitude_dd" numeric(18, 10),
@@ -904,7 +904,7 @@ CREATE TABLE "public"."tbl_sites" (
   "date_updated" timestamp with time zone DEFAULT now()
 );
 CREATE TABLE "public"."tbl_species_association_types" (
-  "association_type_id" serial primary key,
+  "association_type_id" integer primary key,
   "association_type_name" varchar(255) unique COLLATE "pg_catalog"."default",
   "association_description" text COLLATE "pg_catalog"."default",
   "date_updated" timestamp with time zone DEFAULT now()
@@ -971,31 +971,31 @@ CREATE TABLE "public"."tbl_taxa_synonyms" (
   "reference_type" varchar COLLATE "pg_catalog"."default"
 );
 CREATE TABLE "public"."tbl_taxa_tree_authors" (
-  "author_id" serial primary key,
+  "author_id" integer primary key,
   "author_name" varchar(100) COLLATE "pg_catalog"."default" DEFAULT NULL::character varying,
   "date_updated" timestamp with time zone DEFAULT now()
 );
 CREATE TABLE "public"."tbl_taxa_tree_families" (
-  "family_id" serial primary key,
+  "family_id" integer primary key,
   "date_updated" timestamp with time zone DEFAULT now(),
   "family_name" varchar(100) COLLATE "pg_catalog"."default" DEFAULT NULL::character varying,
   "order_id" int4 NOT NULL
 );
 CREATE TABLE "public"."tbl_taxa_tree_genera" (
-  "genus_id" serial primary key,
+  "genus_id" integer primary key,
   "date_updated" timestamp with time zone DEFAULT now(),
   "family_id" int4,
   "genus_name" varchar(100) COLLATE "pg_catalog"."default" DEFAULT NULL::character varying
 );
 CREATE TABLE "public"."tbl_taxa_tree_master" (
-  "taxon_id" serial primary key,
+  "taxon_id" integer primary key,
   "author_id" int4,
   "date_updated" timestamp with time zone DEFAULT now(),
   "genus_id" int4,
   "species" varchar(255) COLLATE "pg_catalog"."default" DEFAULT NULL::character varying
 );
 CREATE TABLE "public"."tbl_taxa_tree_orders" (
-  "order_id" serial primary key,
+  "order_id" integer primary key,
   "date_updated" timestamp with time zone DEFAULT now(),
   "order_name" varchar(50) COLLATE "pg_catalog"."default" DEFAULT NULL::character varying,
   "record_type_id" int4,
@@ -1015,7 +1015,7 @@ CREATE TABLE "public"."tbl_taxonomic_order_biblio" (
   "taxonomic_order_system_id" int4 DEFAULT 0
 );
 CREATE TABLE "public"."tbl_taxonomic_order_systems" (
-  "taxonomic_order_system_id" serial primary key,
+  "taxonomic_order_system_id" integer primary key,
   "date_updated" timestamp with time zone DEFAULT now(),
   "system_description" text COLLATE "pg_catalog"."default",
   "system_name" varchar(50) COLLATE "pg_catalog"."default" DEFAULT NULL::character varying
@@ -1075,7 +1075,7 @@ CREATE TABLE "public"."tbl_text_identification_keys" (
   "taxon_id" int4 NOT NULL
 );
 CREATE TABLE "public"."tbl_units" (
-  "unit_id" serial primary key,
+  "unit_id" integer primary key,
   "date_updated" timestamp with time zone DEFAULT now(),
   "description" text COLLATE "pg_catalog"."default",
   "unit_abbrev" varchar(15) unique COLLATE "pg_catalog"."default",

@@ -22,7 +22,7 @@ begin
         end if;
 
         create table tbl_site_type_groups (
-            "site_type_group_id"        serial primary key,
+            "site_type_group_id"        integer primary key,
             "site_type_group_abbrev"    varchar(40) not null unique,     -- e.g. 'aue', 'siedl'
             "site_type_group"           varchar(255) not null,           -- alluvium / flood plain
             "description"               text not null default(''),
@@ -31,7 +31,7 @@ begin
         );
 
         create table tbl_site_types (
-            "site_type_id"         serial primary key,
+            "site_type_id"         integer primary key,
             "site_type_group_id"   integer not null references tbl_site_type_groups(site_type_group_id) on update cascade on delete restrict,
             "site_type_abbrev"     varchar(40) not null unique,  -- e.g. 'siedl', 'meer', 'villa'
             "site_type"            varchar(256) not null unique,  -- name e.g. 'open settlement'

@@ -32,7 +32,7 @@ Not covered: everything in the proposal's Non-Goals, including UUID columns, tab
 - Several deploy files call `setval`, `sync_sequences` or `set_as_serial` (for example lookups in `ceramics`, `dendrochronology`, `isotope`, `mal` and `general`). Which of these touch tracked tables has not been checked.
 - `bin/deploy-staging` supports `--create-database --source-type empty --deploy-to-tag`, the build the proposal uses.
 - On 2026-12-10, `dendrochronology:20241213_DML_SUBMISSION_LUND_LIVING_TREES_COMMIT` was moved before `@2026.10`. The baseline must include that plan change.
-- The manifest and baseline record from Phase 1 are in [data/](./data/PHASE_1_BASELINE.md). No release note for this work exists yet.
+- The manifest and baseline record from Phase 1 are in [data/](./data/PHASE_1_BASELINE.md). The release note for this work is in [docs/RELEASE-NOTES.md](../../RELEASE-NOTES.md), under "Fixed IDs for tracked tables".
 - Assumption: the manifest and the baseline record go in a `data/` folder beside this plan, as in [REALIGN_BUGS_SITE_IDS](../REALIGN_BUGS_SITE_IDS/data/), and the release note goes in [docs/RELEASE-NOTES.md](../../RELEASE-NOTES.md). The Phase 1 task plan confirms these locations.
 
 ## Phase Plan
@@ -87,6 +87,8 @@ Ready for a task plan.
 
 ### Phase 2: Fixed IDs In Inserts
 
+**Status:** done on 2026-12-17, built and checked on commit `e2d8c59` (branch `fix/fixed-ids-phase-2-inserts`, not yet merged into `dev`). See the [Phase 2 record](./data/PHASE_2_VALIDATION.md).
+
 **Goal**
 
 Make every insert into a tracked table write its ID, with the values from the baseline, while the defaults are still in place.
@@ -136,6 +138,8 @@ Ready for a task plan.
 
 ### Phase 3: Remove ID Defaults From Tracked Tables
 
+**Status:** done on 2026-12-17, built and checked on commit `acc9182` (branch `fix/fixed-ids-phase-2-inserts`, not yet merged into `dev`). See the [Phase 3 record](./data/PHASE_3_VALIDATION.md).
+
 **Goal**
 
 Declare every tracked ID column as `integer` with no default where its table is created, so that a build fails if any change still relies on a default.
@@ -181,6 +185,8 @@ Declare every tracked ID column as `integer` with no default where its table is 
 Ready for a task plan.
 
 ### Phase 4: Final Acceptance And Release Note
+
+**Status:** done on 2026-12-17, built and checked on commit `f9bdbf6` (branch `fix/fixed-ids-phase-2-inserts`, not yet merged into `dev`). See the [Phase 4 record](./data/PHASE_4_VALIDATION.md) and the release note in [docs/RELEASE-NOTES.md](../../RELEASE-NOTES.md).
 
 **Goal**
 

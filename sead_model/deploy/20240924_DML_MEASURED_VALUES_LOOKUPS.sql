@@ -106,10 +106,14 @@ begin
 			join tbl_value_qualifiers on 
 			  "symbol" = "cardinal_symbol"		
 		) insert into tbl_value_qualifier_symbols ("qualifier_symbol_id", "symbol", "cardinal_qualifier_id")
-            select row_number() over (order by d."symbol"), d."symbol", q."qualifier_id"
+            select fixed."qualifier_symbol_id", d."symbol", q."qualifier_id"
 			from new_data_unested d
 			join tbl_value_qualifiers q
 			  on d."cardinal_symbol" = q."symbol"
+			left join (values
+			    (1, '<'), (2, '<='), (3, '='), (4, '>'), (5, '>='), (6, '~'), (7, '~<='), (8, '~>='), (9, '±'), (10, '∼'), (11, '≃'), (12, '≈'), (13, '≈≤'), (14, '≐'), (15, '≠'), (16, '⪆'), (17, 'at least'), (18, 'at most'), (19, '≈ but ≠'), (20, 'ca'), (21, 'ca.'), (22, 'close to'), (23, 'efter'), (24, 'equal to'), (25, 'eventuellt'), (26, 'före'), (27, 'from'), (28, 'from ca.'), (29, 'högst'), (30, 'less than'), (31, 'lika med'), (32, 'max'), (33, 'mer än'), (34, 'min'), (35, 'mindre än'), (36, 'minst'), (37, 'more than'), (38, 'nära'), (39, 'not equal to'), (40, 'plus/minus'), (41, 'skiljt från'), (42, 'to'), (43, 'to ca.')
+			) as fixed("qualifier_symbol_id", "symbol")
+			  on fixed."symbol" = d."symbol"
 			;
 
 end $$;

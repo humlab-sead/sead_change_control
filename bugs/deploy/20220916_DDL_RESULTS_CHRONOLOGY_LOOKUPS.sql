@@ -19,20 +19,20 @@ declare
     v_project_type_id integer;
 begin
 
-    insert into tbl_project_stages("stage_name", "description")
-        values ('Unclassified', 'Project stage irrelevant for this type of project')
+    insert into tbl_project_stages("project_stage_id", "stage_name", "description")
+        values (7, 'Unclassified', 'Project stage irrelevant for this type of project')
             on conflict (stage_name) do update
                 set "description" = excluded."description" 
                     returning "project_stage_id" into v_project_stage_id;
 
-	insert into tbl_project_types("project_type_name", "description")
-        values ('Infrastructure', 'A project for the development of research infrastructure (e.g. database or data development)')
+	insert into tbl_project_types("project_type_id", "project_type_name", "description")
+        values (9, 'Infrastructure', 'A project for the development of research infrastructure (e.g. database or data development)')
             on conflict (project_type_name) do update
                 set "description" = excluded."description"
                     returning "project_type_id" into v_project_type_id;
 
-    insert into tbl_methods("method_group_id", "method_name", "method_abbrev_or_alt_name", "description", "record_type_id", "unit_id", "biblio_id")
-        values (21, 'Composite chronology', 'Composite chronology', 'Chronology derived from a combination of dates using various methods.', 19, 8, null)
+    insert into tbl_methods("method_id", "method_group_id", "method_name", "method_abbrev_or_alt_name", "description", "record_type_id", "unit_id", "biblio_id")
+        values (174, 21, 'Composite chronology', 'Composite chronology', 'Chronology derived from a combination of dates using various methods.', 19, 8, null)
             on conflict ("method_abbrev_or_alt_name") do update
                 set "method_group_id" = excluded."method_group_id",
                     "method_name" = excluded."method_name",
@@ -41,8 +41,9 @@ begin
                     "unit_id" = excluded."unit_id",
                     "biblio_id" = excluded."biblio_id";
 
-    insert into tbl_projects("project_type_id", "project_stage_id", "project_name", "project_abbrev_name", "description")
+    insert into tbl_projects("project_id", "project_type_id", "project_stage_id", "project_name", "project_abbrev_name", "description")
         values (
+            506,
             (select "project_type_id" from tbl_project_types where project_type_name = 'Infrastructure'),
             (select "project_stage_id" from tbl_project_stages where "stage_name" = 'Unclassified'),
             'Swedish Biodiversity Data Infrastructure',
