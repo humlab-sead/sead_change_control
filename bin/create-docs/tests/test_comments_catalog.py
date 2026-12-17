@@ -357,6 +357,36 @@ class CatalogTests(unittest.TestCase):
         self.assertNotIn("date_updated", sql)
 
     @patch("comments_catalog.run_psql")
+    def test_sync_uses_sibling_excludes_file_by_default(self, run_psql):
+        catalog = [
+            CatalogEntry("public", "Excluded table", "tbl_excluded", "", "Excluded description."),
+            CatalogEntry("public", "Included table", "tbl_included", "", "Included description."),
+        ]
+        database = [
+            DatabaseObject("table", "public", "tbl_excluded", "", "Old excluded description."),
+            DatabaseObject("table", "public", "tbl_included", "", "Old included description."),
+        ]
+        with tempfile.TemporaryDirectory() as temporary_directory:
+            catalog_path = Path(temporary_directory) / "tables_and_columns.csv"
+            (catalog_path.parent / "excludes.txt").write_text("tbl_excluded\n", encoding="utf-8")
+            args = argparse.Namespace(
+                catalog=catalog_path,
+                schema="public",
+                database="sead_staging",
+                apply=True,
+                excludes=None,
+            )
+
+            with patch("comments_catalog.load_catalog", return_value=catalog), patch(
+                "comments_catalog.load_database_objects", return_value=database
+            ), redirect_stdout(io.StringIO()):
+                sync_comments(args)
+
+        sql = run_psql.call_args.args[1]
+        self.assertIn('COMMENT ON TABLE "public"."tbl_included" IS \'Included description.\';', sql)
+        self.assertNotIn("tbl_excluded", sql)
+
+    @patch("comments_catalog.run_psql")
     def test_sync_exports_candidate_without_database_writes(self, run_psql):
         catalog = [CatalogEntry("public", "Example", "example", "", "Catalog table.")]
         database = [

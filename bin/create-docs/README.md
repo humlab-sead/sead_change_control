@@ -128,7 +128,7 @@ By default, the script performs read-only checks. `--apply` updates only nonblan
 
 Use `--export-candidate PATH` to write a separate CSV in the source format. It retains existing catalog rows, fills blank comments from matching database comments when available, and appends tables and columns missing from the catalog for the selected schema. New rows without database comments have blank comments. New table rows use the table name as a provisional `entity_name`; review this label before copying candidate data into the source catalog. The option never updates the database, refuses to overwrite an existing file, and cannot target the source catalog itself. It cannot be combined with `--apply`.
 
-Use `--excludes FILENAME` to omit matching objects from the report and `--apply`:
+If `excludes.txt` exists in the same folder as the selected catalog, the script loads it automatically. The default catalog is `resources/tables_and_columns.csv`, so its sibling `resources/excludes.txt` is used by default. An explicit `--excludes FILENAME` path takes precedence:
 
 ```bash
 ./bin/create-docs/sync-comments \
