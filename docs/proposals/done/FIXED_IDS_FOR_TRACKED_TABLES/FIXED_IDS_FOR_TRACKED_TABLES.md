@@ -2,10 +2,12 @@
 
 ## Status
 
-- **Approved:** On 2026-12-10, the design and the exception for patching old changes in place were approved.
-- **Authorization:** Each build in a scratch database needs separate approval. Deployment to `sead_staging` or production is not approved.
+- **Implemented** (branch `fix/fixed-ids-phase-2-inserts`; merged in [PR #492](https://github.com/humlab-sead/sead_change_control/pull/492), promoted to `staging` in #493 and to `main` in #494, released in v1.24.0). Approved on 2026-12-10, including the exception for patching old changes in place.
 - Scope: how Sqitch changes in this repository give IDs to rows in tracked SEAD tables
 - Goal: every tracked row gets an ID that is written in a change file, so a build from empty always gives the same tracked IDs
+- Validation: a build from empty to `@2026.10` on commit `f9bdbf6` deployed the same 164 changes as the baseline, no tracked primary key has a default, and all 75 tracked tables equal the baseline export. Record: [PHASE_4_VALIDATION.md](./data/PHASE_4_VALIDATION.md).
+- Remaining follow-up: 71 column comments still say the tracked IDs are automatically incremented ([#496](https://github.com/humlab-sead/sead_change_control/issues/496)). Nothing was deployed to `sead_staging` or production; existing databases get this state when rebuilt.
+- Paths such as `docs/proposals/FIXED_IDS_FOR_TRACKED_TABLES/...` in the task plans and records name the folder as it was before it moved to `done/`.
 
 Related: the SIMS identity cutover in Shape Shifter ([cutover plan](https://github.com/humlab-sead/sead_shape_shifter/blob/dev/docs/proposals/CUTOVER_AND_DEPLOYMENT/SEAD_IDENTITY_CUTOVER.md)) depends on this proposal. The [ID classification record](./SQITCH_CHANGE_ID_CLASSIFICATION.md) lists how each change gives IDs today. Issue [#486](https://github.com/humlab-sead/sead_change_control/issues/486) covers the change files to patch. Delivery: [phase plan](./FIXED_IDS_FOR_TRACKED_TABLES_PHASE_PLAN.md).
 
@@ -20,7 +22,7 @@ This is worth doing on its own: tracked IDs no longer depend on plan order or se
 - Eight changes insert rows into tracked tables without an ID, so the ID comes from the table sequence when the change runs. The values depend on the plan order and on what ran before.
 - One more change, `bugs:20220916_DDL_RESULTS_CHRONOLOGY`, gets tracked IDs from sequences by calling a function that inserts the rows.
 - One change computes tracked IDs with `row_number()` ordered by a text column. The order depends on the database collation, so the IDs can differ between environments.
-- Builds already show that sequence-assigned IDs are fragile. On 2026-12-07 a build from empty with `--sync-sequences` let the dendrochronology migration take analysis value IDs 2–71959, and the aDNA submission then failed on its fixed ID 71959 (see the [realignment Phase 5 record](../REALIGN_BUGS_SITE_IDS/data/PHASE_5_VALIDATION.md)). Analysis values are not tracked, so this proposal does not fix that case.
+- Builds already show that sequence-assigned IDs are fragile. On 2026-12-07 a build from empty with `--sync-sequences` let the dendrochronology migration take analysis value IDs 2–71959, and the aDNA submission then failed on its fixed ID 71959 (see the [realignment Phase 5 record](../../REALIGN_BUGS_SITE_IDS/data/PHASE_5_VALIDATION.md)). Analysis values are not tracked, so this proposal does not fix that case.
 - Nothing stops a new change from relying on a default again.
 
 ## Scope
