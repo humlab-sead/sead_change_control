@@ -334,7 +334,7 @@ create or replace function fn_migrate_submission(
      ***************************************************************************************************************/
 
     insert into tbl_submission_tasks (
-        -- submission_task_id,
+        submission_task_id,
         submission_task_type_id,
         contact_id,
         submission_id,
@@ -343,7 +343,7 @@ create or replace function fn_migrate_submission(
         notes
     )
         select
-            -- source.dataset_submission_id,
+            source.dataset_submission_id,
             source.submission_type_id,
             source.contact_id,
             p_submission_id,

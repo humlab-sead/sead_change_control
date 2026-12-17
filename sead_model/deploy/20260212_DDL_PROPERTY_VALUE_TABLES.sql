@@ -61,11 +61,11 @@ begin;
         "property_value" text not null 
     );
 
-    insert into tbl_property_type_groups ("property_type_group", "property_type_group_abbrev", "description")
-        values ('Unspecified Group', 'DEFAULT', 'Unspecified property type group');
+    insert into tbl_property_type_groups ("property_type_group_id", "property_type_group", "property_type_group_abbrev", "description")
+        values (1, 'Unspecified Group', 'DEFAULT', 'Unspecified property type group');
 
-    insert into tbl_property_types ("property_type_name", "description", "property_type_group_id")
-        values ('Unspecified Property Type', 'Unspecified property type', 1);
+    insert into tbl_property_types ("property_type_id", "property_type_name", "description", "property_type_group_id")
+        values (1, 'Unspecified Property Type', 'Unspecified property type', 1);
 
     comment on table tbl_property_type_groups is
         'Stores groups used to organize property type definitions.';

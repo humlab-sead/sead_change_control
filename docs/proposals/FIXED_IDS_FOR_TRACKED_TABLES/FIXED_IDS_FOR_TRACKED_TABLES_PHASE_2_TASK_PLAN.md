@@ -153,7 +153,7 @@ Rule for every mapping: join or list the ID so that a missing entry gives a `NUL
 
 **Tasks:**
 
-* [ ] `T3.1` **Change:** write the two ID map files from the baseline database.
+* [x] `T3.1` **Change:** write the two ID map files from the baseline database.
   * **Target:** `bugs/deploy/20220916_DDL_RESULTS_CHRONOLOGY/dataset_ids.csv` `NEW` and `entity_ids.csv` `NEW`.
   * **Implementation:** connect as the deploy user with `default_transaction_read_only = on`. Write the rows ordered by dataset ID and analysis entity ID. `dataset_ids.csv` (`count_sheet_code,dataset_id`, 1,387 rows): `tbl_datasets` where `dataset_name like 'simpledate\_%'`, code = name without the prefix. `entity_ids.csv` (`physical_sample_id,analysis_entity_id,analysis_entity_age_id`, 6,808 rows): `bugs_import.results_chronology_import` rows with `analysis_entity_id` set, joined to `tbl_analysis_entity_ages` on `analysis_entity_id`.
   * **Validation:** `V-2`.
@@ -179,11 +179,11 @@ Rule for every mapping: join or list the ID so that a missing entry gives a `NUL
 
 **Tasks:**
 
-* [ ] `T4.1` **Change:** write the search script.
+* [x] `T4.1` **Change:** write the search script.
   * **Target:** `docs/proposals/FIXED_IDS_FOR_TRACKED_TABLES/scripts/find_unfixed_inserts.py` `NEW`.
   * **Implementation:** argument `--manifest FILE`; scan `*/deploy/**/*.{sql,sql.gz,sh,py,psql}` from the repository root, ignoring SQL comments. Report (a) `insert into` or `copy` on a manifest table whose column list lacks the primary key column; no column list means a full-row copy and passes; (b) `nextval`, `row_number(` or `max(<name>_id)` lines in any file that inserts into a manifest table. Exit 1 if anything is reported. Read files only. Run it on the unpatched files first: it must report the 16 inserts in 9 files and the `row_number()` in `20240924_DML_MEASURED_VALUES_LOOKUPS`. Save that output for the record.
   * **Validation:** `V-1`.
-* [ ] `T4.2` **Change:** get approval for the scratch database.
+* [x] `T4.2` **Change:** get approval for the scratch database.
   * **Target:** approvals table in `data/PHASE_2_VALIDATION.md` `NEW`.
   * **Implementation:** ask for `sead_staging_fixed_ids_phase2` on port 9033, the same server as the baseline, with `SELECT`s and `\copy ... to` as the deploy user, in read-only transactions (`default_transaction_read_only = on`). Ask for the same reads on `sead_staging_fixed_ids_baseline`, for `T3.1` and `V-8`. Stop if not approved.
   * **Validation:** `V-7`.
@@ -259,10 +259,10 @@ No check runs `fn_migrate_submission`, so `T2.4` is verified only by review, `V-
 
 | Area | Status | Dependencies | Notes |
 | --- | --- | --- | --- |
-| Area 1: Bugs lookups | Not started | None | |
-| Area 2: aDNA, archaeobotany, SEAD model | Not started | None | |
-| Area 3: Results chronology | Not started | Baseline database | `D-1` decided 2026-12-14: option A. |
-| Area 4: Checks and build | Not started | Areas 1 to 3, `T4.2` | Do `T4.1` before Areas 1 to 3. |
+| Area 1: Bugs lookups | In progress | None | `T1.1` to `T1.4` edited 2026-12-17. `V-1` passes; `V-5` waits for the build (`T4.3`), so the tasks stay unticked. |
+| Area 2: aDNA, archaeobotany, SEAD model | In progress | None | `T2.1` to `T2.5` edited 2026-12-17. `V-1` passes; `V-5` (and `V-8` for `T2.2`, `V-3` for `T2.4`) waits for the build. |
+| Area 3: Results chronology | In progress | Baseline database | `D-1` decided 2026-12-14: option A. `T3.1` done (`V-2` passes). `T3.2` and `T3.3` edited 2026-12-17; their `V-3`, `V-4`, `V-5`, `V-6` and `V-8` wait for the build. |
+| Area 4: Checks and build | In progress | Areas 1 to 3, `T4.2` | `T4.1` done (`V-1` fails before the edits as expected, exit 0 after). `T4.2` approvals recorded 2026-12-17. `T4.3` not started: needs a commit on a pushed branch and the user's build. Record: [PHASE_2_VALIDATION.md](./data/PHASE_2_VALIDATION.md). |
 
 ## Definition Of Done
 
@@ -273,7 +273,7 @@ No check runs `fn_migrate_submission`, so `T2.4` is verified only by review, `V-
 * [ ] No ID default, plan file, `bin/` script or baseline file changed.
 * [ ] No CSV export is committed.
 * [ ] The phase plan progress for Phase 2 is updated.
-* [ ] Deviations are recorded.
+* [ ] Deviations are recorded. (None so far; see the record.)
 
 ## Risks And Open Questions
 
