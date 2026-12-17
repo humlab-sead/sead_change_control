@@ -62,12 +62,12 @@ Acceptance criteria:
 
 **Tasks:**
 
-* [ ] `T1.1` **Change:** get approval for the final build.
+* [x] `T1.1` **Change:** get approval for the final build.
   * **Target:** approvals table in `data/PHASE_4_VALIDATION.md` `NEW`.
   * **Current → required:** no approval for Phase 4 → a dated approval from the user for: the scratch database `sead_staging_fixed_ids_final` (or another name the user gives; use that name everywhere below) on port 9033, the same server as the baseline, starting from `empty`; read-only `SELECT`s and `\copy ... to` as the deploy user (`default_transaction_read_only = on`) on that database and on `sead_staging_fixed_ids_baseline`.
   * **Constraints:** earlier approvals do not carry over. Stop if not approved. A rebuild needs a new approval.
   * **Validation:** `V-10`.
-* [ ] `T1.2` **Change:** fix the final commit and check it before the build.
+* [x] `T1.2` **Change:** fix the final commit and check it before the build.
   * **Target:** branch `fix/fixed-ids-phase-2-inserts`.
   * **Implementation:**
     1. Commit this task plan (docs only). The commit then at `HEAD` is the final commit `C`. Do not commit anything else before the build.
@@ -77,7 +77,7 @@ Acceptance criteria:
     5. Run `V-1` and `V-2` on `C`.
   * **Constraints:** if `V-1` or `V-2` reports anything, stop; do not edit deploy files in this phase.
   * **Validation:** `V-1`, `V-2`.
-* [ ] `T1.3` **Change:** build the final database.
+* [x] `T1.3` **Change:** build the final database.
   * **Target:** the approved database.
   * **Implementation:** record `git rev-parse HEAD` before. The user runs, from the repository root:
 
@@ -103,7 +103,7 @@ Acceptance criteria:
 
 **Tasks:**
 
-* [ ] `T2.1` **Change:** run the database checks.
+* [x] `T2.1` **Change:** run the database checks.
   * **Target:** `sead_staging_fixed_ids_final`; `sead_staging_fixed_ids_baseline` for `V-8`.
   * **Implementation:** run `V-4` to `V-8` as listed in Validation And Testing, with `PGHOST`, `PGPORT` and `PGUSER` set for the deploy user. Export into new folders outside the repository. Do not commit CSV files.
   * **Constraints:** any difference stops the phase until it is explained. To see which rows differ, export the baseline database in the same way and `diff` the CSV files. Do not fix anything in this phase.
@@ -121,11 +121,11 @@ Acceptance criteria:
 
 **Tasks:**
 
-* [ ] `T3.1` **Change:** write the Phase 4 record.
+* [x] `T3.1` **Change:** write the Phase 4 record.
   * **Target:** `data/PHASE_4_VALIDATION.md` `NEW`. Follow the layout of `data/PHASE_3_VALIDATION.md`: task-plan link, approvals, build, checks table, deviations, acceptance criteria.
   * **Implementation:** add a section **Baseline** with: baseline commit `fbe28b5` and a link to the [Phase 1 record](./data/PHASE_1_BASELINE.md); the manifest path, its Shape Shifter commit `8b8ccb4e6de54eb9bd2b778fce8117040e3debf1` (the first line of the manifest) and 75 tables; the registry list `data/baseline_registry.tsv` (164 rows); the per-table SHA-256 values `data/baseline_sha256.tsv`; and the SHA-256 of each of those three files (`sha256sum data/*.tsv`). Add a section **Final commit** with `C`, its push, the `HEAD` checks and the `origin/dev` check from `T1.2`. Add the result of every check `V-1` to `V-9`. End with a table that maps `P-AC-1` to `P-AC-7` and `PH4-AC-1` to `PH4-AC-5` to their checks. List deviations, including the unrelated uncommitted files.
   * **Validation:** `V-10`.
-* [ ] `T3.2` **Change:** add the release-note bullets.
+* [x] `T3.2` **Change:** add the release-note bullets.
   * **Target:** `docs/RELEASE-NOTES.md`, section `### Changes to CR Projects and Existing CRs`, as a new group after "Mostly house cleaning changes", headed `Fixed IDs for tracked tables ([#486](https://github.com/humlab-sead/sead_change_control/issues/486))`.
   * **Current → required:** no entry → bullets that say:
     1. Repository correction (not a deployment), approved on 2026-12-10 as an exception to the rule that released change requests are not edited: these changes were patched in place so that every insert into a tracked table writes its ID — `adna:20260201_DML_ADNA_ACCESSION_LINK`, `archaeobotany:20200315_DML_ECOCODE_ADD_SYSTEM_4`, `bugs:20190503_DML_DATINGLAB_ADD_UNKNOWN_LAB`, `bugs:20190503_DML_METHOD_ADD_BUGS_METHODS`, `bugs:20190503_DML_TAXA_ADD_SPECIES_ASSOC_TYPES`, `bugs:20220916_DDL_RESULTS_CHRONOLOGY` (with the new map files `dataset_ids.csv`, `entity_ids.csv`), `bugs:20220916_DDL_RESULTS_CHRONOLOGY_LOOKUPS`, `sead_model:20240924_DML_MEASURED_VALUES_LOOKUPS`, `sead_model:20260212_DDL_PROPERTY_VALUE_TABLES`, `sead_model:20260830_DML_SUBMISSION_MODEL_MIGRATE`.
@@ -135,7 +135,7 @@ Acceptance criteria:
     5. Validation (date, not a production deployment): a build from `empty` to `@2026.10` on commit `C` deploys the same 164 changes as the baseline (`fbe28b5`), no tracked ID column has a default, and all 75 tracked tables equal the baseline export. Details: link to `proposals/FIXED_IDS_FOR_TRACKED_TABLES/data/PHASE_4_VALIDATION.md`.
   * **Constraints:** leave the rest of the file unchanged. Use relative links from `docs/`, as the Bugs bullets do.
   * **Validation:** `V-11`.
-* [ ] `T3.3` **Change:** mark Phase 4 done.
+* [x] `T3.3` **Change:** mark Phase 4 done.
   * **Target:** `FIXED_IDS_FOR_TRACKED_TABLES_PHASE_PLAN.md`: a `**Status:**` line under `### Phase 4`, in the form of Phases 2 and 3 (date, commit `C`, branch, link to the record); and in "Current Position", replace "No release note for this work exists yet." with a sentence that names the release note. This task plan: tick tasks, fill the progress tracker and the Definition Of Done.
   * **Validation:** `V-10`.
 * [ ] `T3.4` **Change:** commit Area 3 and check the commits after `C`.
@@ -209,9 +209,9 @@ Paths for `scripts/` and `data/` are in `docs/proposals/FIXED_IDS_FOR_TRACKED_TA
 
 | Area | Status | Dependencies | Notes |
 | --- | --- | --- | --- |
-| Area 1: Final build | Not started | None | Needs approval `T1.1` |
-| Area 2: Full check | Not started | Area 1 | |
-| Area 3: Record, release note, phase plan | Not started | Area 2 | |
+| Area 1: Final build | Done | None | Approved and built 2026-12-17 on `f9bdbf6`, exit 0. `V-1` to `V-3` pass. |
+| Area 2: Full check | Done | Area 1 | `V-4` to `V-8` pass 2026-12-17. 15 changed hashes, as in Phase 3. |
+| Area 3: Record, release note, phase plan | In progress | Area 2 | `T3.1` to `T3.3` written; `T3.4` (commit, push, `V-9` to `V-11`) open. |
 | Area 4: Issue #486 | Not started | Area 3 | Needs approval of the text |
 
 ## Definition Of Done
