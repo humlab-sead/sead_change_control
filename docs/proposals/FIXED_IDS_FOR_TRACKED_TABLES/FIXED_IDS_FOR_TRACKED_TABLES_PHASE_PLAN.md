@@ -87,6 +87,8 @@ Ready for a task plan.
 
 ### Phase 2: Fixed IDs In Inserts
 
+**Status:** done on 2026-12-17, built and checked on commit `e2d8c59` (branch `fix/fixed-ids-phase-2-inserts`, not yet merged into `dev`). See the [Phase 2 record](./data/PHASE_2_VALIDATION.md).
+
 **Goal**
 
 Make every insert into a tracked table write its ID, with the values from the baseline, while the defaults are still in place.
