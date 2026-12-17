@@ -20,8 +20,8 @@ declare
     v_accession_link constant text := 'https://www.ebi.ac.uk/ena/browser/view/PRJEB90617';
 begin
     if not exists (select 1 from tbl_sample_group_description_types where "type_name" = v_type_name) then
-        insert into tbl_sample_group_description_types("type_name", "type_description")
-            values ('Link to archived data', 'Link to external database where the data is archived (e.g. aADNA accession link)');
+        insert into tbl_sample_group_description_types("sample_group_description_type_id", "type_name", "type_description")
+            values (81, 'Link to archived data', 'Link to external database where the data is archived (e.g. aADNA accession link)');
     end if;
 
     if (select count(*) from tbl_sample_group_description_types where "type_name" = v_type_name) <> 1 then
@@ -57,9 +57,12 @@ begin
         join tbl_sample_groups sg using (sample_group_id)
         where dm.master_name = v_master_name
     )
-    insert into tbl_sample_group_descriptions(sample_group_id, sample_group_description_type_id, group_description)
-        select distinct sg.sample_group_id, v_description_type_id, v_accession_link
+    insert into tbl_sample_group_descriptions(sample_group_description_id, sample_group_id, sample_group_description_type_id, group_description)
+        select distinct fixed.sample_group_description_id, sg.sample_group_id, v_description_type_id, v_accession_link
         from adna_sample_groups sg
+        left join (values (13952, 9406), (13953, 9407), (13954, 9408), (13955, 9409), (13956, 9410))
+            as fixed(sample_group_id, sample_group_description_id)
+          on fixed.sample_group_id = sg.sample_group_id
         left join tbl_sample_group_descriptions sgd
           on sg.sample_group_id = sgd.sample_group_id
          and sgd.sample_group_description_type_id = v_description_type_id

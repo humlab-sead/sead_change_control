@@ -18,36 +18,36 @@ begin
     begin
         perform sead_utility.sync_sequences('public', 'tbl_species_association_types', 'association_type_id');
 
-        with new_species_association_types(association_type_name) as (
+        with new_species_association_types(association_type_id, association_type_name) as (
             values
-                ('dung in burrows parasitised by'),
-                ('found in same log as'),
-                ('found breeding in same log as'),
-                ('in same habitat as?'),
-                ('in same habitat, but not in burials, as'),
-                ('in same pools as'),
-                ('in same upland habitat as'),
-                ('in same upland pools as'),
-                ('in same wood as'),
-                ('is kleptoparasitic in burrows of'),
-                ('is kleptoparasitic in nests of'),
-                ('is kleptoparasitic on'),
-                ('is kleptoparasitised by'),
-                ('is loosely associated with'),
-                ('predated on by'),
-		        ('in same streams as'),
-		        ('in same ponds as'),
-		        ('is found with'),
-		        ('is predated in nests by'),
-		        ('in similar woodland pools as'),
-		        ('in same log as'),
-		        ('pupae parasitized by?'),
-		        ('inquiline with?'),
-		        ('on burnt ground with'),
-		        ('is endoparasite of pupae of')
+                (96, 'dung in burrows parasitised by'),
+                (98, 'found in same log as'),
+                (97, 'found breeding in same log as'),
+                (100, 'in same habitat as?'),
+                (101, 'in same habitat, but not in burials, as'),
+                (104, 'in same pools as'),
+                (106, 'in same upland habitat as'),
+                (107, 'in same upland pools as'),
+                (108, 'in same wood as'),
+                (112, 'is kleptoparasitic in burrows of'),
+                (113, 'is kleptoparasitic in nests of'),
+                (114, 'is kleptoparasitic on'),
+                (115, 'is kleptoparasitised by'),
+                (116, 'is loosely associated with'),
+                (119, 'predated on by'),
+		        (105, 'in same streams as'),
+		        (103, 'in same ponds as'),
+		        (111, 'is found with'),
+		        (117, 'is predated in nests by'),
+		        (109, 'in similar woodland pools as'),
+		        (102, 'in same log as'),
+		        (120, 'pupae parasitized by?'),
+		        (99, 'inquiline with?'),
+		        (118, 'on burnt ground with'),
+		        (110, 'is endoparasite of pupae of')
         )
-        insert into tbl_species_association_types (association_type_name, date_updated)
-            select association_type_name, '2019-12-20 13:45:51.442946+00'
+        insert into tbl_species_association_types (association_type_id, association_type_name, date_updated)
+            select n.association_type_id, association_type_name, '2019-12-20 13:45:51.442946+00'
             from new_species_association_types n
             left join tbl_species_association_types x using (association_type_name)
             where x.association_type_id is null

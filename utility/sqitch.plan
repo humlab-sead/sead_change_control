@@ -42,3 +42,5 @@
 @2026.02 2026-02-10T13:49:40Z Roger Mähler <roger.mahler@umu.se> # February
 @2026.04 2026-04-02T11:00:37Z Johan von Boer <johan.von.boer@umu.se> # April
 @2026.10 2026-10-05T15:06:13Z Johan von Boer <johan.von.boer@umu.se> # October 2026 release (timeline in plain years BP)
+
+20261214_DML_NATIONAL_HERITAGE_SITE_REGISTER 2026-12-14T09:32:30Z roger <roger@humlabsead.srv.its.umu.se> # https://github.com/humlab-sead/sead_change_control/issues/491: Add copy of RAÄ site register to improve reconciliation

@@ -18,11 +18,18 @@ The normal lifecycle is:
 2. Choose the Sqitch project that owns the change.
 3. Create the change request with `bin/add-change-request`.
 4. Implement the deploy, verify, and revert SQL as needed.
-5. Review and validate the change on staging or another suitable test target.
-6. Include the change in the appropriate release tag.
-7. Validate the release boundary on staging.
-8. Record release notes and any operational caveats.
-9. If follow-up is needed after release, create a corrective change request instead of rewriting deployed history.
+5. Review the change through a pull request into `dev`.
+6. Validate the change on staging or another suitable test target.
+7. Include the change in the appropriate release tag.
+8. Validate the release boundary on staging.
+9. Record release notes and any operational caveats.
+10. If follow-up is needed after release, create a corrective change request instead of rewriting deployed history.
+
+## Branch Review and Promotion
+
+Use `bin/workflow/create_change_pr.py` to create a branch and pull request into `dev`. Pass specific `--path` values so unrelated work is not staged; use `--no-merge` when the pull request must remain open for review.
+
+The Git `staging` branch is distinct from a staging database. It starts from `main` and receives reviewed changes through a `dev`-to-`staging` pull request. Use `bin/workflow/promote_dev_to_staging.sh prepare` to create a draft, validate the candidate with `bin/deploy-staging`, and record the command and result in the PR description. Run `publish <pull-request-number>` after validation, and merge only after review and required checks pass.
 
 ## 1. Issue Creation or Issue Linking
 
