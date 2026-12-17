@@ -299,7 +299,7 @@ begin
       and r."analysis_entity_id" is null
       and r."dataset_id" is null;
 
-    /* The fixed IDs do not move the sequences of the tracked tables */
+    /* Tracked tables have no sequences. This call only syncs the sequences of tables that are not tracked. */
     perform sead_utility.sync_sequences('public');
 
     drop table chronology_count_sheets;

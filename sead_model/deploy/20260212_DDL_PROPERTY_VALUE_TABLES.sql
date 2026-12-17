@@ -20,14 +20,14 @@ begin;
     drop table if exists tbl_property_type_groups cascade;
     
     create table  tbl_property_type_groups (
-        "property_type_group_id" serial primary key,
+        "property_type_group_id" integer primary key,
         "property_type_group" text not null,
         "property_type_group_abbrev" text not null unique,
         "description" text not null
     );
 
     create table tbl_property_types (
-        "property_type_id" serial primary key,
+        "property_type_id" integer primary key,
         "uuid" uuid not null unique default gen_random_uuid(),
         "property_scope" text not null default 'global',
         "property_type_name" text not null unique,
