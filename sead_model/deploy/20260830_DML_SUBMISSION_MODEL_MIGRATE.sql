@@ -52,7 +52,7 @@ create or replace function fn_migrate_submissions()
 
     begin
 
-        if (select count(*) from tbl_data_providers) > 0 then
+        if (select count(*) from tbl_submissions) > 0 then
             raise exception SQLSTATE 'GUARD';
         end if;
 
@@ -435,7 +435,9 @@ begin
             (12, 'scilifelab', 'SciLifelab Ancient DNA', NULL, NULL, 762, 'https://www.scilifelab.se/units/ancient-dna/'),
             (13, 'dendro_sth', 'Dendrochronology (Stockholm)', NULL, NULL, NULL, 'https://www.su.se/enheter/institutionen-for-naturgeografi/forskning/infrastruktur/stockholms-dendrokronologiska-laboratorium'),
             (14, 'dendro_guld', 'Dendrochronology (Gothenburg)', NULL, NULL, NULL, 'https://www.gu.se/en/research/guld'),
-            (15, 'arbodat-pilot', 'Arbodat Pilot', NULL, NULL, NULL, '');
+            (15, 'arbodat-pilot', 'Arbodat Pilot', NULL, NULL, NULL, ''),
+            (17, 'strucke', 'Ulf Strucke', NULL, NULL, NULL, NULL),
+            (18, 'skea', 'Stilborg Keramikanalys (SKEA)', NULL, NULL, NULL, NULL);
     end if;
 
     raise notice 'Starting migration of submission datasets';
