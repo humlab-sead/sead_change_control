@@ -8,7 +8,7 @@
 
 **Phase status:** Complete on 2026-12-06. Both phase criteria passed the read-only comparisons below. The byte-reproducibility requirement from the earlier Phase 2.3 checklist is closed by that acceptance, not by reproduction.
 
-**Sources:** [Approved proposal](./REALIGN_BUGS_SITE_IDS.md), [Phase 2](./REALIGN_BUGS_SITE_IDS_PHASE_PLAN.md#phase-2-rewrite-the-payloads), [Phase 1 task plan](./REALIGN_BUGS_SITE_IDS_PHASE_1_TASK_PLAN.md), and the [earlier Phase 2 checklist](../../investigations/site-identity-mismatch/realignment-plan.md#phase-2--rewrite-the-payloads).
+**Sources:** [Approved proposal](./REALIGN_BUGS_SITE_IDS.md), [Phase 2](./REALIGN_BUGS_SITE_IDS_PHASE_PLAN.md#phase-2-rewrite-the-payloads), [Phase 1 task plan](./REALIGN_BUGS_SITE_IDS_PHASE_1_TASK_PLAN.md), and the [earlier Phase 2 checklist](../../../investigations/site-identity-mismatch/realignment-plan.md#phase-2--rewrite-the-payloads).
 
 **Acceptance criteria:**
 
@@ -23,11 +23,11 @@ The approved released-history exception does not authorize another payload rewri
 
 | Evidence | Finding | Planning implication |
 | --- | --- | --- |
-| Commit `305b46884865694d890dc993b7eb5757c3e96283` and [earlier plan](../../investigations/site-identity-mismatch/realignment-plan.md#phase-2--rewrite-the-payloads) | The commit contains the two rewritten payloads and recorded tasks 2.1–2.5 as complete. The historical investigation checklist has unchecked entries and is stale. | Use the commit as progress evidence and the comparisons below for acceptance, rather than copying the stale checkboxes. |
+| Commit `305b46884865694d890dc993b7eb5757c3e96283` and [earlier plan](../../../investigations/site-identity-mismatch/realignment-plan.md#phase-2--rewrite-the-payloads) | The commit contains the two rewritten payloads and recorded tasks 2.1–2.5 as complete. The historical investigation checklist has unchecked entries and is stale. | Use the commit as progress evidence and the comparisons below for acceptance, rather than copying the stale checkboxes. |
 | [Crosswalk](./data/site_id_map.tsv) and commit `799ad5c6447e850f3d3786a89581cffc51fe566a` | The relocated crosswalk is the Phase 1 mapping. The pre-rewrite 2023 payloads remain available at `799ad5c`; the Phase 1 plan records their provenance. | Compare the committed original inputs with the current candidate; do not generate a map from the rewritten inputs. Crosswalk publication and its issue reference remain open in Phase 1. |
 | `V-2` and `V-3` | Every public site-ID value follows the map in its original row position. Across both decompressed payloads, only the specified site-ID tokens differ; all 1,297 changed ledger rows are distinct mapped `TSite` → `tbl_sites` links. | The comparisons cover both phase criteria without claiming a database replay. |
 | Current payloads and `V-4` | Both gzip files pass integrity checks and have `mtime=0` with the original embedded filenames. Attempts to reproduce their bytes with three Python gzip compression levels did not match. | Fixed metadata is verified; the historical byte-reproducibility claim is not. |
-| [2023 change-request wrapper](../../../bugs/deploy/20231211_DML_SUBMISSION_BUGS_20231219_COMMIT.sql) and the four companion files | The `.dcomp` and `.xls` files are unchanged since the original inputs. The wrapper currently describes them as historical output, but that note is uncommitted. | Preserve the companions; carry the wrapper note into the later deliverable review. |
+| [2023 change-request wrapper](../../../../bugs/deploy/20231211_DML_SUBMISSION_BUGS_20231219_COMMIT.sql) and the four companion files | The `.dcomp` and `.xls` files are unchanged since the original inputs. The wrapper currently describes them as historical output, but that note is uncommitted. | Preserve the companions; carry the wrapper note into the later deliverable review. |
 
 No separate Phase 2 data or output artifact remains in the investigation directory. The crosswalk was already moved to this proposal's `data` directory. The two rewritten gzip files are active Sqitch payloads under `bugs/deploy/`; moving them would break their wrapper and is not part of this artifact move.
 
@@ -43,7 +43,7 @@ No separate Phase 2 data or output artifact remains in the investigation directo
 
 **Objective:** Verify each site and dependent-table ID against the crosswalk in the original row order.
 
-**Affected files:** `bugs/deploy/20231211_DML_SUBMISSION_BUGS_20231219_COMMIT/public.sql.gz`, the [crosswalk](./data/site_id_map.tsv), and the existing [parser](../../investigations/site-identity-mismatch/site_id_map.py).
+**Affected files:** `bugs/deploy/20231211_DML_SUBMISSION_BUGS_20231219_COMMIT/public.sql.gz`, the [crosswalk](./data/site_id_map.tsv), and the existing [parser](../../../investigations/site-identity-mismatch/site_id_map.py).
 
 **Dependencies:** The Phase 1 crosswalk and the original payload at `799ad5c`.
 

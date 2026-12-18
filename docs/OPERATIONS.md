@@ -126,7 +126,7 @@ python3 bin/check_bugs_ledger.py --dbname sead_staging_bugs
 | 1 | A link is missing or has another site ID, or a site row is not the oldest `TSite` row for its code. | Do not start the import. The output names the affected codes. |
 | 2 | The database or the crosswalk could not be read. | Do not start the import. Fix the cause and run the check again. |
 
-The check is read-only. The importer does not run it, so it protects only an import that follows this procedure. It checks the ledger, not whether the rest of the import database is the right starting point. The approved IDs come from [`site_id_map.tsv`](proposals/REALIGN_BUGS_SITE_IDS/data/site_id_map.tsv).
+The check is read-only. The importer does not run it, so it protects only an import that follows this procedure. It checks the ledger, not whether the rest of the import database is the right starting point. The approved IDs come from [`site_id_map.tsv`](proposals/done/REALIGN_BUGS_SITE_IDS/data/site_id_map.tsv).
 
 ## Logs and Operational Evidence
 
