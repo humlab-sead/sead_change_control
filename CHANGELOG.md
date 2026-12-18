@@ -4,6 +4,22 @@
 > All notable changes to this project will be documented in this file
 
 
+## [1.25.0](https://github.com/humlab-sead/sead_change_control/compare/v1.24.0...v1.25.0) (2026-12-18)
+
+### 🍕 Features
+
+* **create-docs:** load excludes.txt next to the catalog by default ([021382b](https://github.com/humlab-sead/sead_change_control/commit/021382b22116c8192c091dd2079e487f270be4ff))
+
+### 🐛 Bug Fixes
+
+* **sead_model:** describe data_provider_code as required ([dc1f4ac](https://github.com/humlab-sead/sead_change_control/commit/dc1f4ac71a23135cc384a3a23ab18011fc10e3ef)), closes [#485](https://github.com/humlab-sead/sead_change_control/issues/485)
+* **sead_model:** migrate historical submissions on a new build ([e81589a](https://github.com/humlab-sead/sead_change_control/commit/e81589a4bcafaf0af49f31a4b4e3255505a942c5)), closes [#502](https://github.com/humlab-sead/sead_change_control/issues/502)
+* **sead_model:** seed afl_sth as provider 11 and add swedigarch ([dd0420d](https://github.com/humlab-sead/sead_change_control/commit/dd0420d8d08a170dc650783045103e336436a19d))
+
+### 📝 Documentation
+
+* note caveats of the submission migration fix ([df68746](https://github.com/humlab-sead/sead_change_control/commit/df687468bb84102bd99bc95d0e2f3bab556554ac))
+
 ## [1.24.0](https://github.com/humlab-sead/sead_change_control/compare/v1.23.0...v1.24.0) (2026-12-17)
 
 ### 🍕 Features
