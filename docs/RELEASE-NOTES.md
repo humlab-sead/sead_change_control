@@ -141,6 +141,12 @@ Fixed IDs for tracked tables ([#486](https://github.com/humlab-sead/sead_change_
 - Effect: a database built from these files has no ID default on tracked tables, so any writer outside this repository must supply tracked IDs. Existing databases are not changed; they get this state when they are rebuilt. Table and column comments that say "Primary key (automatically incremented)" are not yet updated for tracked tables.
 - Validation (2026-12-17, not a production deployment): a build from `empty` to `@2026.10` on commit `f9bdbf6` deploys the same 164 changes as the baseline build (`fbe28b5`), no primary key of a tracked table has a default, and all 75 tracked tables equal the baseline export. Details: [PHASE_4_VALIDATION.md](proposals/done/FIXED_IDS_FOR_TRACKED_TABLES/data/PHASE_4_VALIDATION.md).
 
+Historical submissions in the submission model ([#502](https://github.com/humlab-sead/sead_change_control/issues/502))
+
+- `sead_model:20260830_DML_SUBMISSION_MODEL_MIGRATE` in v1.24.0 adds the data providers but migrates no historical submissions, and reports success. It was patched in place and now migrates them.
+- Caveat: `tbl_datasets.submission_id` is `NOT NULL` once the migration has run. Any change request or tool that inserts a dataset without a `submission_id` fails.
+- Caveat: a database built from v1.24.0 has no historical submissions. It is not changed by the patch and must be rebuilt.
+
 ### Changes to SEAD Clearing House Import System (https://vscode.dev/github/humlab-sead/sead_clearinghouse_import/pull/28)
 
 This system imports a prepared Excel file into the SEAD Clearing House. 
