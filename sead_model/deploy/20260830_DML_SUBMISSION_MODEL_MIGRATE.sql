@@ -423,20 +423,19 @@ begin
     /*********************************************************************************************************************
     ** Initialize data providers from tbl_dataset_masters
     **********************************************************************************************************************/
-
     if not exists (select 1 from public.tbl_data_providers) then
     insert into public.tbl_data_providers (data_provider_id, data_provider_code, data_provider_name, notes, contact_id, biblio_id, url)
         values
             ( 1, 'bugscep', 'Bugs database', 'The Bugs Coleopteran Ecology Package (BugsCEP), and all earlier versions. Data imported from this system or marked as belonging to it. Quaternary fossil insects.', NULL, NULL, 'http://www.bugscep.com/'),
             ( 2, 'mal',  'Environmental Archaeology Lab (Umeå)/MAL', 'Data created by staff at the Environmental Archaeology Lab, Umeå University, Sweden.', NULL, NULL, 'https://www.umu.se/forskning/infrastruktur/mal/'),
             ( 3, 'ceramic_kfl', 'The Laboratory for Ceramic Research (Lund/KFL)', 'Data created by staff at the Laboratory for Ceramic Research at Lund University, Sweden.', NULL, NULL, 'http://www.geology.lu.se/research/laboratories-equipment/the-laboratory-for-ceramic-research'),
+            ( 4, 'swedigarch', 'Swedish National Infrastructure for Digital Archaeology (Swedigarch)', 'Data curated at the Swedish National Infrastructure for Digital Archaeology (Swedigarch), Sweden.', NULL, NULL, 'https://swedigarch.se/'),
             (10, 'dendro_lund', 'The Laboratory for Wood Anatomy and Dendrochronology (Lund)', NULL, NULL, NULL, 'https://www.geology.lu.se/research/laboratories-equipment/the-laboratory-for-wood-anatomy-and-dendrochronology'),
-            (11, 'sth_kfl', 'Archaeological Research Laboratory (Stockholm/KFL)', NULL, NULL, NULL, ''),
+            (11, 'afl_sth', 'Archaeological Research Laboratory (Stockholm/KFL)', NULL, NULL, NULL, 'https://www.su.se/enheter/institutionen-for-arkeologi-och-antikens-kultur'),
             (12, 'scilifelab', 'SciLifelab Ancient DNA', NULL, NULL, 762, 'https://www.scilifelab.se/units/ancient-dna/'),
             (13, 'dendro_sth', 'Dendrochronology (Stockholm)', NULL, NULL, NULL, 'https://www.su.se/enheter/institutionen-for-naturgeografi/forskning/infrastruktur/stockholms-dendrokronologiska-laboratorium'),
             (14, 'dendro_guld', 'Dendrochronology (Gothenburg)', NULL, NULL, NULL, 'https://www.gu.se/en/research/guld'),
-            (15, 'arbodat-pilot', 'Arbodat Pilot', NULL, NULL, NULL, ''),
-            (16, 'afl_sth', 'Arkeologiska forskningslaboratoriet (AFL), Stockholms universitet', NULL, NULL, NULL, 'https://www.su.se/enheter/institutionen-for-arkeologi-och-antikens-kultur');
+            (15, 'arbodat-pilot', 'Arbodat Pilot', NULL, NULL, NULL, '');
     end if;
 
     raise notice 'Starting migration of submission datasets';
