@@ -32,7 +32,7 @@ Acceptance criteria:
 | [REALIGN_BUGS_SITE_IDS/data/PHASE_5_VALIDATION.md](../REALIGN_BUGS_SITE_IDS/data/PHASE_5_VALIDATION.md) | Precedent: an approvals table, the exact `bin/deploy-staging` command with port 9033, logs kept locally, read-only checks with `default_transaction_read_only = on`. The `bugs:@2023.12` hooks rezip two payloads, so the worktree shows them as modified after a build. | Follow the same record layout. Expect and record the rezipped payloads; they are not edits. |
 | `psql -U sead_ro ... sead_staging` | `sead_ro` cannot read schema `sqitch` (permission denied). Server 18.6, collation `en_US.utf8`. | The registry and the export are read as the deploy user with a read-only transaction, set through `PGOPTIONS`. |
 | `bin/dump-table-data` | Writes every column of every table to CSV; no column exclusion or sort order. | Not usable for the compare. A new export script is needed. |
-| `docs/proposals/REALIGN_BUGS_SITE_IDS/data/` | Validation records and data files for a proposal sit in a `data/` folder beside it. | Confirms the phase plan assumption: the manifest and record go in `FIXED_IDS_FOR_TRACKED_TABLES/data/`. |
+| `docs/proposals/done/REALIGN_BUGS_SITE_IDS/data/` | Validation records and data files for a proposal sit in a `data/` folder beside it. | Confirms the phase plan assumption: the manifest and record go in `FIXED_IDS_FOR_TRACKED_TABLES/data/`. |
 
 ## Scope
 

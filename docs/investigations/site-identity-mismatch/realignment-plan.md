@@ -1,7 +1,7 @@
 # Tentative action list: realign 2023 Bugs site IDs to the 2019 assignments
 
 **Related:** [brief.md](./brief.md), [findings.md](./findings.md), [summary.md](./archive/summary.md)<br>
-**Status:** Historical work plan. Planning and implementation tracking have moved to the [Bugs site-ID realignment proposal](../../proposals/REALIGN_BUGS_SITE_IDS/). Use its [phase plan](../../proposals/REALIGN_BUGS_SITE_IDS/REALIGN_BUGS_SITE_IDS_PHASE_PLAN.md) and task plans for current status; the checklists below may be stale. This document does not authorize database writes or deployment.<br>
+**Status:** Historical work plan. Planning and implementation tracking have moved to the [Bugs site-ID realignment proposal](../../proposals/done/REALIGN_BUGS_SITE_IDS/). Use its [phase plan](../../proposals/done/REALIGN_BUGS_SITE_IDS/REALIGN_BUGS_SITE_IDS_PHASE_PLAN.md) and task plans for current status; the checklists below may be stale. This document does not authorize database writes or deployment.<br>
 **Baseline:** `humlab-sead/sead_change_control`, branch `dev`, inspected at `ddc2aad722912db002711823ea783c1bbbf08573`.  
 **Date drafted:** 2026-10-28  
 **Date updated:** 2026-10-29
@@ -241,7 +241,7 @@ Python 3 with the standard library only, driven by a bash entry point so it matc
 | --- | --- |
 | `build-site-id-map` | Entry point. Runs `site_id_map.py`. |
 | `site_id_map.py` | Parsers, crosswalk rules, and checks. |
-| [`site_id_map.tsv`](../../proposals/REALIGN_BUGS_SITE_IDS/data/site_id_map.tsv) | Generated crosswalk, 1,415 rows, tracked as audit evidence. |
+| [`site_id_map.tsv`](../../proposals/done/REALIGN_BUGS_SITE_IDS/data/site_id_map.tsv) | Generated crosswalk, 1,415 rows, tracked as audit evidence. |
 
 > Work record and reproduction steps: [phase-1-summary.md](./archive/phase-1-summary.md).
 
@@ -252,7 +252,7 @@ Python 3 with the standard library only, driven by a bash entry point so it matc
 
 > The generator reads files only. It opens no database and writes no payload. It writes the TSV only when every check passes, so a failed run leaves the previous artifact in place.
 
-> These historical checks used the 2023 payloads before the Track A rewrite. See the [Phase 1 task plan](../../proposals/REALIGN_BUGS_SITE_IDS/REALIGN_BUGS_SITE_IDS_PHASE_1_TASK_PLAN.md) for the source version and reproduction method.
+> These historical checks used the 2023 payloads before the Track A rewrite. See the [Phase 1 task plan](../../proposals/done/REALIGN_BUGS_SITE_IDS/REALIGN_BUGS_SITE_IDS_PHASE_1_TASK_PLAN.md) for the source version and reproduction method.
 
 ### Source keys
 

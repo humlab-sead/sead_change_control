@@ -131,7 +131,7 @@ begin
         comment on column tbl_data_providers.data_provider_id is
             'Identifies the data provider.';
         comment on column tbl_data_providers.data_provider_code is
-            'Optional code used to identify the data provider in an external or local system.';
+            'Required unique code used to identify the data provider in an external or local system.';
         comment on column tbl_data_providers.data_provider_uuid is
             'Unique UUID generated for the data provider.';
         comment on column tbl_data_providers.data_provider_name is

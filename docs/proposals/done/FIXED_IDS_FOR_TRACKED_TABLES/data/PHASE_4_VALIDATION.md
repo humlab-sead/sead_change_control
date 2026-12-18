@@ -91,7 +91,7 @@ Paths for `scripts/` and `data/` are in `docs/proposals/FIXED_IDS_FOR_TRACKED_TA
 | `PH4-AC-2` | `P-AC-5` | `V-1`: 0 findings on `f9bdbf6` |
 | `PH4-AC-3` | `P-AC-7` | `V-7`: the expected error on the final database |
 | `PH4-AC-4` | `P-AC-6` | The Baseline and Final commit sections above, and `V-10` |
-| `PH4-AC-5` | none | `V-11`: the release note in [RELEASE-NOTES.md](../../../RELEASE-NOTES.md) |
+| `PH4-AC-5` | none | `V-11`: the release note in [RELEASE-NOTES.md](../../../../RELEASE-NOTES.md) |
 
 | Proposal criterion | Phase 4 criterion | Result |
 | --- | --- | --- |
