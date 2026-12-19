@@ -107,6 +107,30 @@ Options:
    --deploy-to-tag @2026.05
 ```
 
+### Create a snapshot and deploy later changes on top of it
+
+A snapshot is a dump of a whole database, including the Sqitch record of deployed changes. It is written to `starting_point/<database>_<YYYYMMDD>.sql.gz`, which is not git-ignored.
+
+```bash
+./bin/deploy-staging --create-snapshot --source sead_staging_202610
+```
+
+Restore it under any name and deploy to a later tag. Tags that the snapshot already records are skipped, together with their deploy hooks:
+
+```bash
+./bin/deploy-staging \
+   --create-database \
+   --source-type dump \
+   --source ./starting_point/sead_staging_202610_20261219.sql.gz \
+   --target-db-name sead_staging_202612 \
+   --deploy-to-tag @2026.12
+```
+
+- The roles that own objects or have grants must already exist on the server. The snapshot does not contain roles.
+- Grants and settings on the database itself are not included.
+- `starting_point/role_permissions.sql.gz` is applied after the restore, as for every dump.
+- The script stops before changing anything if the dump cannot be read, or if it drops, creates or connects to its own database. Snapshots made up to v1.26.0 do that: restoring one replaces the database it was taken from. Make a new snapshot instead, and do not restore the old one by other means.
+
 ### Deploy the release chain up to a tag
 
 ```bash
