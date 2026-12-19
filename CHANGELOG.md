@@ -4,6 +4,20 @@
 > All notable changes to this project will be documented in this file
 
 
+## [1.26.0](https://github.com/humlab-sead/sead_change_control/compare/v1.25.0...v1.26.0) (2026-12-19)
+
+### 🍕 Features
+
+* **sead_model:** add tracked entity tables and UUID columns ([35ae4c8](https://github.com/humlab-sead/sead_change_control/commit/35ae4c87f80177390c53dc7ff50dbd26376c61dd)), closes [#512](https://github.com/humlab-sead/sead_change_control/issues/512)
+
+### 🐛 Bug Fixes
+
+* **sead_model:** match the tracked entity tables to issue 511 ([e0bd48e](https://github.com/humlab-sead/sead_change_control/commit/e0bd48e648540fa2d7f7d9b350a3244b59d074f6)), closes [#511](https://github.com/humlab-sead/sead_change_control/issues/511)
+
+### 📝 Documentation
+
+* **release:** add the [@2026](https://github.com/2026).12 release notes ([4ba841c](https://github.com/humlab-sead/sead_change_control/commit/4ba841cd9a90e78ee3592040d6778cb4d0a640a7))
+
 ## [1.25.0](https://github.com/humlab-sead/sead_change_control/compare/v1.24.0...v1.25.0) (2026-12-18)
 
 ### 🍕 Features
