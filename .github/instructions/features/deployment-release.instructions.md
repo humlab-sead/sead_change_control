@@ -25,8 +25,10 @@ sqitch status --target db:pg://<user>@<host>:<port>/<database> -C general
   --create-database \
   --source-type empty \
   --target-db-name sead_staging_test \
-  --deploy-to-tag latest
+  --deploy-to-tag latest-release
 ```
+
+`latest-release` is the newest release tag in the plan files. Changes added after that tag are pending: they are not released, and are not deployed until they are given a release tag.
 
 ## Promote dev to the staging branch
 
@@ -40,7 +42,17 @@ The Git `staging` branch is separate from a staging database. The branch starts 
 ### Tag a release
 
 ```bash
-bin/tag-projects --tag "@2026.05" --note "May 2026 release"
+bin/tag-projects --tag "@2026.05" --note "May 2026 release" --ignore-git
+```
+
+`tag-projects` adds the Sqitch tag at the end of each `sqitch.plan`. If a change is not ready for release, move the tag line above it.
+
+It does not create a git tag, and `bin/deploy-staging` requires a git tag with the same name. Commit the plan files, get them into `dev` through a pull request, then create and push the git tag:
+
+```bash
+git switch dev && git pull
+git tag @2026.05
+git push origin @2026.05
 ```
 
 ## Monthly Release Checklist

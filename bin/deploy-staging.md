@@ -7,7 +7,7 @@
 The script coordinates staging deployment by:
 
 - Creating a target database from an empty start, an existing database, or a dump file.
-- Deploying to `latest`, to a specific release tag, to a chain of release tags, or to a single change request.
+- Deploying to the latest release, to a specific release tag, to a chain of release tags, or to a single change request.
 - Running deployment in project order.
 - Running tag-level and CR-level deploy hooks when they exist.
 - Writing a deploy log under `logs/`.
@@ -51,7 +51,7 @@ Options:
                                                       Default: "empty" if source type is "empty" (value is ignored)
       --on-conflict [drop|rename]     Specify what happens if the target database already exists.
                                                       Optional if "--create-database" is specified. Default: rename
-      --deploy-to-tag TAG             Deploy to a specific tag. Set tag to "latest" for full deployment
+      --deploy-to-tag TAG             Deploy to a specific tag, or "latest-release"
       --deploy-from-tag TAG           Start deployment from tag TAG. Only valid for source type "db"
       --deploy-chain-to-tag TAG       Deploy the entire chain of databases up to the specified tag
       --deploy-starting-point         Create a starting point, then exit
@@ -64,15 +64,17 @@ Options:
 
 ## Standard Examples
 
-### Create a fresh staging database and deploy to latest
+### Create a fresh staging database and deploy the latest release
 
 ```bash
 ./bin/deploy-staging \
    --create-database \
    --source-type empty \
    --target-db-name sead_staging_test \
-   --deploy-to-tag latest
+   --deploy-to-tag latest-release
 ```
+
+`latest-release` is the newest release tag in the plan files. Changes added after that tag are pending: they are not released, and are not deployed until they are given a release tag.
 
 ### Create a fresh staging database and deploy to a release tag
 

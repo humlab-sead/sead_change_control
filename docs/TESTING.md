@@ -36,7 +36,7 @@ The normal validation path is through `bin/deploy-staging`.
 Typical staging validation means:
 
 1. Create a fresh or controlled target database.
-2. Deploy to the intended tag or to the latest state.
+2. Deploy to the intended tag or to the latest release (`latest-release`).
 3. Confirm that the deployment completed successfully.
 4. Check the affected schema objects, data state, or downstream behavior.
 5. Record any manual follow-up needed for release validation.

@@ -52,15 +52,17 @@ Run `make help` for the other recipes.
 
 Use the project-local `sqitch.plan` history when tags or expected state look inconsistent.
 
-### Create a fresh staging database and deploy to latest
+### Create a fresh staging database and deploy the latest release
 
 ```bash
 ./bin/deploy-staging \
   --create-database \
   --source-type empty \
   --target-db-name sead_staging_test \
-  --deploy-to-tag latest
+  --deploy-to-tag latest-release
 ```
+
+`latest-release` is the newest release tag in the plan files. Changes added after that tag are pending: they are not released, and are not deployed until they are given a release tag.
 
 This is the default pattern when you need a clean validation target.
 
@@ -79,7 +81,17 @@ Use tagged deployment when validating a release boundary rather than the current
 ### Tag a release
 
 ```bash
-bin/tag-projects --tag "@2026.05" --note "May 2026 release"
+bin/tag-projects --tag "@2026.05" --note "May 2026 release" --ignore-git
+```
+
+`tag-projects` adds the Sqitch tag at the end of each `sqitch.plan`. If a change is not ready for release, move the tag line above it.
+
+It does not create a git tag, and `bin/deploy-staging` requires a git tag with the same name. Commit the plan files, get them into `dev` through a pull request, then create and push the git tag:
+
+```bash
+git switch dev && git pull
+git tag @2026.05
+git push origin @2026.05
 ```
 
 Release tags should follow the `@YYYY.MM` format.

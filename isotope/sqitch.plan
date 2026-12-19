@@ -16,6 +16,10 @@
 @2026.02 2026-02-10T13:49:44Z Roger Mähler <roger.mahler@umu.se> # February
 @2026.10 2026-10-05T15:06:16Z Johan von Boer <johan.von.boer@umu.se> # October 2026 release (timeline in plain years BP)
 
+@2026.12 2026-12-19T11:35:36Z roger <roger@humlabsead.srv.its.umu.se> # December
+
+# NOTE! Pending not-ready to be released follows
+
 20260101_DML_SUBMISSION_GLYKOU_CARBON_COMMIT 2026-09-03T07:44:44Z Johan von Boer <johan.von.boer@umu.se> # https://github.com/humlab-sead/sead_change_control/issues/442: Glykou et.al 2021 Carbon dataset
 20260101_DML_SUBMISSION_GLYKOU_RADIOCARBON_COMMIT 2026-09-03T07:45:05Z Johan von Boer <johan.von.boer@umu.se> # https://github.com/humlab-sead/sead_change_control/issues/443: Glykou et.al 2021 Radiocarbon dataset
 20260101_DML_SUBMISSION_GLYKOU_STRONTIUM_COMMIT 2026-09-03T07:45:49Z Johan von Boer <johan.von.boer@umu.se> # https://github.com/humlab-sead/sead_change_control/issues/444: Glykou et.al 2021 Strontium dataset
