@@ -199,6 +199,12 @@ class DeployStagingTest(unittest.TestCase):
         self.assertEqual(len(restores), 2)
         self.assertLess(calls.index(drop), restores[0])
 
+    def test_public_is_dropped_when_the_dump_has_windows_line_endings(self):
+        # starting_point/sead_master_9_public.sql.gz has them.
+        result = self.restore(DUMP_WITH_PUBLIC.replace("\n", "\r\n"), "--deploy-starting-point")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(len(self.calls("drop schema")), 1)
+
     def test_deploy_on_a_dump_skips_tags_it_already_records(self):
         self.set_status(DEPLOYED_TO_OCTOBER)
         result = self.restore(DUMP_WITHOUT_PUBLIC, "--deploy-to-tag", "@2026.12")

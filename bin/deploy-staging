@@ -511,7 +511,8 @@ function setup_target() {
 	    execute_sql "postgres" "create database ${target_name} owner sead_master;"
 
 	    # pg_dump 15 and later expect schema public to exist. Older dumps create it themselves.
-	    if zcat "$source_name" | grep -xF 'CREATE SCHEMA public;' > /dev/null; then
+	    # The default starting point has Windows line endings, hence the [[:space:]]*.
+	    if zcat "$source_name" | grep -E '^CREATE SCHEMA public;[[:space:]]*$' > /dev/null; then
 	        execute_sql "$target_name" "drop schema if exists public;"
 	    fi
 
