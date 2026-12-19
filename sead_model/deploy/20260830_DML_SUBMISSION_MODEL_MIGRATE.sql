@@ -445,8 +445,8 @@ begin
     ** Initialize tracked entity types
     **********************************************************************************************************************/
 
-    if not exists (select 1 from public.tbl_submission_tracked_entity_types) then
-      insert into public.tbl_submission_tracked_entity_types (tracked_entity_type_id, entity_type, table_name, uuid_column_name)
+    if not exists (select 1 from public.tbl_tracked_entity_types) then
+      insert into public.tbl_tracked_entity_types (tracked_entity_type_id, entity_type, table_name, uuid_column_name)
         values
             ( 1, 'dataset', 'tbl_datasets', 'dataset_uuid'),
             ( 2, 'sample', 'tbl_physical_samples', 'physical_sample_uuid'),

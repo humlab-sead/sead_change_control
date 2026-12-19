@@ -12,7 +12,7 @@
 
 begin;
 
-/* UUID columns for the tables of the tracked entity types (tbl_submission_tracked_entity_types) */
+/* UUID columns for the tables of the tracked entity types (tbl_tracked_entity_types) */
 alter table tbl_physical_samples add column if not exists physical_sample_uuid uuid not null default uuid_generate_v4() unique;
 alter table tbl_abundance_elements add column if not exists abundance_element_uuid uuid not null default uuid_generate_v4() unique;
 alter table tbl_activity_types add column if not exists activity_type_uuid uuid not null default uuid_generate_v4() unique;
