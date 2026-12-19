@@ -37,6 +37,7 @@
 
 20261030_DML_REALIGN_BUGS_SITE_IDS 2026-10-30T22:07:12Z Johan von Boer <johan.von.boer@umu.se> # https://github.com/humlab-sead/sead_change_control/issues/460: Realign 2023 Bugs site IDs from the reviewed site_id_map.tsv crosswalk; preserve a no-op on databases built from the corrected Track A payload.
 
+@2026.12 2026-12-19T11:35:36Z roger <roger@humlabsead.srv.its.umu.se> # December
 @2026.10 2026-10-05T15:06:15Z Johan von Boer <johan.von.boer@umu.se> # October 2026 release (timeline in plain years BP)
 
 

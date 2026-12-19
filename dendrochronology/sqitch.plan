@@ -36,5 +36,9 @@
 @2026.04 2026-04-02T11:00:38Z Johan von Boer <johan.von.boer@umu.se> # April
 @2026.10 2026-10-05T15:06:15Z Roger Mähler <roger.mahler@umu.se>  # October 2026 release
 
+@2026.12 2026-12-19T11:35:35Z roger <roger@humlabsead.srv.its.umu.se> # December
+
+# NOTE! Pending not-ready to be released follows
+
 20250107_DML_SUBMISSION_LUND_ARCHAELOGICAL_DATA_20200630_COMMIT 2026-09-03T11:27:43Z Johan von Boer <johan.von.boer@umu.se> # https://github.com/humlab-sead/sead_change_control/issues/341: This dataset is the 20200630 submission of archaeological data from the Lund dendro lab. The pilot data from the VISEAD project is not part of this import.
 20260101_DML_SUBMISSION_GBG_STH_LIVING_TREES_COMMIT 2026-09-03T11:16:33Z Johan von Boer <johan.von.boer@umu.se> # https://github.com/humlab-sead/sead_change_control/issues/339: This data submission holds the dendrochronological data from living trees at the Gothenburg and Stockholm labs.
