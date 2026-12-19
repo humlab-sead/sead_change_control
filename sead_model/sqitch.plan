@@ -40,3 +40,5 @@ SEAD_MODEL_COMMENTS 2026-02-11T07:53:57Z Roger Mähler <roger.mahler@umu.se> # h
 20260830_DML_SUBMISSION_MODEL_MIGRATE 2026-09-27T07:46:34Z Johan von Boer <johan.von.boer@umu.se> # https://github.com/humlab-sead/sead_change_control/issues/450: Migrate legacy data to new model
 
 @2026.10 2026-10-05T15:06:13Z Johan von Boer <johan.von.boer@umu.se> # October 2026 release (timeline in plain years BP)
+
+20261219_DML_ADD_UUID_COLUMNS 2026-12-19T08:03:02Z roger <roger@humlabsead.srv.its.umu.se> # https://github.com/humlab-sead/sead_change_control/issues/512: Add UUID columns to all tracked entities

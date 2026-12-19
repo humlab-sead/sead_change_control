@@ -423,8 +423,9 @@ begin
     /*********************************************************************************************************************
     ** Initialize data providers from tbl_dataset_masters
     **********************************************************************************************************************/
+
     if not exists (select 1 from public.tbl_data_providers) then
-    insert into public.tbl_data_providers (data_provider_id, data_provider_code, data_provider_name, notes, contact_id, biblio_id, url)
+      insert into public.tbl_data_providers (data_provider_id, data_provider_code, data_provider_name, notes, contact_id, biblio_id, url)
         values
             ( 1, 'bugscep', 'Bugs database', 'The Bugs Coleopteran Ecology Package (BugsCEP), and all earlier versions. Data imported from this system or marked as belonging to it. Quaternary fossil insects.', NULL, NULL, 'http://www.bugscep.com/'),
             ( 2, 'mal',  'Environmental Archaeology Lab (Umeå)/MAL', 'Data created by staff at the Environmental Archaeology Lab, Umeå University, Sweden.', NULL, NULL, 'https://www.umu.se/forskning/infrastruktur/mal/'),
@@ -440,6 +441,86 @@ begin
             (18, 'skea', 'Stilborg Keramikanalys (SKEA)', NULL, NULL, NULL, NULL);
     end if;
 
+    /*********************************************************************************************************************
+    ** Initialize tracked entity types
+    **********************************************************************************************************************/
+
+    if not exists (select 1 from public.tbl_submission_tracked_entity_types) then
+      insert into public.tbl_submission_tracked_entity_types (tracked_entity_type_id, entity_type, table_name, uuid_column_name)
+        values
+            ( 1, 'dataset', 'tbl_datasets', 'dataset_uuid'),
+            ( 2, 'sample', 'tbl_physical_samples', 'physical_sample_uuid'),
+            ( 3, 'sample_group', 'tbl_sample_groups', 'sample_group_uuid'),
+            ( 4, 'submission', 'tbl_submissions', 'submission_uuid'),
+            ( 5, 'submission_task', 'tbl_submission_tasks', 'submission_task_uuid'),
+            ( 6, 'abundance_element', 'tbl_abundance_elements', 'abundance_element_uuid'),
+            ( 7, 'activity_type', 'tbl_activity_types', 'activity_type_uuid'),
+            ( 8, 'age_type', 'tbl_age_types', 'age_type_uuid'),
+            ( 9, 'alt_ref_type', 'tbl_alt_ref_types', 'alt_ref_type_uuid'),
+            (10, 'chronology', 'tbl_chronologies', 'chronology_uuid'),
+            (11, 'citation', 'tbl_biblio', 'biblio_uuid'),
+            (12, 'colour', 'tbl_colours', 'colour_uuid'),
+            (13, 'contact', 'tbl_contacts', 'contact_uuid'),
+            (14, 'contact_type', 'tbl_contact_types', 'contact_type_uuid'),
+            (15, 'coordinate_method_dimension', 'tbl_coordinate_method_dimensions', 'coordinate_method_dimension_uuid'),
+            (16, 'data_provider', 'tbl_data_providers', 'data_provider_uuid'),
+            (17, 'data_type', 'tbl_data_types', 'data_type_uuid'),
+            (18, 'data_type_group', 'tbl_data_type_groups', 'data_type_group_uuid'),
+            (19, 'dataset_submission_type', 'tbl_dataset_submission_types', 'submission_type_uuid'),
+            (20, 'dating_lab', 'tbl_dating_labs', 'dating_lab_uuid'),
+            (21, 'dating_material', 'tbl_dating_material', 'dating_material_uuid'),
+            (22, 'dating_uncertainty', 'tbl_dating_uncertainty', 'dating_uncertainty_uuid'),
+            (23, 'dendro_lookup', 'tbl_dendro_lookup', 'dendro_lookup_uuid'),
+            (24, 'dimension', 'tbl_dimensions', 'dimension_uuid'),
+            (25, 'ecocode_definition', 'tbl_ecocode_definitions', 'ecocode_definition_uuid'),
+            (26, 'ecocode_group', 'tbl_ecocode_groups', 'ecocode_group_uuid'),
+            (27, 'ecocode_system', 'tbl_ecocode_systems', 'ecocode_system_uuid'),
+            (28, 'feature', 'tbl_features', 'feature_uuid'),
+            (29, 'feature_type', 'tbl_feature_types', 'feature_type_uuid'),
+            (30, 'horizon', 'tbl_horizons', 'horizon_uuid'),
+            (31, 'identification_level', 'tbl_identification_levels', 'identification_level_uuid'),
+            (32, 'language', 'tbl_languages', 'language_uuid'),
+            (33, 'location', 'tbl_locations', 'location_uuid'),
+            (34, 'location_type', 'tbl_location_types', 'location_type_uuid'),
+            (35, 'master_dataset', 'tbl_dataset_masters', 'master_set_uuid'),
+            (36, 'method', 'tbl_methods', 'method_uuid'),
+            (37, 'method_group', 'tbl_method_groups', 'method_group_uuid'),
+            (38, 'modification_type', 'tbl_modification_types', 'modification_type_uuid'),
+            (39, 'project', 'tbl_projects', 'project_uuid'),
+            (40, 'project_stage', 'tbl_project_stages', 'project_stage_uuid'),
+            (41, 'project_type', 'tbl_project_types', 'project_type_uuid'),
+            (42, 'property_type', 'tbl_property_types', 'property_type_uuid'),
+            (43, 'property_type_group', 'tbl_property_type_groups', 'property_type_group_uuid'),
+            (44, 'rdb_system', 'tbl_rdb_systems', 'rdb_system_uuid'),
+            (45, 'record_type', 'tbl_record_types', 'record_type_uuid'),
+            (46, 'relative_age_type', 'tbl_relative_age_types', 'relative_age_type_uuid'),
+            (47, 'relative_ages', 'tbl_relative_ages', 'relative_age_uuid'),
+            (48, 'sample_description_type', 'tbl_sample_description_types', 'sample_description_type_uuid'),
+            (49, 'sample_group_description_type', 'tbl_sample_group_description_types', 'sample_group_description_type_uuid'),
+            (50, 'sample_group_sampling_context', 'tbl_sample_group_sampling_contexts', 'sampling_context_uuid'),
+            (51, 'sample_location_type', 'tbl_sample_location_types', 'sample_location_type_uuid'),
+            (52, 'sample_type', 'tbl_sample_types', 'sample_type_uuid'),
+            (53, 'season', 'tbl_seasons', 'season_uuid'),
+            (54, 'season_type', 'tbl_season_types', 'season_type_uuid'),
+            (55, 'site', 'tbl_sites', 'site_uuid'),
+            (56, 'site_type', 'tbl_site_types', 'site_type_uuid'),
+            (57, 'site_type_group', 'tbl_site_type_groups', 'site_type_group_uuid'),
+            (58, 'species_association_type', 'tbl_species_association_types', 'association_type_uuid'),
+            (59, 'submission_state', 'tbl_submission_states', 'submission_state_uuid'),
+            (60, 'submission_task_type', 'tbl_submission_task_types', 'submission_task_type_uuid'),
+            (61, 'taxa', 'tbl_taxa_tree_master', 'taxon_uuid'),
+            (62, 'taxa_tree_author', 'tbl_taxa_tree_authors', 'author_uuid'),
+            (63, 'taxa_tree_family', 'tbl_taxa_tree_families', 'family_uuid'),
+            (64, 'taxa_tree_genus', 'tbl_taxa_tree_genera', 'genus_uuid'),
+            (65, 'taxa_tree_order', 'tbl_taxa_tree_orders', 'order_uuid'),
+            (66, 'taxonomic_order_system', 'tbl_taxonomic_order_systems', 'taxonomic_order_system_uuid'),
+            (67, 'unit', 'tbl_units', 'unit_uuid'),
+            (68, 'value_class', 'tbl_value_classes', 'value_class_uuid'),
+            (69, 'value_qualifier', 'tbl_value_qualifiers', 'qualifier_uuid'),
+            (70, 'value_qualifier_symbol', 'tbl_value_qualifier_symbols', 'qualifier_symbol_uuid'),
+            (71, 'value_type', 'tbl_value_types', 'value_type_uuid');
+    end if;
+ 
     raise notice 'Starting migration of submission datasets';
 
     perform fn_migrate_submissions();
