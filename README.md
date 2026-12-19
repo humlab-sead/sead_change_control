@@ -77,7 +77,7 @@ Use `bin/deploy-staging` as the standard deployment entry point for staging and 
   --create-database \
   --source-type empty \
   --target-db-name sead_staging_test \
-  --deploy-to-tag latest
+  --deploy-to-tag latest-release
 ```
 
 See [docs/OPERATIONS.md](docs/OPERATIONS.md) for the workflow and [bin/deploy-staging.md](bin/deploy-staging.md) for full command reference.

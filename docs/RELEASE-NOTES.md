@@ -1,3 +1,49 @@
+# Release Notes December 2026
+
+## Overview
+
+Release tag `@2026.12`. It prepares the SEAD schema for the SIMS identity cutover: every tracked entity gets a UUID column, and SEAD can record which tracked entities a submission added.
+
+### Change requests in this release
+
+- `sead_model:20261219_DML_ADD_UUID_COLUMNS`: UUID columns on all tracked entity tables ([#512](https://github.com/humlab-sead/sead_change_control/issues/512)).
+- `bugs:20261030_DML_REALIGN_BUGS_SITE_IDS`: realigns BugsCEP site IDs in databases that applied the released 2023 payload ([#460](https://github.com/humlab-sead/sead_change_control/issues/460)).
+- `subsystem:20261209_DDL_ADD_AUTHORITY_SCHEMA`: creates the authority schema ([#482](https://github.com/humlab-sead/sead_change_control/issues/482)).
+
+### Schema changes
+
+- New table `tbl_tracked_entity_types`: the table and UUID column of each of the 71 tracked or reconciled entity types ([#511](https://github.com/humlab-sead/sead_change_control/issues/511)).
+- New table `tbl_submission_tracked_entities`: the tracked entities that each submission added ([#511](https://github.com/humlab-sead/sead_change_control/issues/511)). Nothing fills it yet.
+- UUID columns added where they were missing. Each is named after the table's ID column, with `_uuid` instead of `_id`.
+- Renamed: `tbl_property_types.uuid` to `property_type_uuid`, and `tbl_value_qualifier_symbols.qualifier_uuid` to `qualifier_symbol_uuid`.
+- ID sequences restored for `tbl_analysis_entity_ages`, `tbl_rdb_codes`, `tbl_sample_group_descriptions` and `tbl_site_other_records`, and added for `tbl_value_type_items`. These hold child entities, whose IDs SEAD assigns.
+
+The two tracked entity tables were added by patching `sead_model:20260830_DDL_SUBMISSION_MODEL_REFACTOR` and `sead_model:20260830_DML_SUBMISSION_MODEL_MIGRATE` in place. Both were released in `@2026.10`.
+
+### Caveats
+
+- A database that already has the two `20260830` changes does not get the tracked entity tables. It must be rebuilt from empty. It does get the UUID columns, renames and sequences.
+- Anything that reads either renamed column by its old name fails.
+- UUIDs are generated when a database is built, so two builds from empty have different UUIDs.
+- The UUID columns have defaults. They must be dropped before a database is dumped as the new starting point for SIMS.
+- `value_class_uuid`, `tbl_value_qualifiers.qualifier_uuid`, `qualifier_symbol_uuid` and `value_type_uuid` have no unique constraint.
+
+### Deployment scripts
+
+- `bin/deploy-staging` takes `latest-release` instead of `latest`. It deploys up to the newest release tag.
+- Changes listed after the newest release tag are pending and are not deployed.
+
+### Not in this release
+
+- `archaeobotany`: the Arbodat pilot project.
+- `dendrochronology`: the Lund archaeological data and the Gothenburg and Stockholm living trees.
+- `isotope`: the three Glykou datasets and the Strucke pilot project.
+- `utility`: the copy of the national heritage site register is commented out of the plan.
+
+### Validation
+
+Built from empty to `@2026.12` on a staging server on 2026-12-19, not a production deployment. All 165 changes reported `ok`. Every tracked entity type points to a `NOT NULL` UUID column, no UUID is shared, and every dataset has a submission. Sqitch verify scripts were not run.
+
 # Release Notes December 2023 
 
 ## Overview
