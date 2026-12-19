@@ -4,6 +4,17 @@
 > All notable changes to this project will be documented in this file
 
 
+## [1.26.1](https://github.com/humlab-sead/sead_change_control/compare/v1.26.0...v1.26.1) (2026-12-19)
+
+### 🐛 Bug Fixes
+
+* **bin:** make deploy-staging snapshots restorable under another name ([8a99ef6](https://github.com/humlab-sead/sead_change_control/commit/8a99ef6a1fef4452957a86cc6576248361bdd6bb))
+* **bin:** recognise the default starting point's line endings in deploy-staging ([75b064e](https://github.com/humlab-sead/sead_change_control/commit/75b064ed70367b708e066b247bc1935d5a76165c))
+
+### 📝 Documentation
+
+* **proposals:** propose tools for manual SIMS identity allocation ([93310bd](https://github.com/humlab-sead/sead_change_control/commit/93310bde65191ed6c7f4a51a7e8da44be316ff50))
+
 ## [1.26.0](https://github.com/humlab-sead/sead_change_control/compare/v1.25.0...v1.26.0) (2026-12-19)
 
 ### 🍕 Features
