@@ -90,9 +90,9 @@ Options:
                                     Default: "empty" if "source_type" is "empty" (value is ignored)
     --on-conflict [drop|rename]     Specify the action if the target database already exists: drop or rename it.
                                     Optional if "--create-database" is specified, otherwise ignored. Default: rename
-    --deploy-to-tag TAG             Specify the Sqitch deploy tag. Optional. Set tag to "latest" for full deployment
+    --deploy-to-tag TAG             Specify the Sqitch deploy tag. Use "latest-release" for the newest release tag
     --deploy-from-tag TAG           Start deploy from tag TAG. Optional. Only valid for source type "db".
-    --deploy-chain-to-tag TAG       Deploy the entire chain of databases up to the specified tag. Optional. Set tag to "latest" for full deployment
+    --deploy-chain-to-tag TAG       Deploy the entire chain of databases up to the specified tag. Use "latest-release" for the newest release tag
     --deploy-starting-point         Create a starting point, then exit
     --deploy-single-change-request  Only deploy given CR, then exit
     --deploy-single-change-request  Only deploy given CR, then exit
@@ -606,6 +606,28 @@ function find_tags()
     echo $(grep --no-filename -E "^@" */sqitch.plan | cut --delimiter=' ' --fields=1 | sort | uniq)
 }
 
+function resolve_latest_release()
+{
+    # Replaces "latest-release" with the newest release tag in the plan files.
+    # Changes after that tag are pending and are not deployed.
+
+    if [ "$g_target_tag" == "latest" ] || [ "$g_target_chain_tag" == "latest" ]; then
+        usage "\"latest\" is no longer supported, use \"latest-release\" to deploy up to the newest release tag"
+    fi
+
+    local release_tag=$(find_tags | awk '{print $NF}')
+
+    if [ "$g_target_tag" == "latest-release" ]; then
+        g_target_tag=$release_tag
+        info "latest-release is $release_tag"
+    fi
+
+    if [ "$g_target_chain_tag" == "latest-release" ]; then
+        g_target_chain_tag=$release_tag
+        info "latest-release is $release_tag"
+    fi
+}
+
 function deploy_to_tag()
 {
     # Deploys all project to specified release tag
@@ -617,10 +639,6 @@ function deploy_to_tag()
     if [ "$target_tag" == "" ]; then
         error "target deploy tag not specified"
         exit 0
-    fi
-
-    if [ "$target_tag" == "latest" ]; then
-        target_tag=
     fi
 
     verify_target_database $target_name
@@ -865,6 +883,8 @@ if [ "$g_deploy_starting_point" == "YES" ]; then
 fi
 
 git pull &> /dev/null
+
+resolve_latest_release
 
 verify_options
 

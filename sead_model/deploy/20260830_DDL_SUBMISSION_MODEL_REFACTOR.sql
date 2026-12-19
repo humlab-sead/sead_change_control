@@ -68,6 +68,20 @@ begin
             submission_uuid uuid not null default uuid_generate_v4() unique
         );
 
+        create table tbl_tracked_entity_types (
+            tracked_entity_type_id integer primary key,
+            entity_type text not null unique,
+            table_name text not null unique,
+            uuid_column_name text not null
+        );
+
+        create table tbl_submission_tracked_entities (
+            submission_tracked_entity_id serial primary key,
+            submission_id integer not null references tbl_submissions(submission_id) on update cascade,
+            tracked_entity_type_id integer not null references tbl_tracked_entity_types(tracked_entity_type_id) on update cascade,
+            entity_uuid uuid not null unique
+        );
+
         create table tbl_submission_task_types (
             submission_task_type_id integer primary key,
             action_task_name text not null,
@@ -99,6 +113,7 @@ begin
         create index idx_submission_tasks_submission_id on tbl_submission_tasks(submission_id);
         create index idx_submission_tasks_biblio_id on tbl_submission_tasks(biblio_id);
         create index idx_datasets_submission_id on tbl_datasets(submission_id);
+        create index idx_submission_tracked_entities_submission_id on tbl_submission_tracked_entities(submission_id);
 
 
         comment on table tbl_dataset_masters is
@@ -176,6 +191,28 @@ begin
         comment on column tbl_submissions.submission_uuid is
             'Unique UUID generated for the submission.';
 
+        comment on table tbl_tracked_entity_types is
+            'States which table and UUID column each tracked entity type is stored in.';
+        comment on column tbl_tracked_entity_types.tracked_entity_type_id is
+            'Identifies the tracked entity type.';
+        comment on column tbl_tracked_entity_types.entity_type is
+            'The entity-type name used by SIMS.';
+        comment on column tbl_tracked_entity_types.table_name is
+            'Table that stores entities of this type.';
+        comment on column tbl_tracked_entity_types.uuid_column_name is
+            'Column in that table that holds the entity UUID.';
+
+        comment on table tbl_submission_tracked_entities is
+            'Records the tracked entities that each submission added.';
+        comment on column tbl_submission_tracked_entities.submission_tracked_entity_id is
+            'Primary key (automatically incremented).';
+        comment on column tbl_submission_tracked_entities.submission_id is
+            'Identifies the submission to which the tracked entity belongs.';
+        comment on column tbl_submission_tracked_entities.tracked_entity_type_id is
+            'Identifies the type of the tracked entity.';
+        comment on column tbl_submission_tracked_entities.entity_uuid is
+            'Unique UUID of the tracked entity.';
+
         comment on table tbl_submission_task_types is
             'Defines the types of tasks associated with submissions.';
         comment on column tbl_submission_task_types.submission_task_type_id is
@@ -210,6 +247,8 @@ begin
         grant select on tbl_submission_states to public;
         grant select on tbl_data_providers to public;
         grant select on tbl_submissions to public;
+        grant select on tbl_tracked_entity_types to public;
+        grant select on tbl_submission_tracked_entities to public;
         grant select on tbl_submission_task_types to public;
         grant select on tbl_submission_tasks to public;
 
