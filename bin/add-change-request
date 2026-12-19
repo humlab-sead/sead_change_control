@@ -28,6 +28,7 @@ today=$(date +%Y-%m-%d)
 issue_id=
 create_issue=NO
 script_dir=$(cd "$( dirname "${BASH_SOURCE[0]}")" && pwd )
+. "$script_dir/utility.sh"
 
 POSITIONAL=()
 while [[ $# -gt 0 ]]
@@ -83,6 +84,12 @@ if [ ! -f "$project/sqitch.plan" ]; then
     exit 64
 fi
 
+if [ ! -d "$script_dir/../.sqitch/templates" ]; then
+    echo "error: repository Sqitch templates not found" >&2
+    exit 1
+fi
+template_dir=$(realpath --relative-to="$project" "$script_dir/../.sqitch/templates")
+
 if [ -z "$issue_id" ] && [ "$create_issue" == "YES" ]; then
 
     issue_body=$(cat <<EOF
@@ -114,6 +121,22 @@ fi
 
 note="https://github.com/humlab-sead/sead_change_control/issues/${issue_id}: $note"
 
-sqitch add "$change" --set today="$today" -C $project -n "$note" "${POSITIONAL[@]}"
+sqitch add "$change" --set today="$today" --template-directory "$template_dir" -C "$project" -n "$note" "${POSITIONAL[@]}"
 
-$script_dir/update-cr-header --change $change --project $project
+author=$(get_cr_author "$project" "$change")
+if [ -z "$author" ]; then
+    echo "error: could not read the change author from $project/sqitch.plan" >&2
+    exit 1
+fi
+for type in deploy revert verify; do
+    filename="$project/$type/$change.sql"
+    if [ -f "$filename" ]; then
+        if ! has_cr_metadata_header "$filename"; then
+            echo "error: $filename has no SQL metadata header; add one before updating" >&2
+            exit 1
+        fi
+        replace_or_add_line "$filename" "  Author" "  Author        $author"
+    fi
+done
+
+"$script_dir/update-cr-header" --change "$change" --project "$project"
