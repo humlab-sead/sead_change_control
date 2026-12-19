@@ -258,12 +258,14 @@ function create_snapshot()
         usage "invalid options for snapshot"
     fi
 
+    # Do not add -C or -c: the dump would then drop and recreate the source database
+    # when it is restored, instead of filling the target database.
     snapshot_name=./starting_point/${g_source_name}_`date "+%Y%m%d"`.sql
 
     if [ "$g_dry_run" == "YES" ]; then
-        echo pg_dump -C -c --if-exists -d "${g_source_name}" -h "$g_host" -p "$g_port" -F p -U $g_user -f $snapshot_name
+        echo pg_dump -d "${g_source_name}" -h "$g_host" -p "$g_port" -F p -U $g_user -f $snapshot_name
     else
-        pg_dump -C -c --if-exists -d "${g_source_name}" -h "$g_host" -p "$g_port" -F p -U $g_user -f $snapshot_name
+        pg_dump -d "${g_source_name}" -h "$g_host" -p "$g_port" -F p -U $g_user -f $snapshot_name
         gzip $snapshot_name
     fi
 }
@@ -407,6 +409,22 @@ function dbexecgz() {
     fi
 }
 
+function check_dump_file() {
+    # Exits if the dump cannot be read, or if it selects its own database. Such a dump
+    # (pg_dump -C) would replace the database it was taken from, not fill the target.
+    local dump_file=$1
+
+    if ! gzip -t "$dump_file"; then
+        error "cannot read dump file $dump_file"
+        exit 64
+    fi
+
+    if zcat "$dump_file" | head -n 100 | grep -qE '^(DROP DATABASE|CREATE DATABASE|\\connect)'; then
+        error "dump file $dump_file drops, creates or connects to its own database. Make a new snapshot with --create-snapshot"
+        exit 64
+    fi
+}
+
 function kick_out_users() {
     local db=$1
     verbose "kicking out users from ${db}..."
@@ -431,6 +449,10 @@ function setup_target() {
     if [ "$create_database" != "YES" ]; then
         verbose "using existing database ${target_name}..."
         return
+    fi
+
+    if [ "$source_type" == "dump" ] && [ "$source_name" != "" ]; then
+        check_dump_file "$source_name"
     fi
 
     verbose "setting up a new database ${target_name}..."
@@ -488,7 +510,11 @@ function setup_target() {
 	    verbose "creating database ${target_name} using dump \"$source_name\"..."
 	    execute_sql "postgres" "create database ${target_name} owner sead_master;"
 
-	    execute_sql "$target_name" "drop schema if exists public;"
+	    # pg_dump 15 and later expect schema public to exist. Older dumps create it themselves.
+	    # The default starting point has Windows line endings, hence the [[:space:]]*.
+	    if zcat "$source_name" | grep -E '^CREATE SCHEMA public;[[:space:]]*$' > /dev/null; then
+	        execute_sql "$target_name" "drop schema if exists public;"
+	    fi
 
 	    verbose "applying source SQL script..."
 	    dbexecgz "$target_name" "$source_name"
@@ -539,7 +565,7 @@ function deployed_tags()
     if [[ "$output" == *"No changes deployed"* ]]; then
         echo ""
     else
-        echo $(echo $output | grep -E "^# +@"| awk '{ print $2 ; }' ;)
+        echo $(echo "$output" | grep -E "^# +@"| awk '{ print $2 ; }' ;)
     fi
 }
 
@@ -874,7 +900,7 @@ fi
 
 if [ "$g_create_snapshot" == "YES" ]; then
     create_snapshot
-    exit 64
+    exit 0
 fi
 
 if [ "$g_deploy_starting_point" == "YES" ]; then
