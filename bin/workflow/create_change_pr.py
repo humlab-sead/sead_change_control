@@ -271,7 +271,8 @@ def build_plan(args: argparse.Namespace) -> Plan:
     base = args.base.strip()
     if base in PROMOTION_BASE_BRANCHES:
         raise WorkflowError(
-            f"Pull requests into {base!r} are promotions; use .github/promotion_pr_template.md " "and the promotion workflow instead."
+            f"Pull requests into {base!r} are promotions, not change pull requests. "
+            "For dev into staging, use bin/workflow/promote_dev_to_staging.sh instead."
         )
 
     runner = CommandRunner(dry_run=args.dry_run)

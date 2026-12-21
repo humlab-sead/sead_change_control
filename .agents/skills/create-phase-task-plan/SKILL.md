@@ -20,7 +20,7 @@ Determine from the user's request or current conversation:
 
 Infer details when the conversation or verified repository content establishes them.
 
-An explicit target from the user or the current conversation takes precedence. Otherwise, name and place the task plan per the Document Naming rule in [Proposal document structure](references/proposal-document-structure.md). If the source proposal path or phase number is unknown, ask one concise clarifying question.
+An explicit target from the user or the current conversation takes precedence. Otherwise, name and place the task plan per the Document Naming rule in [Proposal document structure](../../../.github/instructions/proposal-document-structure.instructions.md). If the source proposal path or phase number is unknown, ask one concise clarifying question.
 
 Preserve the path of an existing task plan when updating it. If a user-supplied target does not follow the convention, confirm the path before writing.
 
@@ -30,15 +30,25 @@ Do not treat labels, examples, or placeholder text as input values.
 
 Before writing or revising a task plan, read:
 
-- `.github/instructions/task-plan.instructions.md`
-- [Proposal document structure](references/proposal-document-structure.md)
+- [Task plan instructions](../../../.github/instructions/task-plan.instructions.md)
+- [Proposal document structure](../../../.github/instructions/proposal-document-structure.instructions.md)
 - applicable repository instruction files, including `AGENTS.md`
+
+Skip a file whose current content is already in your context, for example because the tool loaded it automatically.
+
+## Reading Efficiently
+
+Every step processes the whole conversation again, so extra steps and unneeded text add up. These points change how you read, not what you must verify:
+
+- Request independent reads, searches, and read-only checks together in one step. Go one at a time only when one result decides what to read next.
+- Read the source proposal and phase plan in full. For other large files, find the relevant symbol, section, or test first, then read that part with enough surrounding text to understand it.
+- Read more, up to the whole file, whenever a partial read leaves a caller, contract, or behavior unclear. A missed dependency costs more than the extra text.
 
 ## Workflow
 
 1. Read the source proposal and phase plan. Confirm the selected phase is marked ready and identify its `PH*-AC-*` criteria, source `P-AC-*` criteria, fixed decisions, constraints, dependencies, and validation milestones.
 2. If the phase is not ready, produce a Blocked task plan that names the blocking decision. Do not create a Validated plan.
-3. When `graphify-out/graph.json` exists, begin exploration with a scoped `.venv/bin/graphify query "<phase question>"`. Use `path` or `explain` for relationships, then verify findings in project instructions, code, tests, configuration, and documentation. Trace affected callers, consumers, contracts, schemas, and data flows.
+3. When `graphify-out/graph.json` exists, begin exploration with a scoped `graphify query "<phase question>"`. Use `path` or `explain` for relationships, then verify findings in project instructions, code, tests, configuration, and documentation. Trace affected callers, consumers, contracts, schemas, and data flows.
 4. Produce one task plan with repository basis, findings, task IDs, validation IDs, exact targets, planned files marked `NEW`, baseline results, deliverables, and acceptance-criteria coverage.
 5. Set readiness to Validated only when the plan has executable validation methods and no unresolved placeholder or decision can change implementation.
 

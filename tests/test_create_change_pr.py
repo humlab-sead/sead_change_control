@@ -4,6 +4,7 @@ import importlib.util
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 SCRIPT = Path(__file__).resolve().parents[1] / "bin" / "workflow" / "create_change_pr.py"
 spec = importlib.util.spec_from_file_location("create_change_pr", SCRIPT)
@@ -43,6 +44,17 @@ class CreateChangePullRequestTest(unittest.TestCase):
         self.assertIn("Closes #12", body)
         self.assertIn("python3 -m unittest discover -s tests: passed", body)
         self.assertNotIn("User-facing release note", body)
+
+    def test_promotion_base_error_names_an_existing_script(self):
+        for base in sorted(workflow.PROMOTION_BASE_BRANCHES):
+            args = workflow.parse_args(["--type", "fix", "--subject", "x", "--path", "bin/a.py", "--base", base])
+            with (
+                self.subTest(base=base),
+                mock.patch.object(workflow.shutil, "which", return_value="/usr/bin/true"),
+                self.assertRaisesRegex(workflow.WorkflowError, "bin/workflow/promote_dev_to_staging.sh"),
+            ):
+                workflow.build_plan(args)
+        self.assertTrue((workflow.REPO_ROOT / "bin/workflow/promote_dev_to_staging.sh").is_file())
 
 
 if __name__ == "__main__":
