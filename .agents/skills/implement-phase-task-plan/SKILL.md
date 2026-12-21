@@ -18,17 +18,27 @@ Determine from the user's request or current conversation:
 
 Infer details only when established by the conversation or verified repository content. Do not treat examples or placeholders as input values.
 
-An explicit target from the user or the current conversation takes precedence. Otherwise, locate the task plan beside its phase plan per the Document Naming rule in [Proposal document structure](references/proposal-document-structure.md). If the task plan path or phase is unknown, or more than one candidate matches, ask one concise clarifying question.
+An explicit target from the user or the current conversation takes precedence. Otherwise, locate the task plan beside its phase plan per the Document Naming rule in [Proposal document structure](../../../.github/instructions/proposal-document-structure.instructions.md). If the task plan path or phase is unknown, or more than one candidate matches, ask one concise clarifying question.
 
 ## References
 
 Before implementing, read:
 
-- `.github/instructions/task-plan.instructions.md`
-- [Proposal document structure](references/proposal-document-structure.md)
-- [Coding practices](references/coding-practices.md)
+- [Task plan instructions](../../../.github/instructions/task-plan.instructions.md)
+- [Proposal document structure](../../../.github/instructions/proposal-document-structure.instructions.md)
+- [Coding practices](../../../.github/instructions/coding-practices.instructions.md)
 - the task plan and its linked proposal and phase plan
 - applicable repository instruction files, including `AGENTS.md`
+
+Skip a file whose current content is already in your context, for example because the tool loaded it automatically.
+
+## Reading Efficiently
+
+Every step processes the whole conversation again, so extra steps and unneeded text add up. These points change how you read, not what you must verify:
+
+- Request independent reads, searches, and read-only checks together in one step. Go one at a time only when one result decides what to read next.
+- Read the task plan, its linked proposal, and its phase plan when present in full. For other large files, find the relevant symbol, section, or test first, then read that part with enough surrounding text to understand it.
+- Read more, up to the whole file, whenever a partial read leaves a caller, contract, or behavior unclear. A missed dependency costs more than the extra text.
 
 ## Preconditions
 

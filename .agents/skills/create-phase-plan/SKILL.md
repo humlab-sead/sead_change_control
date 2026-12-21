@@ -18,7 +18,7 @@ Determine from the user's request or current conversation:
 
 Infer details when the conversation or verified repository content establishes them.
 
-An explicit target from the user or the current conversation takes precedence. Otherwise, name and place the phase plan per the Document Naming rule in [Proposal document structure](references/proposal-document-structure.md). If the source proposal path is unknown, ask one concise clarifying question.
+An explicit target from the user or the current conversation takes precedence. Otherwise, name and place the phase plan per the Document Naming rule in [Proposal document structure](../../../.github/instructions/proposal-document-structure.instructions.md). If the source proposal path is unknown, ask one concise clarifying question.
 
 Preserve the path of an existing phase plan when updating it. If a user-supplied target does not follow the convention, confirm the path before writing.
 
@@ -28,15 +28,15 @@ Do not treat labels, examples, or placeholder text as input values.
 
 Before writing or revising a phase plan, read:
 
-- [Phase plan guide](references/phase-plan.md)
-- [Proposal document structure](references/proposal-document-structure.md)
+- [Phase plan guide](../../../.github/instructions/phase-plan.instructions.md)
+- [Proposal document structure](../../../.github/instructions/proposal-document-structure.instructions.md)
 - applicable repository instruction files, including `AGENTS.md`
 
 ## Workflow
 
 1. Read the source proposal and extract its confirmed decisions, Planning Handoff, and `P-AC-*` criteria as the source of work.
 2. Inspect the repository only as needed to confirm current state and phase boundaries. Do not perform task-level file, symbol, or test inventory.
-3. When `graphify-out/graph.json` exists, begin with a scoped `.venv/bin/graphify query "<phase question>"`. Verify findings in current source.
+3. When `graphify-out/graph.json` exists, begin with a scoped `graphify query "<phase question>"`. Verify findings in current source.
 4. Create ordered phases with explicit dependencies, outputs, `PH<N>-AC-<N>` criteria mapped to `P-AC-*`, validation milestones, and task-plan handoff details.
 5. Mark a phase ready for a task plan only when no unresolved decision can change its implementation or validation. Record other decisions as blocking questions.
 

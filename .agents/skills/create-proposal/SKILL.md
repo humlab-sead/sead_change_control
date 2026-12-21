@@ -18,7 +18,7 @@ Determine from the user's request or current conversation:
 
 Infer proposal details when the conversation or verified repository content establishes them.
 
-An explicit target from the user or the current conversation takes precedence. Otherwise, name and place the proposal per the Document Naming rule in [Proposal document structure](references/proposal-document-structure.md). If the proposed work cannot be named specifically enough to follow that rule, ask one concise clarifying question.
+An explicit target from the user or the current conversation takes precedence. Otherwise, name and place the proposal per the Document Naming rule in [Proposal document structure](../../../.github/instructions/proposal-document-structure.instructions.md). If the proposed work cannot be named specifically enough to follow that rule, ask one concise clarifying question.
 
 Preserve the path of an existing proposal when updating it. If a user-supplied target does not follow the convention, confirm the path before writing.
 
@@ -28,8 +28,8 @@ Do not treat labels, examples, or placeholder text as input values.
 
 Before writing or revising a proposal, read:
 
-- [Proposal writing guide](references/proposal-writing-guide.md)
-- [Proposal document structure](references/proposal-document-structure.md)
+- [Proposal writing guide](../../../.github/instructions/proposal-writing-guide.instructions.md)
+- [Proposal document structure](../../../.github/instructions/proposal-document-structure.instructions.md)
 - [Proposal template](references/proposal-template.md)
 - applicable repository instruction files, including `AGENTS.md`
 
