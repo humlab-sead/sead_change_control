@@ -43,3 +43,6 @@ SEAD_MODEL_COMMENTS 2026-02-11T07:53:57Z Roger Mähler <roger.mahler@umu.se> # h
 
 20261219_DML_ADD_UUID_COLUMNS 2026-12-19T08:03:02Z roger <roger@humlabsead.srv.its.umu.se> # https://github.com/humlab-sead/sead_change_control/issues/512: Add UUID columns to all tracked entities
 @2026.12 2026-12-19T11:35:34Z roger <roger@humlabsead.srv.its.umu.se> # December
+
+20261225_DDL_DROP_TRACKED_DEFAULTS 2026-12-25T13:38:25Z Roger Mähler <roger.mahler@umu.se> # https://github.com/humlab-sead/sead_change_control/issues/526: Drop the ID and UUID defaults of the tracked tables
+@2027.01 2026-12-25T13:38:48Z Roger Mähler <roger.mahler@umu.se> # Starting
