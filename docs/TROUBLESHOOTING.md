@@ -91,7 +91,8 @@ Symptoms usually look like deployment succeeding but later inserts or validation
 
 Check these first:
 
-- Confirm whether the workflow should have used `--sync-sequences`.
+- Check if the database includes `sead_model:20261226_DML_SET_TRACKED_IDENTITIES`. If it does, do not use `--sync-sequences`: that change has already reset the sequences, and the option makes the sequence of an empty table return 2 instead of 1. See [Deploy the tracked identities](OPERATIONS.md#deploy-the-tracked-identities).
+- For an older database, confirm whether the workflow should have used `--sync-sequences`.
 - Confirm the apparent sequence problem was introduced by the deployed change and not by older target state.
 - Prefer re-running validation on a fresh database when sequence state is uncertain.
 
