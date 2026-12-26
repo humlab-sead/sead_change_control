@@ -137,11 +137,14 @@ with corrected_ages as (
   Import with fixed IDs (https://github.com/humlab-sead/sead_change_control/issues/486)
 
   These are the steps that sead_utility.import_pending_results_chronologies used to run for this change.
-  The IDs of the new datasets, analysis entities and analysis entity ages are not taken from sequences. They are
-  read from two files, so every database gets the same IDs:
+  The IDs of the new datasets, dataset submissions, analysis entities and analysis entity ages are not taken from
+  sequences. They are read from three files, so every database gets the same IDs:
 
-    dataset_ids.csv   count_sheet_code, dataset_id
-    entity_ids.csv    physical_sample_id, analysis_entity_id, analysis_entity_age_id
+    dataset_ids.csv      count_sheet_code, dataset_id
+    submission_ids.csv   count_sheet_code, submission_type_id, dataset_submission_id
+    entity_ids.csv       physical_sample_id, analysis_entity_id, analysis_entity_age_id
+
+  Dataset submissions are not tracked, but their IDs become the IDs of rows in the tracked table tbl_submission_tasks.
 
   A count sheet or physical sample that is missing from a file gets a NULL ID, and the insert fails.
 *********************************************************************************************************/
@@ -151,6 +154,13 @@ create temporary table chronology_dataset_ids (
     "dataset_id" integer not null unique
 );
 
+create temporary table chronology_submission_ids (
+    "count_sheet_code" text not null,
+    "submission_type_id" integer not null,
+    "dataset_submission_id" integer not null unique,
+    primary key ("count_sheet_code", "submission_type_id")
+);
+
 create temporary table chronology_entity_ids (
     "physical_sample_id" integer primary key,
     "analysis_entity_id" integer not null unique,
@@ -158,6 +168,8 @@ create temporary table chronology_entity_ids (
 );
 
 \copy chronology_dataset_ids ( "count_sheet_code", "dataset_id" ) from 'deploy/20220916_DDL_RESULTS_CHRONOLOGY/dataset_ids.csv' with ( format csv, header, quote '"', delimiter ',', encoding 'utf-8' );
+
+\copy chronology_submission_ids ( "count_sheet_code", "submission_type_id", "dataset_submission_id" ) from 'deploy/20220916_DDL_RESULTS_CHRONOLOGY/submission_ids.csv' with ( format csv, header, quote '"', delimiter ',', encoding 'utf-8' );
 
 \copy chronology_entity_ids ( "physical_sample_id", "analysis_entity_id", "analysis_entity_age_id" ) from 'deploy/20220916_DDL_RESULTS_CHRONOLOGY/entity_ids.csv' with ( format csv, header, quote '"', delimiter ',', encoding 'utf-8' );
 
@@ -223,7 +235,7 @@ begin
       and "AgeTo" is not null
       and coalesce("AgeTo"::int, "AgeFrom"::int) > coalesce("AgeFrom"::int, "AgeTo"::int);
 
-    /* Dataset submissions and dataset contacts are not tracked and take their IDs from sequences */
+    /* Dataset contacts are not tracked and take their IDs from a sequence */
     perform sead_utility.sync_sequences('public');
 
     v_project_id = (select project_id from tbl_projects where project_name = 'Swedish Biodiversity Data Infrastructure');
@@ -244,15 +256,18 @@ begin
         from chronology_count_sheets s
         order by s."count_sheet_code";
 
-    /* Type 8 before type 3 for each dataset, in count sheet order, so that the sequence IDs are the same as before */
-    insert into tbl_dataset_submissions("dataset_id", "submission_type_id", "contact_id", "date_submitted", "notes", "date_updated")
-        select s."dataset_id", t."submission_type_id", 1, t."date_submitted", t."notes", v_now
+    /* Two submissions for each dataset, types 8 and 3 */
+    insert into tbl_dataset_submissions("dataset_submission_id", "dataset_id", "submission_type_id", "contact_id", "date_submitted", "notes", "date_updated")
+        select i."dataset_submission_id", s."dataset_id", t."submission_type_id", 1, t."date_submitted", t."notes", v_now
         from chronology_count_sheets s
         cross join (values
-            (1, 8, v_now::text, 'Single data per sample for BugsCEP data as compiled from existing dating evidence by Francesca Pilotto and Philip Buckland for SBDI'),
-            (2, 3, '2021-10-28', 'Compilation and R code selection of optimal dates from BugsCEP into Excel.')
-        ) as t("sort_order", "submission_type_id", "date_submitted", "notes")
-        order by s."count_sheet_code", t."sort_order";
+            (8, v_now::text, 'Single data per sample for BugsCEP data as compiled from existing dating evidence by Francesca Pilotto and Philip Buckland for SBDI'),
+            (3, '2021-10-28', 'Compilation and R code selection of optimal dates from BugsCEP into Excel.')
+        ) as t("submission_type_id", "date_submitted", "notes")
+        left join chronology_submission_ids i
+          on i."count_sheet_code" = s."count_sheet_code"
+         and i."submission_type_id" = t."submission_type_id"
+        order by i."dataset_submission_id";
 
     insert into tbl_dataset_contacts("contact_id", "contact_type_id", "dataset_id")
         select 1, 6, s."dataset_id"
@@ -307,6 +322,7 @@ begin
 end $$;
 
 drop table chronology_dataset_ids;
+drop table chronology_submission_ids;
 drop table chronology_entity_ids;
 
 commit;
