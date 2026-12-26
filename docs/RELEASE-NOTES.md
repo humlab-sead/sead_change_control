@@ -28,7 +28,7 @@ The files hold the IDs that staging already has, so no ID changes. Databases tha
 
 - `20261226_DML_SET_TRACKED_IDENTITIES` stops, and names the rows, if the tracked rows of the database are not exactly the rows in its file. The database is then unchanged.
 - It cannot detect an ID that has moved to another row. Reviewers of edits to old change requests must check this.
-- It locks the tracked tables while it runs, about 5 seconds in the rehearsal.
+- It locks the tracked tables while it runs, about 5 seconds in the rehearsal, and at the end also the other tables that have a sequence. It waits for open transactions that wrote to these tables.
 - Do not use `--sync-sequences` on a database that includes it. The option makes the sequence of an empty table return 2 instead of 1.
 - The tag `@2027.01` does not show that a database includes it. Look for the change in `sqitch.changes`.
 - Later change requests that use tracked rows must require it. [Tracked Tables](CHANGE-LIFECYCLE.md#tracked-tables) has the rules for new change requests and for edits of old ones.
@@ -45,6 +45,8 @@ Rehearsed on a disposable database server on 2026-12-26, at commit `dcbe4a17`. N
 - A database with one tracked row too few or too many was refused, and its IDs and UUIDs did not change.
 - A dataset could be removed from an old change request, together with its lines in the file, without changing any other tracked ID or UUID.
 - A later change request that requires `20261226_DML_SET_TRACKED_IDENTITIES` was deployed on a build with it, and refused on a build without it.
+
+The table locks were added after this rehearsal. They were tested on a small PostgreSQL 18 test database, where another session wrote to the tables during the change. The full rehearsal has not been repeated with them.
 
 # Release Notes December 2026
 
