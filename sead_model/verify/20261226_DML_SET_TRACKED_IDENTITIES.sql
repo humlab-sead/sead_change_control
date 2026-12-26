@@ -1,4 +1,4 @@
--- Verify sead_model: 20261225_DDL_DROP_TRACKED_DEFAULTS
+-- Verify sead_model: 20261226_DML_SET_TRACKED_IDENTITIES
 -- Fails when an ID or UUID column of a table in tbl_tracked_entity_types has a default.
 
 begin;
