@@ -110,6 +110,26 @@ General expectations:
 * Avoid hidden assumptions about deployment order beyond the repository history and [projects.txt](../projects.txt).
 * Prefer small corrective follow-up change requests over rewriting old deployed files.
 
+### Tracked Tables
+
+SIMS issues the IDs and UUIDs of the tables listed in `tbl_tracked_entity_types`. `sead_model:20261226_DML_SET_TRACKED_IDENTITIES` sets these values for all rows that existed when it was written. It reads them from [tracked_identities.csv.gz](../sead_model/deploy/20261226_DML_SET_TRACKED_IDENTITIES/tracked_identities.csv.gz), and stops if the tracked rows of the database are not exactly the rows in that file.
+
+A new change request that adds or refers to tracked rows must:
+
+* Require that change: pass `-r sead_model:20261226_DML_SET_TRACKED_IDENTITIES` to `bin/add-change-request`.
+* Supply both the ID and the UUID of every tracked row that it adds. The columns have no default, so the insert fails without them.
+
+These rules apply when you edit a change request that comes before `20261226_DML_SET_TRACKED_IDENTITIES`:
+
+* Never change an ID or UUID in the file, use it again, or move it to another row. The change cannot detect that an ID has moved to another row, so reviewers must check this.
+* Do not add tracked rows. Add them in a new change request.
+* Tracked rows may be removed, for example when a data provider withdraws a dataset:
+  1. In the same commit, remove the line of every removed row from the file. For a dataset, this includes its submission tasks, and any samples, sample groups and sites that only it uses. If a line is missed, the build stops and names the row.
+  2. Correct every later change that uses the removed rows.
+  3. Rebuild the databases that are already deployed, or delete the rows there with a new change request.
+* Rows in `tbl_dataset_submissions` follow the same rules, because they become rows in the tracked table `tbl_submission_tasks`.
+* Text corrections, and edits that only affect other tables, are allowed. Databases that are already deployed do not get them.
+
 ## 5. Review and Validation
 
 Before treating the change as ready:
@@ -179,7 +199,7 @@ This is where the technical change becomes part of the repository’s operationa
 
 If a problem is found after a change has been tagged or deployed:
 
-* Do not casually rewrite deployed history.
+* Do not casually rewrite deployed history. [Tracked Tables](#tracked-tables) lists the edits of old changes that are allowed.
 * Create a new corrective change request in the appropriate project.
 * Link or update the issue trail so the relationship remains clear.
 * Add release-note context when the correction matters operationally.
