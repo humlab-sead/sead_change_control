@@ -4,6 +4,28 @@
 > All notable changes to this project will be documented in this file
 
 
+## [1.27.0](https://github.com/humlab-sead/sead_change_control/compare/v1.26.1...v1.27.0) (2026-12-27)
+
+### 🍕 Features
+
+* **sead_model:** drop the ID and UUID defaults of the tracked tables ([df8ea1f](https://github.com/humlab-sead/sead_change_control/commit/df8ea1f5180daaada9393281c0164ffbd3e73683)), closes [#526](https://github.com/humlab-sead/sead_change_control/issues/526)
+* **sead_model:** set tracked IDs and UUIDs to those of state S ([dcbe4a1](https://github.com/humlab-sead/sead_change_control/commit/dcbe4a17963af4d934605ae48ac5a6e1fbdbd41b)), closes [#526](https://github.com/humlab-sead/sead_change_control/issues/526) [#527](https://github.com/humlab-sead/sead_change_control/issues/527)
+
+### 🐛 Bug Fixes
+
+* **sead_model:** lock tables before checking tracked rows ([9416039](https://github.com/humlab-sead/sead_change_control/commit/9416039e24cc8efc12e397bc8f6254d519a4bd6e)), closes [#526](https://github.com/humlab-sead/sead_change_control/issues/526)
+* **bin:** restore change request headers ([a6de42d](https://github.com/humlab-sead/sead_change_control/commit/a6de42d27c9163b012e58e8e762eefdf8057e516))
+* **archaeobotany,bugs:** write literal dataset submission IDs ([ef39e02](https://github.com/humlab-sead/sead_change_control/commit/ef39e02d68b8d8a74b0d7c3cd914377ab0230378))
+
+### ⏩ Reverts
+
+* **sead_model:** remove the table locks added after the rehearsal ([378a477](https://github.com/humlab-sead/sead_change_control/commit/378a4776038a26df4312d324ece81e46acef6e9b)), closes [#526](https://github.com/humlab-sead/sead_change_control/issues/526)
+
+### 📝 Documentation
+
+* add rules for tracked rows after state S ([0dfe946](https://github.com/humlab-sead/sead_change_control/commit/0dfe94620693dd2733cf28dcca792c19c32709df)), closes [#526](https://github.com/humlab-sead/sead_change_control/issues/526)
+* **release:** add the [@2027](https://github.com/2027).01 release notes ([0774996](https://github.com/humlab-sead/sead_change_control/commit/07749960c3cd65291715b85f57d35fe9b34c9cb7)), closes [#526](https://github.com/humlab-sead/sead_change_control/issues/526)
+
 ## [1.26.1](https://github.com/humlab-sead/sead_change_control/compare/v1.26.0...v1.26.1) (2026-12-19)
 
 ### 🐛 Bug Fixes
