@@ -165,5 +165,7 @@ Preserve the log path whenever a deployment fails. It is the first place to look
 
 - Use `bin/deploy-staging` for routine staging deployment and release validation instead of ad hoc per-project deploy sequences.
 - Treat `--ignore-git-tags` as an exception, not a default.
+- Do not use `--sync-sequences` on a database that includes `sead_model:20261226_DML_SET_TRACKED_IDENTITIES`. That change resets the sequences itself, and the option makes the sequence of an empty table return 2 instead of 1. See [Deploy the tracked identities](../docs/OPERATIONS.md#deploy-the-tracked-identities).
+- The script runs `git pull` first and hides its output. If the pull fails, for example on a branch without an upstream, the script exits with code 1 and no message.
 - Prefer a fresh validation database over manual repair of a broken staging deploy.
 - Use [docs/TROUBLESHOOTING.md](../docs/TROUBLESHOOTING.md) when the deploy path fails.
