@@ -2,18 +2,18 @@
 
 ## Status
 
-- Proposed follow-up to the SEAD identity cutover. Not approved, not implemented.
+- Approved 2026-12-27 as a follow-up to the SEAD identity cutover. Not implemented.
 - Tracked by [#509](https://github.com/humlab-sead/sead_change_control/issues/509).
 - Scope: a command-line tool for change request authors, and administrative tools for the SEAD Identity Management System (SIMS).
 - Goal: authors and administrators can work with identities without writing API requests or database queries by hand.
 
 ## Summary
 
-Add a command-line tool to `sead_change_control` that gets tracked IDs and UUIDs from SIMS for hand-written change requests, using the existing `/identity` API. Then add the administrative operations that the API does not offer yet to `sead_authority_service`, which runs SIMS.
+Add a command-line tool to `sead_change_control` that gets tracked IDs and UUIDs from SIMS for hand-written change requests, using the existing `/identity` API. Then add read-only administrative operations that the API does not offer yet to `sead_authority_service`, which runs SIMS.
 
 The [SEAD identity cutover](https://github.com/humlab-sead/sead_shape_shifter/blob/dev/docs/proposals/CUTOVER_AND_DEPLOYMENT/SEAD_IDENTITY_CUTOVER_PHASE_1_TASK_PLAN.md) (decision `D8`) leaves these tools out and refers to this proposal. Its [phase 7 task plan](https://github.com/humlab-sead/sead_shape_shifter/blob/dev/docs/proposals/CUTOVER_AND_DEPLOYMENT/SEAD_IDENTITY_CUTOVER_PHASE_7_TASK_PLAN.md) sets the procedure for the first hand-written change.
 
-The related [Authority Service](https://github.com/humlab-sead/sead_authority_service) proposal is `docs/proposals/SECURITY_HARDENING/SECURITY_HARDENING.md` in an Authority Service checkout. Its security baseline is proposed, not approved or verified as deployed; this proposal adopts the relevant controls as requirements for the tools.
+The [Authority Service](https://github.com/humlab-sead/sead_authority_service) security hardening proposal, `docs/proposals/SECURITY_HARDENING/SECURITY_HARDENING.md`, is an approved prerequisite. Its implementation and validation must be completed before these tools access the shared issuer; deployment has not been verified.
 
 ## Problem
 
@@ -23,8 +23,8 @@ An administrator who needs to inspect or correct identities can list scopes and 
 
 ## Scope
 
-- A command-line tool for change request authors.
-- The list of administrative operations, and which of them need new API endpoints.
+- A command-line tool for change request authors to allocate and bind identities, confirm or reject proposed binding sets, and associate confirmed sets with changes.
+- New read-only administrative operations, starting with finding binding sets and inspecting their bindings.
 
 ## Non-Goals
 
@@ -32,6 +32,7 @@ An administrator who needs to inspect or correct identities can list scopes and 
 - Initializing ID allocators from existing SEAD IDs. The backfill work covers that.
 - Deciding whether SIMS adopts a UUID that a source supplies (cutover decision `D9`).
 - Importing taxa lookups and classifiers, which is done with a separate project.
+- A new operation to invalidate an individual identity, or a report claiming that identities were never used. These require a separate lifecycle decision. This does not remove the existing rejection of a proposed binding set.
 - A web interface.
 
 ## Current Behavior
@@ -96,7 +97,7 @@ The CLI is a SIMS-only caller. Give each approved caller a distinct bearer token
 
 Use an approved private network path. Protect credentials with TLS or an authenticated tunnel when traffic crosses an untrusted network. Provision tokens through protected secret configuration, support rotation and revocation, and keep tokens out of command arguments, URLs, logs, request files, attempt records and release-ready results.
 
-Before the CLI accesses the shared issuer, the service must enforce caller authentication and operation authorization for every CLI operation. Missing or invalid credentials, insufficient grants and missing server security configuration must fail closed. Add client credential support before server enforcement; do not use anonymous access as a rollout or rollback fallback. After hardening and until this CLI is available, use the approved temporary SIMS-only operator CLI described in the security proposal. Verify the new CLI on its approved path and retire the temporary caller's access when it is replaced. The gate 7 test continues to follow its own task plan.
+Before these tools access the shared issuer, the approved security hardening must be implemented and validated, including caller authentication and operation authorization for every operation. Missing or invalid credentials, insufficient grants and missing server security configuration must fail closed. Add client credential support before server enforcement; do not use anonymous access as a rollout or rollback fallback. After hardening and until this CLI is available, use the approved temporary SIMS-only operator CLI described in the security proposal. Verify the new CLI on its approved path and retire the temporary caller's access when it is replaced. The gate 7 test continues to follow its own task plan.
 
 Respect the service's documented request-body, identity-batch and nested-input limits once set. Report an oversized request without producing a release-ready result. Do not silently split a batch: atomicity, idempotency and `shares_identity_with` references must be preserved.
 
@@ -109,13 +110,13 @@ For either scope, use a reviewed business key that identifies the entity indepen
 
 #### Retries and rejected attempts
 
-Persist each attempt's run ID, request and state separately under the qualified change name. An identical retry reuses that ID, including after an interrupted response. A changed payload cannot reuse a completed run ID. If a proposed set is rejected, mark its draft unusable and require an explicit replacement attempt with a new run ID; keep the rejected attempt distinguishable from the replacement. Do not generate a new ID silently or merely to obtain another identity. If the set is already confirmed, stop for review instead of trying to reject or replace it automatically.
+Persist each attempt's run ID, request and state separately under the qualified change name. An identical retry reuses that ID, including after an interrupted response. A changed payload cannot reuse a completed run ID. If a proposed set is rejected, mark its draft unusable and require an explicit replacement attempt with a new run ID; keep the rejected attempt distinguishable from the replacement. Do not generate a new ID silently or merely to obtain another identity. If the set is already confirmed, stop for review instead of trying to reject or replace it automatically. If a confirmed change is abandoned, leave its identity in place; its ID is not reassigned to another identity.
 
 ### Administrative tools in `sead_authority_service`
 
-Possible with the existing API: list scopes and their key contracts, register contracts, show a binding set's state, and confirm or reject it.
+Possible with the existing API: list scopes and their key contracts, register contracts, show a binding set's state, and confirm or reject it. Allocation, confirmation, rejection and association remain part of the CLI workflow; the read-only restriction below applies to new administrative operations, not those existing API operations.
 
-Need new endpoints:
+Start the new administrative endpoints with listing binding sets and showing their bindings. The other read-only operations are candidates for later work:
 
 | Operation | Why |
 |---|---|
@@ -123,10 +124,10 @@ Need new endpoints:
 | Show the bindings in a set | The response has only a count |
 | Look up an identity by ID, UUID or source key | Answers "what is this ID?" and "was this row already allocated?" |
 | Show each allocator's next ID and whether it is initialized | Shows why an allocation fails |
-| Invalidate an identity that was allocated by mistake | Only rejecting a whole proposed set does this today |
-| List identities that were allocated and never used | Finds gaps left by abandoned work |
 
-Each new administrative read or write operation must require authentication and its own explicit operation grant, applied across all scopes. If contract registration is exposed, it also retains the separate registration caller token and allowed scope-prefix check. The specific grants and callers for new operations must be decided before those operations are released.
+SIMS is not told when a change is deployed. An identity without a row in one database may still be referenced by a pending change or used in another database. A future report could state that an identity was not found in a specified database at a specified time, but that would not prove it was never used.
+
+Each new administrative operation must require authentication and its own explicit operation grant, applied across all scopes. If contract registration is exposed, it also retains the separate registration caller token and allowed scope-prefix check. The specific grants and callers for new operations must be decided before those operations are released.
 
 ## Alternatives Considered
 
@@ -137,7 +138,7 @@ Each new administrative read or write operation must require authentication and 
 ## Risks And Tradeoffs
 
 - The tool is of limited use for classifiers and lookups until the deployed identity policy enables allocation for them.
-- An ID that is allocated for a change that is never deployed stays unused. Rejecting works only while the binding set is proposed; confirmation may also be automatic if the deployed policy allows it.
+- An abandoned change may leave a confirmed identity without a deployed row; its ID remains reserved. Rejecting works only while the binding set is proposed; confirmation may also be automatic if the deployed policy allows it.
 - A poorly chosen source key or scope can allocate the same entity twice or merge two different entities. Backfilled identities need not have source-key bindings, so `new` is not a duplicate check.
 - A compromised caller can exercise each granted operation across all scopes. Restrict its grants and protect and rotate its credentials.
 - Authentication or network changes can interrupt operator work. Coordinate the temporary client, service enforcement and this CLI without restoring anonymous access.
@@ -156,18 +157,19 @@ Test configured body-size, identity-batch and nested-input limits at and above t
 - `P-AC-2` Retrying an identical, non-rejected attempt reuses its run ID and returns the same IDs and UUIDs; a changed payload cannot reuse that completed run ID.
 - `P-AC-3` A result is release-ready only for the verified shared issuer and a confirmed binding set associated with the intended qualified change. It records the attempt and identities, is stored with the change, and its literal values deploy correctly while SIMS is unavailable. Rehearsal results cannot become release-ready.
 - `P-AC-4` A request that SIMS refuses shows the reason and produces no release-ready result for that attempt.
-- `P-AC-5` An administrator can find a proposed binding set and see its bindings without database access.
+- `P-AC-5` The first new administrative endpoints are read-only and let an administrator find a proposed binding set and see its bindings without database access.
 - `P-AC-6` Every CLI operation and new administrative read or write requires an authenticated caller with its specific operation grant. Missing, invalid, revoked or insufficient credentials are denied without identity writes. Grants apply across scopes; contract registration also requires its separate token and allowed scope prefix.
 - `P-AC-7` After rejection, an attempt cannot be replayed or used as release-ready output. An explicit replacement uses a different persisted run ID, and its result is distinguishable from the rejected attempt.
 - `P-AC-8` The tool uses the specified scope and key for each supported workflow. Tests show that the same key in different scopes does not match automatically and that an explicitly approved ID can bind across scopes when policy permits. An `allocate` match is not offered as a new row; binding an existing ID is a separate operation.
 - `P-AC-9` The CLI works as a SIMS-only caller on an approved private path, using a distinct bearer token that can be rotated and revoked. Credentials are protected in transit across untrusted networks and do not appear in command arguments, URLs, logs, request files, attempt records or release-ready results. The caller cannot access reconciliation.
 - `P-AC-10` Configured body-size, identity-batch and nested-input limits are tested at and above their boundaries, including streamed bodies without `Content-Length`. An oversized request is rejected before identity writes, reports the reason and produces no release-ready result; the CLI does not split it automatically. Accepted batches preserve atomicity, idempotency and shared-identity references.
+- `P-AC-11` New administrative operations do not invalidate individual identities or claim to identify identities that were never used. The CLI continues to support rejection of proposed binding sets.
 
 ## Planning Handoff
 
 - **Confirmed:** the tools are not part of the cutover. Until they exist, authors use the SIMS API; after security hardening, the proposed temporary operator CLI provides that access. Deploy scripts hold literal IDs and do not call SIMS.
-- **Security dependency:** the separate hardening proposal is not yet approved or verified as deployed. Coordinate client credential support and private access before enforcing authentication. Enforce operation grants before this CLI accesses the shared issuer; retire the temporary caller after the new CLI is verified. Do not restore anonymous access on rollback.
-- **Preserve:** SIMS alone allocates IDs. The tools use the API and do not write to the identity database. Rehearsal identities are never committed. The gate 7 test follows its own task plan, including stopping and reporting an unexpected result. Preserve batch atomicity, idempotency and shared-identity references.
+- **Security dependency:** the hardening proposal is approved and is a prerequisite; deployment is not yet verified. Coordinate client credential support and private access before enforcing authentication. Complete and validate hardening before these tools access the shared issuer; retire the temporary caller after the new CLI is verified. Do not restore anonymous access on rollback.
+- **Preserve:** SIMS alone allocates IDs. The tools use the API and do not write to the identity database. Rehearsal identities are never committed. Rejection of a proposed set remains available; do not invalidate an individual confirmed identity when a change is abandoned. The gate 7 test follows its own task plan, including stopping and reporting an unexpected result. Preserve batch atomicity, idempotency and shared-identity references.
 - **Expected validation:** the cases under Testing And Validation.
 - **Open questions:** all of the questions below, to resolve before a phase plan.
 
@@ -182,4 +184,4 @@ Test configured body-size, identity-batch and nested-input limits at and above t
 
 ## Final Recommendation
 
-Build the command-line tool first, coordinating its credential support and release with Authority Service security hardening. Add the administrative endpoints afterwards, starting with listing binding sets and showing their bindings.
+Build the command-line tool first, with Authority Service security hardening as a prerequisite for shared-issuer access. Add read-only administrative endpoints afterwards, starting with listing binding sets and showing their bindings. Defer individual identity invalidation and "never used" reports.
