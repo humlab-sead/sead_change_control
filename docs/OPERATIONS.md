@@ -8,7 +8,7 @@ This document describes the standard operating path for staging deployment and r
 * Use staging for validation. Do not use this repository as instructions for direct production deployment.
 * Use `bin/deploy-staging` as the default deployment entry point for staging and release validation.
 * Use [projects.txt](../projects.txt) as the source of truth for deployment order.
-* If a deployed change needs to be corrected, create a new corrective change request instead of rewriting release history.
+* If a deployed change needs to be corrected, create a new corrective change request instead of rewriting release history. The exceptions are listed under [Tracked Tables](CHANGE-LIFECYCLE.md#tracked-tables).
 
 ## Standard Deployment Path
 
@@ -95,6 +95,15 @@ git push origin @2026.05
 ```
 
 Release tags should follow the `@YYYY.MM` format.
+
+### Deploy the tracked identities
+
+`sead_model:20261226_DML_SET_TRACKED_IDENTITIES` sets the IDs and UUIDs of all tracked rows to those that SIMS uses. See [Tracked Tables](CHANGE-LIFECYCLE.md#tracked-tables) for the rules that follow from it.
+
+* It stops with `the tracked rows differ from the snapshot`, and names the rows, when the database has other tracked rows than its file. The database is not changed. Find the earlier change that added or removed the rows, and correct that change or the file. Do not edit rows in the database to get past the check.
+* It locks the tracked tables while it runs, about 5 seconds in the rehearsal, and at the end also the other tables that have a sequence. Other sessions can read until it changes a table, but cannot write. If another session has an open transaction that wrote to one of the tables, the change waits for it. Tell the users of the database first.
+* Do not use `--sync-sequences` on a database that includes it. The option makes the sequence of an empty table return 2 instead of 1.
+* To see if a database includes it, look for the change in `sqitch.changes`. The tag `@2027.01` is not enough: a deployment to `@2026.12` can record that tag too.
 
 ## When to Use Lower-Level Commands
 

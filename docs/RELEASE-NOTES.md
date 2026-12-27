@@ -1,3 +1,53 @@
+# Release Notes January 2027
+
+## Overview
+
+Release tag `@2027.01`. It gives the tracked rows the same IDs and UUIDs in every database built from change control. SIMS takes over these values, and issues all new ones.
+
+### Change requests in this release
+
+- `sead_model:20261226_DML_SET_TRACKED_IDENTITIES`: sets the IDs and UUIDs of the tracked rows ([#526](https://github.com/humlab-sead/sead_change_control/issues/526)). It is the only change request in the release.
+
+### Data and schema changes
+
+- The UUIDs of all 269,524 tracked rows are read from `tracked_identities.csv.gz`, which was exported from staging. Two builds from empty now have the same UUIDs.
+- The ID and UUID columns of the 71 tracked tables have no default. An insert must supply both values, or it fails. `NOT NULL` and the unique constraints are unchanged.
+- The functions `fn_migrate_submissions` and `fn_migrate_submission` are dropped, because they depended on the UUID default ([#527](https://github.com/humlab-sead/sead_change_control/issues/527)).
+- The sequences of all tables that are not tracked are reset. The next ID is one above the highest ID in the table, or 1 for an empty table.
+
+### Old change requests edited in place
+
+Two change requests now read the IDs of dataset submissions from a file instead of a sequence, because these become the IDs of tracked submission tasks:
+
+- `archaeobotany:20191222_DML_DATASET_SUBMISSION_UPDATE`: 15,013 rows.
+- `bugs:20220916_DDL_RESULTS_CHRONOLOGY`: 2,774 rows.
+
+The files hold the IDs that staging already has, so no ID changes. Databases that are already deployed do not need the edits.
+
+### Caveats
+
+- `20261226_DML_SET_TRACKED_IDENTITIES` stops, and names the rows, if the tracked rows of the database are not exactly the rows in its file. The database is then unchanged.
+- It cannot detect an ID that has moved to another row. Reviewers of edits to old change requests must check this.
+- It locks the tracked tables while it runs, about 5 seconds in the rehearsal, and at the end also the other tables that have a sequence. It waits for open transactions that wrote to these tables.
+- Do not use `--sync-sequences` on a database that includes it. The option makes the sequence of an empty table return 2 instead of 1.
+- The tag `@2027.01` does not show that a database includes it. Look for the change in `sqitch.changes`.
+- Later change requests that use tracked rows must require it. [Tracked Tables](CHANGE-LIFECYCLE.md#tracked-tables) has the rules for new change requests and for edits of old ones.
+
+### Not in this release
+
+The pending change requests listed for `@2026.12` are still pending.
+
+### Validation
+
+Rehearsed on a disposable database server on 2026-12-26, at commit `dcbe4a17`. Not a staging or production deployment.
+
+- Two builds from empty to `@2027.01`, and a copy of staging, have exactly the IDs and UUIDs in the file. No other tracked data differs from staging.
+- A database with one tracked row too few or too many was refused, and its IDs and UUIDs did not change.
+- A dataset could be removed from an old change request, together with its lines in the file, without changing any other tracked ID or UUID.
+- A later change request that requires `20261226_DML_SET_TRACKED_IDENTITIES` was deployed on a build with it, and refused on a build without it.
+
+The table locks were added after this rehearsal. They were tested on a small PostgreSQL 18 test database, where another session wrote to the tables during the change. The full rehearsal has not been repeated with them.
+
 # Release Notes December 2026
 
 ## Overview
