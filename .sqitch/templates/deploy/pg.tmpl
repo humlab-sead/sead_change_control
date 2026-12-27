@@ -2,12 +2,12 @@
   Author        Roger Mähler
   Deploy        [% project %]:[% change %] to [% engine %]
   Description   [% change %]
-  Date          [% IF today ] [% today %] [% END %]
+  Date          [% IF today %][% today %][% END %]
   Prerequisites 
   Reviewer      
   Approver      
   Idempotent    Yes
-  Requires      [% FOREACH item IN requires -%] [% item %] [% END -%]
+  Requires      [% FOREACH item IN requires %][% item %] [% END %]
   Notes         [% note %]
 *****************************************************************************************************************/
 

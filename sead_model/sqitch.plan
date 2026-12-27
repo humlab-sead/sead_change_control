@@ -43,3 +43,6 @@ SEAD_MODEL_COMMENTS 2026-02-11T07:53:57Z Roger Mähler <roger.mahler@umu.se> # h
 
 20261219_DML_ADD_UUID_COLUMNS 2026-12-19T08:03:02Z roger <roger@humlabsead.srv.its.umu.se> # https://github.com/humlab-sead/sead_change_control/issues/512: Add UUID columns to all tracked entities
 @2026.12 2026-12-19T11:35:34Z roger <roger@humlabsead.srv.its.umu.se> # December
+
+20261226_DML_SET_TRACKED_IDENTITIES 2026-12-26T13:59:01Z Roger Mähler <roger.mahler@umu.se> # https://github.com/humlab-sead/sead_change_control/issues/526: Set the IDs and UUIDs of the tracked entities to those of state S
+@2027.01 2026-12-26T13:59:19Z Roger Mähler <roger.mahler@umu.se> # State S: tracked IDs and UUIDs as in SIMS
