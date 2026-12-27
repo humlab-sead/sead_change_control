@@ -51,11 +51,6 @@ declare
     v_ids text;
     v_errors text := '';
 begin
-    /* Lock the tables until commit, so that no other session can add or remove tracked rows after the check */
-    for v in select * from tracked_columns order by table_name loop
-        execute format('lock table public.%I in share row exclusive mode', v.table_name);
-    end loop;
-
     /* Stop if the tracked rows are not exactly the rows in the snapshot */
     select string_agg(distinct entity_type, ', ') into v_ids
     from tracked_snapshot where entity_type not in (select entity_type from tracked_columns);
@@ -111,10 +106,7 @@ begin
         join pg_attribute a on a.attrelid = t.oid and a.attnum = d.refobjsubid
         where s.relkind = 'S' and not exists (
             select from public.tbl_tracked_entity_types e where t.oid = format('public.%I', e.table_name)::regclass)
-        order by t.oid
     loop
-        /* Wait for open transactions that write to the table, because max() does not see their rows */
-        execute format('lock table %s in share row exclusive mode', v.table_name);
         execute format('select max(%I) from %s', v.column_name, v.table_name) into v_highest;
         perform setval(v.sequence_name, greatest(coalesce(v_highest, 1), 1), coalesce(v_highest, 0) >= 1);
     end loop;
