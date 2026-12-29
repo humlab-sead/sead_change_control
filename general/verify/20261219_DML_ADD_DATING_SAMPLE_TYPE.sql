@@ -5,8 +5,8 @@ begin;
 do $$
 declare
     -- The same values as in the deploy script. While they are null, this script fails.
-    v_sample_type_id   constant integer := null;
-    v_sample_type_uuid constant uuid    := null;
+    v_sample_type_id   constant integer := 23;
+    v_sample_type_uuid constant uuid    := '96995b9c-51d3-4ce4-9b8c-d7d39d239175';
 begin
 
     if not exists (
