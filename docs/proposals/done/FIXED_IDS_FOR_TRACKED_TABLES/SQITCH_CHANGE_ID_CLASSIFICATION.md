@@ -2,9 +2,9 @@
 
 ## Purpose
 
-Lists which Sqitch changes in `sead_change_control` insert rows into tracked SEAD tables, and whether each change writes the IDs as fixed values (frozen) or takes them from a column default or sequence. It supports the [fixed IDs proposal](./FIXED_IDS_FOR_TRACKED_TABLES.md) and the Shape Shifter [cutover plan](https://github.com/humlab-sead/sead_shape_shifter/blob/dev/docs/proposals/CUTOVER_AND_DEPLOYMENT/SEAD_IDENTITY_CUTOVER.md) questions on which writers rely on the ID defaults that state S drops, and on whether builds from the plan give the same IDs.
+Lists which Sqitch changes in `sead_change_control` insert rows into tracked SEAD tables, and whether each change writes the IDs as fixed values (frozen) or takes them from a column default or sequence. It supports the [fixed IDs proposal](./FIXED_IDS_FOR_TRACKED_TABLES.md) and the Shape Shifter [cutover plan](https://github.com/humlab-sead/sead_shape_shifter/blob/dev/docs/proposals/done/CUTOVER_AND_DEPLOYMENT/SEAD_IDENTITY_CUTOVER.md) questions on which writers rely on the ID defaults that state S drops, and on whether builds from the plan give the same IDs.
 
-Scan of `sead_change_control` on 2026-12-09, read-only. Tracked tables are the 75 tables of `tracked` or `reconciled` entities in the standard target model, as in the [backfill](https://github.com/humlab-sead/sead_shape_shifter/blob/dev/docs/proposals/CUTOVER_AND_DEPLOYMENT/BACKFILL_SEAD_IDENTITIES_INTO_SIMS.md#entity-set-and-names).
+Scan of `sead_change_control` on 2026-12-09, read-only. Tracked tables are the 75 tables of `tracked` or `reconciled` entities in the standard target model, as in the [backfill](https://github.com/humlab-sead/sead_shape_shifter/blob/dev/docs/proposals/done/CUTOVER_AND_DEPLOYMENT/BACKFILL_SEAD_IDENTITIES_INTO_SIMS.md#entity-set-and-names).
 
 **Correction, 2026-12-14:** the scan listed `bugs 20220916_DDL_RESULTS_CHRONOLOGY` as having no writes to tracked tables. That was wrong: when it deploys, it calls `sead_utility.import_pending_results_chronologies`, which inserts datasets and analysis entity ages with IDs from sequences. The scan did not read the function because the `utility` project was left out. The entries below are corrected. The patch is decision `D-1` in the [Phase 2 task plan](./FIXED_IDS_FOR_TRACKED_TABLES_PHASE_2_TASK_PLAN.md#decision-d-1-results-chronology).
 

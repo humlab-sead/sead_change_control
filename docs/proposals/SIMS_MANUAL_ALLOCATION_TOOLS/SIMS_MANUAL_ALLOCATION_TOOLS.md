@@ -11,7 +11,7 @@
 
 Add a command-line tool to `sead_change_control` that gets tracked IDs and UUIDs from SIMS for hand-written change requests, using the existing `/identity` API. Then add read-only administrative operations that the API does not offer yet to `sead_authority_service`, which runs SIMS.
 
-The [SEAD identity cutover](https://github.com/humlab-sead/sead_shape_shifter/blob/dev/docs/proposals/CUTOVER_AND_DEPLOYMENT/SEAD_IDENTITY_CUTOVER_PHASE_1_TASK_PLAN.md) (decision `D8`) leaves these tools out and refers to this proposal. Its [phase 7 task plan](https://github.com/humlab-sead/sead_shape_shifter/blob/dev/docs/proposals/CUTOVER_AND_DEPLOYMENT/SEAD_IDENTITY_CUTOVER_PHASE_7_TASK_PLAN.md) sets the procedure for the first hand-written change.
+The [SEAD identity cutover](https://github.com/humlab-sead/sead_shape_shifter/blob/dev/docs/proposals/done/CUTOVER_AND_DEPLOYMENT/SEAD_IDENTITY_CUTOVER_PHASE_1_TASK_PLAN.md) (decision `D8`) leaves these tools out and refers to this proposal. Its [phase 7 task plan](https://github.com/humlab-sead/sead_shape_shifter/blob/dev/docs/proposals/done/CUTOVER_AND_DEPLOYMENT/SEAD_IDENTITY_CUTOVER_PHASE_7_TASK_PLAN.md) sets the procedure for the first hand-written change.
 
 The [Authority Service](https://github.com/humlab-sead/sead_authority_service) security hardening proposal, `docs/proposals/SECURITY_HARDENING/SECURITY_HARDENING.md`, is an approved prerequisite. Its implementation and validation must be completed before these tools access the shared issuer; deployment has not been verified.
 
@@ -60,7 +60,7 @@ Facts that shape the tools:
 - Allocation fails for an entity type until its allocator has been initialized.
 - In the checked-in application, contract registration requires a caller token and an allowed scope prefix. The other listed operations do not require general caller authentication. Deployed network controls are unverified.
 
-The [cutover summary](https://github.com/humlab-sead/sead_shape_shifter/blob/dev/docs/proposals/CUTOVER_AND_DEPLOYMENT/SEAD_IDENTITY_CUTOVER_SUMMARY.md) records that gate 6 passed on 2026-12-27 and gate 7 has not started. Normal deliveries wait for gate 7; its designated test change follows the phase 7 task plan.
+The [cutover summary](https://github.com/humlab-sead/sead_shape_shifter/blob/dev/docs/proposals/done/CUTOVER_AND_DEPLOYMENT/SEAD_IDENTITY_CUTOVER_SUMMARY.md) records that gate 6 passed on 2026-12-27 and gate 7 has not started. Normal deliveries wait for gate 7; its designated test change follows the phase 7 task plan.
 
 ## Proposed Design
 
