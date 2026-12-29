@@ -9,7 +9,7 @@
 - Remaining follow-up: 71 column comments still say the tracked IDs are automatically incremented ([#496](https://github.com/humlab-sead/sead_change_control/issues/496)). Nothing was deployed to `sead_staging` or production; existing databases get this state when rebuilt.
 - Paths such as `docs/proposals/FIXED_IDS_FOR_TRACKED_TABLES/...` in the task plans and records name the folder as it was before it moved to `done/`.
 
-Related: the SIMS identity cutover in Shape Shifter ([cutover plan](https://github.com/humlab-sead/sead_shape_shifter/blob/dev/docs/proposals/CUTOVER_AND_DEPLOYMENT/SEAD_IDENTITY_CUTOVER.md)) depends on this proposal. The [ID classification record](./SQITCH_CHANGE_ID_CLASSIFICATION.md) lists how each change gives IDs today. Issue [#486](https://github.com/humlab-sead/sead_change_control/issues/486) covers the change files to patch. Delivery: [phase plan](./FIXED_IDS_FOR_TRACKED_TABLES_PHASE_PLAN.md).
+Related: the SIMS identity cutover in Shape Shifter ([cutover plan](https://github.com/humlab-sead/sead_shape_shifter/blob/dev/docs/proposals/done/CUTOVER_AND_DEPLOYMENT/SEAD_IDENTITY_CUTOVER.md)) depends on this proposal. The [ID classification record](./SQITCH_CHANGE_ID_CLASSIFICATION.md) lists how each change gives IDs today. Issue [#486](https://github.com/humlab-sead/sead_change_control/issues/486) covers the change files to patch. Delivery: [phase plan](./FIXED_IDS_FOR_TRACKED_TABLES_PHASE_PLAN.md).
 
 ## Summary
 
