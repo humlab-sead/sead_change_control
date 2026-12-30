@@ -1,187 +1,166 @@
-# Tools For Manual SIMS Identity Allocation And Administration
+# Tool For Getting SIMS Identities Into Change Requests
 
 ## Status
 
-- Approved 2026-12-27 as a follow-up to the SEAD identity cutover. Not implemented.
-- Tracked by [#509](https://github.com/humlab-sead/sead_change_control/issues/509).
-- Scope: a command-line tool for change request authors, and administrative tools for the SEAD Identity Management System (SIMS).
-- Goal: authors and administrators can work with identities without writing API requests or database queries by hand.
+- Approved 2026-12-30 as a follow-up to the SEAD identity cutover. Not implemented.
+- Tracked by [#509](https://github.com/humlab-sead/sead_change_control/issues/509). The issue also mentions administrative operations, which this proposal leaves out.
+- Scope: a Python package with one command, for authors of change requests and their scripts.
+- Goal: a change request gets its tracked IDs and UUIDs from the SEAD Identity Management System (SIMS) without hand-written API requests and without copying values by hand.
 
 ## Summary
 
-Add a command-line tool to `sead_change_control` that gets tracked IDs and UUIDs from SIMS for hand-written change requests, using the existing `/identity` API. Then add read-only administrative operations that the API does not offer yet to `sead_authority_service`, which runs SIMS.
+Add a small Python package to `sead_change_control` with one operation, `allocate`, that can also be run from the command line. It takes a list of rows, finds those that already exist in SEAD, gets IDs and UUIDs from SIMS for the others, and writes all of them to files that are committed with the change request. Deploy scripts load these files, or a script uses the values to generate SQL.
 
-The [SEAD identity cutover](https://github.com/humlab-sead/sead_shape_shifter/blob/dev/docs/proposals/done/CUTOVER_AND_DEPLOYMENT/SEAD_IDENTITY_CUTOVER_PHASE_1_TASK_PLAN.md) (decision `D8`) leaves these tools out and refers to this proposal. Its [phase 7 task plan](https://github.com/humlab-sead/sead_shape_shifter/blob/dev/docs/proposals/done/CUTOVER_AND_DEPLOYMENT/SEAD_IDENTITY_CUTOVER_PHASE_7_TASK_PLAN.md) sets the procedure for the first hand-written change.
-
-The [Authority Service](https://github.com/humlab-sead/sead_authority_service) security hardening proposal, `docs/proposals/SECURITY_HARDENING/SECURITY_HARDENING.md`, is an approved prerequisite. Its implementation and validation must be completed before these tools access the shared issuer; deployment has not been verified.
+The [SEAD identity cutover](https://github.com/humlab-sead/sead_shape_shifter/blob/dev/docs/proposals/done/CUTOVER_AND_DEPLOYMENT/SEAD_IDENTITY_CUTOVER_SUMMARY.md) left this tool to a follow-up (decision `D8`). Its only prerequisite, caller authentication in the Authority Service, has been in production since 2026-12-29.
 
 ## Problem
 
-After the cutover, tracked tables have no ID defaults. A hand-written change request that inserts into a tracked table needs its IDs and UUIDs from SIMS. Today the author has to build the API request by hand, keep track of the run ID, and copy the returned values into SQL.
+After the cutover, tracked tables have no defaults for IDs and UUIDs. A change request that inserts into a tracked table needs both from SIMS. Today the author builds the API requests by hand and copies the returned values into SQL. That is error-prone, and it cannot be part of a script that generates a change request.
 
-An administrator who needs to inspect or correct identities can list scopes and key contracts, and can see the state of a binding set whose UUID they already have. Everything else needs database access.
+There is also a risk of duplicates. SIMS knows the IDs and UUIDs of the rows that existed before the cutover, but not their source keys. If an author asks for a row that already exists in SEAD, SIMS issues a second ID.
+
+The volume is low. A text search for `insert into` finds about 13 change requests since 2023 that insert into tracked tables, so the tool should stay small.
 
 ## Scope
 
-- A command-line tool for change request authors to allocate and bind identities, confirm or reject proposed binding sets, and associate confirmed sets with changes.
-- New read-only administrative operations, starting with finding binding sets and inspecting their bindings.
+- The `allocate` operation, as a Python function and as a command.
+- The files that hold the IDs and UUIDs of a change request.
+- A list of the key columns of each supported entity type.
+- The existing coverage check as a step in the release procedure.
 
 ## Non-Goals
 
-- Changing which entity types allow allocation. That is decision `D15` of the cutover.
-- Initializing ID allocators from existing SEAD IDs. The backfill work covers that.
-- Deciding whether SIMS adopts a UUID that a source supplies (cutover decision `D9`).
-- Importing taxa lookups and classifiers, which is done with a separate project.
-- A new operation to invalidate an individual identity, or a report claiming that identities were never used. These require a separate lifecycle decision. This does not remove the existing rejection of a proposed binding set.
-- A web interface.
+- Administrative operations in SIMS, such as listing binding sets, showing their bindings, looking up identities or showing allocators. They belong in `sead_authority_service` and can be proposed when someone needs them.
+- Commands to show, confirm or reject binding sets. The Authority Service's operator script, `scripts/sims_operator.py`, already shows binding sets and capabilities.
+- Changes to the SIMS API or its identity policy.
+- Large imports and project deliveries, which go through Shape Shifter.
 
 ## Current Behavior
 
-The API summary was checked against the `sead_authority_service` repository on 2026-12-18; identity resolution and the repository policy were rechecked on 2026-12-27. The deployed policy may differ.
+Checked against the `sead_authority_service` code and `sead_staging` on 2026-12-30:
 
-| Endpoint under `/identity` | What it does |
-|---|---|
-| `GET /capabilities` | Lists, per entity type, whether SIMS can allocate, bind an existing ID and confirm automatically |
-| `POST /resolve` | Resolves and binds a batch of source keys in one transaction; returns the ID and UUID of each |
-| `GET /binding-sets/{uuid}` | Returns the state, change request name and binding count of one binding set |
-| `POST /binding-sets/{uuid}/confirm`, `/reject` | Confirms or rejects a proposed binding set |
-| `POST /binding-sets/{uuid}/change-request` | Records a change request name on a confirmed binding set |
-| `POST /detect-change` | Compares a content hash with the stored one |
-| `GET /scopes` | Lists source scopes |
-| `GET /scope-contracts`, `POST /scope-contracts` | Lists and registers the business keys of a provider scope |
-
-Facts that shape the tools:
-
-- A batch is identified by its scope and run ID. Sending the same batch again returns the stored result. Sending a different batch under the same run ID is refused.
-- A rejected batch needs a new run ID. A source key with an unconfirmed binding is refused until that binding set is confirmed or rejected.
-- SIMS looks up each supplied key by scope, entity type, key type and exact value. A confirmed binding can be returned as `matched`; an approved existing ID can also be bound explicitly. SIMS does not search SEAD for an existing row.
-- `sead://admin` and `sead://migration` are internal scopes and need no registered business-key contract. The cutover's hand-written classifier example uses `sead://admin`.
-- In the repository's identity policy, allocation is enabled for `sample_group`, `sample`, `dataset`, `submission`, `site`, `taxa`, `feature_type`, `taxa_tree_author`, `taxa_tree_family`, `taxa_tree_genus` and `taxa_tree_order`. It is not enabled for `method`, `data_type` or `unit`. No listed type has `auto_confirm` enabled.
-- Allocation fails for an entity type until its allocator has been initialized.
-- In the checked-in application, contract registration requires a caller token and an allowed scope prefix. The other listed operations do not require general caller authentication. Deployed network controls are unverified.
-
-The [cutover summary](https://github.com/humlab-sead/sead_shape_shifter/blob/dev/docs/proposals/done/CUTOVER_AND_DEPLOYMENT/SEAD_IDENTITY_CUTOVER_SUMMARY.md) records that gate 6 passed on 2026-12-27 and gate 7 has not started. Normal deliveries wait for gate 7; its designated test change follows the phase 7 task plan.
+- `POST /identity/resolve` takes a batch of source keys and returns an ID, a UUID and an outcome for each, in request order. The outcome is `new` or, for a key that already has a confirmed identity, `matched`.
+- A batch is identified by its scope and run ID. Sending the same batch again returns the stored response. Sending another batch with the same run ID is refused.
+- The returned IDs belong to a binding set that is `proposed` until `POST /identity/binding-sets/{uuid}/confirm`. Until then, SIMS refuses other batches that contain the same keys. Confirming twice is harmless.
+- SIMS compares keys as exact text within one scope and entity type. It does not look in SEAD.
+- The identity policy allows new IDs for all 71 tracked entity types.
+- Every tracked row in `sead_staging` has a UUID. `tbl_tracked_entity_types` gives the table and UUID column of each entity type.
+- A deploy script can load a committed file from `deploy/<change>/` with `\copy`, as `sead_model:20261226_DML_SET_TRACKED_IDENTITIES` does.
 
 ## Proposed Design
 
-### Command-line tool in `sead_change_control`
+### Using the tool
 
-The command names are proposals.
+The names are proposals.
 
-| Command | Purpose | API | Required grant |
-|---|---|---|---|
-| `capabilities` | Show what can be allocated or bound | `GET /capabilities` | Read capabilities |
-| `allocate` | Get IDs and UUIDs for new rows in a request file | `POST /resolve` | Resolve identities |
-| `bind-existing` | Bind source keys to explicitly approved existing SIMS IDs where the entity type allows it | `POST /resolve` | Resolve identities |
-| `show` | Show the state of a binding set | `GET /binding-sets/{uuid}` | Read binding sets |
-| `confirm`, `reject` | Settle a proposed binding set | `POST .../confirm`, `.../reject` | Confirm binding sets or reject binding sets, respectively |
-| `associate` | Record the change name on a confirmed binding set | `POST .../change-request` | Associate change requests |
+```python
+ids = allocate("general:<change>", approve=True,
+               rows=[Row("sample_type", type_name="Dating sample")])
+ids["sample_type", "Dating sample"].id
+```
 
-The table gives the grant for each listed API call. A workflow that makes several calls needs the grants for each of them.
+```bash
+sims-allocate "general:<change>" rows.csv --yes
+```
 
-For `allocate`, the author supplies the qualified Sqitch change name, the scope and one entry per new row. Before requesting allocation, the author checks existing SEAD rows and pending changes: a `new` SIMS outcome alone does not prove that the real entity is new. The tool records a run ID for the attempt under the qualified change name before sending the batch.
+The command only reads arguments and calls the package, so both follow the same rules. Its exit code is 0 only if every requested row has an ID and a UUID.
 
-The response is a draft, not a result to commit. After reviewing it, the author confirms the binding set if needed and associates it with the intended qualified change. The tool checks the current set state and association before producing a release-ready result. It refuses to overwrite an association with another change. If an `allocate` outcome is `matched`, the tool shows it as an existing identity and stops release preparation for that attempt; it must not present it as a new row to insert.
+### Steps
 
-Release-ready results must come from the shared SIMS issuer, not a rehearsal copy. The tool must fail closed when it cannot verify that its configured endpoint is the shared issuer; a user-supplied label alone is not verification. The result records a non-secret issuer identifier, the qualified change name, scope, run ID, binding set, state, and each entity type, source key, outcome, ID and UUID. Rehearsal results stay local and must never be committed or released. How the tool verifies the issuer against trusted configuration must be decided before the CLI is released.
+The caller gives the qualified Sqitch change name and all rows that the change request needs, new or existing. Each row has an entity type and the values of its key columns.
 
-Authenticating the caller does not establish which identity database the service uses. Transport authentication alone does not establish that either; issuer verification remains a separate release requirement.
+1. **Reuse.** Rows that are already in the result files of the change keep their values.
+2. **Look in SEAD.** The tool looks up the key columns of the other rows in `sead_staging`, with read-only access. If one row matches, the tool takes its ID and UUID from SEAD. If several rows match, or the lookup cannot run, it stops.
+3. **Ask for approval.** If rows remain, they need new IDs. Without `--yes` or `approve=True`, the tool prints what it found and which rows would get new IDs, and stops with an error. This is also the dry run.
+4. **Get IDs.** The tool sends the remaining rows to SIMS in one batch and confirms the binding set.
+5. **Write.** The tool adds the rows to the result files.
 
-The author commits the release-ready result with the change and writes the new IDs and UUIDs as literals in the deploy and verify scripts. Deployment and builds from empty do not call SIMS.
+A run in which every row is found in step 1 contacts neither SIMS nor SEAD. Scripts can therefore be run again at any time, and adding rows gives new IDs only to those rows. If the key of a row contains the ID of a new parent row, the script calls `allocate` for the parent first.
 
-`bind-existing` is a separate operation: the author supplies an explicitly approved SIMS ID, and the result identifies it as an existing identity, not an instruction to insert a new row. The author checks that the referenced row exists or that the change has the necessary dependency on the change that will add it. A match in one scope does not automatically create a binding in another.
+### Result files
 
-#### Access and request limits
+Each entity type has one CSV file in `deploy/<change>/`. It contains the key columns, the ID, the UUID, a status and the UUID of the binding set, which is empty for existing rows. The status tells the change request what to do:
 
-The CLI is a SIMS-only caller. Give each approved caller a distinct bearer token and only the operation grants it needs, including separate grants for reads, confirmation and rejection. A grant applies to the operation across all source scopes, not just `sead://admin` or `sead://migration`. Do not grant an operation to a caller that cannot be trusted with all scopes. Existing SIMS lifecycle and provider-contract checks still apply.
+| Status | Source of the values | Change request |
+|---|---|---|
+| `insert` | Issued by SIMS for this change | Inserts the row |
+| `existing` | Found in SEAD | Refers to the row and must not insert it |
 
-Use an approved private network path. Protect credentials with TLS or an authenticated tunnel when traffic crosses an untrusted network. Provision tokens through protected secret configuration, support rotation and revocation, and keep tokens out of command arguments, URLs, logs, request files, attempt records and release-ready results.
+A deploy or verify script loads the file with `\copy` and joins it on the key columns. A generator script gets the values from the package. Nobody types or copies an ID or UUID. Deployments and builds from empty use only the committed files and never call SIMS.
 
-Before these tools access the shared issuer, the approved security hardening must be implemented and validated, including caller authentication and operation authorization for every operation. Missing or invalid credentials, insufficient grants and missing server security configuration must fail closed. Add client credential support before server enforcement; do not use anonymous access as a rollout or rollback fallback. After hardening and until this CLI is available, use the approved temporary SIMS-only operator CLI described in the security proposal. Verify the new CLI on its approved path and retire the temporary caller's access when it is replaced. The gate 7 test continues to follow its own task plan.
+### Keys
 
-Respect the service's documented request-body, identity-batch and nested-input limits once set. Report an oversized request without producing a release-ready result. Do not silently split a batch: atomicity, idempotency and `shares_identity_with` references must be preserved.
+- **Key list.** A committed file lists the supported entity types and the key columns of each. The tool refuses other entity types, and rows with an empty key value.
+- **Choosing a key.** The starting point is the first unique column set of the type in Shape Shifter's target models. Before a type is added, a review confirms that the key identifies the real entity and is unique in `sead_staging`. On 2026-12-30 this set was unique for 47 of the 71 types. For 21, such as `site`, `sample` and `method`, it had duplicates or completely empty keys, and 3 have no such set.
+- **Format.** The package builds the source key from the columns and values, in Shape Shifter's format: `[1,[["type_name","string","Dating sample"]]]`. The value type follows the SEAD column, so a number from a CSV file and from Python gives the same key.
+- **Scope.** The tool always uses `sead://admin`. The same key in two scopes would get two IDs.
 
-#### Scope and keys
+### Errors and interrupted runs
 
-- Use `sead://admin` for hand-written changes to SEAD-administered entities, such as classifiers and methods.
-- Use `sead://migration` for other Sqitch-driven schema or data migrations. Do not switch scopes to obtain a different ID for the same entity.
+- **SIMS refuses the batch.** The tool shows the reason and writes nothing.
+- **The run is interrupted.** The author runs the same request again. The run ID comes from the change name and the rows sent, so SIMS returns the same IDs and the tool completes the remaining steps. If the request was changed in the meantime, SIMS refuses it until the original request has been repeated.
+- **SIMS knows a key, but the row is neither in the result files nor in SEAD.** Either another change that is not deployed yet has the row, or the result file is missing, or an interrupted request was changed before it was repeated. The tool still writes the new rows of the batch, names the known row with its ID and UUID, and stops with an error. The author adds a dependency on the other change, restores the file from Git, or repeats the original request.
 
-For either scope, use a reviewed business key that identifies the entity independently of the change name. Before supporting an entity type, document its key fields, their order and an unambiguous exact string format, including escaping. Do not silently normalize keys. The phase 7 classifier example uses a `business_key` of `type_name=Dating sample` for `sample_type` in `sead://admin`; it does not define keys for other types. An existing key binding is reused only in the same scope and entity type. Linking across scopes requires an explicitly approved existing ID, not another allocation.
+### Access and rehearsals
 
-#### Retries and rejected attempts
+The tool gets its own caller in the Authority Service with two grants: resolve identities and confirm binding sets. [Caller Access](https://github.com/humlab-sead/sead_authority_service/blob/dev/docs/OPERATIONS.md#caller-access) describes how its token is issued, stored and replaced, and the SSH tunnel that it must use. The tool reads the token from a protected file and never prints it.
 
-Persist each attempt's run ID, request and state separately under the qualified change name. An identical retry reuses that ID, including after an interrupted response. A changed payload cannot reuse a completed run ID. If a proposed set is rejected, mark its draft unusable and require an explicit replacement attempt with a new run ID; keep the rejected attempt distinguishable from the replacement. Do not generate a new ID silently or merely to obtain another identity. If the set is already confirmed, stop for review instead of trying to reject or replace it automatically. If a confirmed change is abandoned, leave its identity in place; its ID is not reassigned to another identity.
+IDs from a rehearsal copy of SIMS must not reach a release. Three things guard against this:
 
-### Administrative tools in `sead_authority_service`
-
-Possible with the existing API: list scopes and their key contracts, register contracts, show a binding set's state, and confirm or reject it. Allocation, confirmation, rejection and association remain part of the CLI workflow; the read-only restriction below applies to new administrative operations, not those existing API operations.
-
-Start the new administrative endpoints with listing binding sets and showing their bindings. The other read-only operations are candidates for later work:
-
-| Operation | Why |
-|---|---|
-| List binding sets by scope and state | Today the UUID must already be known, so proposed sets that were left behind cannot be found |
-| Show the bindings in a set | The response has only a count |
-| Look up an identity by ID, UUID or source key | Answers "what is this ID?" and "was this row already allocated?" |
-| Show each allocator's next ID and whether it is initialized | Shows why an allocation fails |
-
-SIMS is not told when a change is deployed. An identity without a row in one database may still be referenced by a pending change or used in another database. A future report could state that an identity was not found in a specified database at a specified time, but that would not prove it was never used.
-
-Each new administrative operation must require authentication and its own explicit operation grant, applied across all scopes. If contract registration is exposed, it also retains the separate registration caller token and allowed scope-prefix check. The specific grants and callers for new operations must be decided before those operations are released.
+- Each SIMS instance has its own tokens. The token hashes of the shared SIMS are never put on a copy, so a copy refuses the normal token.
+- `--rehearsal` uses a separate address and token, and writes the result files outside the repository.
+- After a deployment to staging, the Authority Service's coverage check compares every tracked ID and UUID in SEAD with SIMS. This check becomes a step in the release procedure in `docs/OPERATIONS.md`.
 
 ## Alternatives Considered
 
-- **Call the API by hand:** needs no new code, but run IDs and returned values are easy to lose or copy wrongly.
-- **Query the identity database directly:** works for reading, but needs database access and bypasses the rules that the service applies.
-- **Deliver hand-written rows through Shape Shifter:** suits larger imports, not a change that adds a few rows.
+- **Keep calling the API by hand:** no new code, but values are copied by hand and nothing looks for existing rows.
+- **Use Shape Shifter for these rows too:** suits imports, but is too much for a change that adds a few rows.
+- **Only a command-line tool:** Python scripts would have to start it and parse files that they could get directly.
+- **Send existing rows to SIMS as well:** `POST /resolve` accepts new and known keys in one batch, so no new endpoint would be needed. But SEAD already has the ID and UUID, and four entity types do not allow binding to an existing ID.
+- **A review before the binding set is confirmed:** the IDs and UUIDs say nothing that a person could check. The request is what needs approval.
+- **Commands to finish or reject an interrupted run:** repeating the request does the same.
 
 ## Risks And Tradeoffs
 
-- The tool is of limited use for classifiers and lookups until the deployed identity policy enables allocation for them.
-- An abandoned change may leave a confirmed identity without a deployed row; its ID remains reserved. Rejecting works only while the binding set is proposed; confirmation may also be automatic if the deployed policy allows it.
-- A poorly chosen source key or scope can allocate the same entity twice or merge two different entities. Backfilled identities need not have source-key bindings, so `new` is not a duplicate check.
-- A compromised caller can exercise each granted operation across all scopes. Restrict its grants and protect and rotate its credentials.
-- Authentication or network changes can interrupt operator work. Coordinate the temporary client, service enforcement and this CLI without restoring anonymous access.
+- A wrong key that is noticed after approval has already used up an ID, and the key stays bound to it. The ID is only a gap. The approval in step 3 is the last chance to prevent this.
+- The lookup in SEAD finds only exactly equal key values. A row with a different spelling still gets a second ID.
+- Rows in changes that are not deployed yet are found only if they were requested with this tool. For others, such as pending Shape Shifter deliveries, the author must check.
+- A key that is too general treats two entities as one, for example two sites with the same name. The review of the key list is the protection against this.
+- The rule about token hashes is not enforced technically. If it is broken, the coverage check finds the error on staging, before production.
+- The grants apply to all scopes. Someone with the token could confirm binding sets of other callers.
 
 ## Testing And Validation
 
-Test against a SIMS instance with a disposable identity database: replay an identical attempt, reuse its ID with a changed payload, reject a proposed set and explicitly replace the attempt, and request a type that does not allow allocation. Check the different scopes, `matched` outcomes and explicit existing-ID binding. Exercise issuer verification and the confirmed-set association checks, including a rehearsal issuer and an association to another change. Deploy SQL containing the recorded values to a disposable SEAD database with SIMS unavailable.
-
-In staging, exercise each CLI and new administrative operation with its grant and with missing, invalid, revoked and insufficient credentials. Check that denied operations make no identity writes, granted operations work across at least two scopes, and the SIMS-only caller cannot access reconciliation. If contract registration is supported, also test its separate token and scope-prefix checks. Verify the approved private path, credential rotation and revocation, and that logs and persisted results contain no tokens.
-
-Test configured body-size, identity-batch and nested-input limits at and above their boundaries, including streamed bodies without `Content-Length`. Oversized requests must be rejected before identity writes, with a clear error and no automatic batch splitting. Check that accepted batches retain atomicity, retry behavior and shared-identity references.
+- Against a disposable identity database and SEAD database: new, existing and mixed rows; several matches; a second run without and with added rows; a missing approval; an interrupted run; a key that only SIMS knows; and a refused batch.
+- Run the same request through Python and the command, and compare the result files.
+- Deploy two change requests with SIMS unavailable: one loads the result files, and one uses generated SQL. Then run the coverage check.
+- Check that a rehearsal instance refuses the normal token.
 
 ## Acceptance Criteria
 
-- `P-AC-1` An author can get IDs and UUIDs for the new rows of one change from a request file, without writing an API request.
-- `P-AC-2` Retrying an identical, non-rejected attempt reuses its run ID and returns the same IDs and UUIDs; a changed payload cannot reuse that completed run ID.
-- `P-AC-3` A result is release-ready only for the verified shared issuer and a confirmed binding set associated with the intended qualified change. It records the attempt and identities, is stored with the change, and its literal values deploy correctly while SIMS is unavailable. Rehearsal results cannot become release-ready.
-- `P-AC-4` A request that SIMS refuses shows the reason and produces no release-ready result for that attempt.
-- `P-AC-5` The first new administrative endpoints are read-only and let an administrator find a proposed binding set and see its bindings without database access.
-- `P-AC-6` Every CLI operation and new administrative read or write requires an authenticated caller with its specific operation grant. Missing, invalid, revoked or insufficient credentials are denied without identity writes. Grants apply across scopes; contract registration also requires its separate token and allowed scope prefix.
-- `P-AC-7` After rejection, an attempt cannot be replayed or used as release-ready output. An explicit replacement uses a different persisted run ID, and its result is distinguishable from the rejected attempt.
-- `P-AC-8` The tool uses the specified scope and key for each supported workflow. Tests show that the same key in different scopes does not match automatically and that an explicitly approved ID can bind across scopes when policy permits. An `allocate` match is not offered as a new row; binding an existing ID is a separate operation.
-- `P-AC-9` The CLI works as a SIMS-only caller on an approved private path, using a distinct bearer token that can be rotated and revoked. Credentials are protected in transit across untrusted networks and do not appear in command arguments, URLs, logs, request files, attempt records or release-ready results. The caller cannot access reconciliation.
-- `P-AC-10` Configured body-size, identity-batch and nested-input limits are tested at and above their boundaries, including streamed bodies without `Content-Length`. An oversized request is rejected before identity writes, reports the reason and produces no release-ready result; the CLI does not split it automatically. Accepted batches preserve atomicity, idempotency and shared-identity references.
-- `P-AC-11` New administrative operations do not invalidate individual identities or claim to identify identities that were never used. The CLI continues to support rejection of proposed binding sets.
+- `P-AC-1` An author, a Python script or a Bash script can get the IDs and UUIDs of all rows of a change request with one operation, without writing an API request or copying a value by hand.
+- `P-AC-2` A row in the result files keeps its ID and UUID in every later run. A run without other rows needs no approval and contacts neither SIMS nor SEAD.
+- `P-AC-3` A row that exists in SEAD with the same key gets its ID and UUID from SEAD and the status `existing`, and is not sent to SIMS. If several rows match or the lookup cannot run, nothing is sent.
+- `P-AC-4` Without approval, no new ID is issued. The tool shows which rows would get one and ends with an error.
+- `P-AC-5` Repeating an interrupted request gives the same IDs and UUIDs and completes the result files.
+- `P-AC-6` The tool ends with an error that names the cause when an entity type is not in the key list, a key value is empty, SIMS refuses the batch, or SIMS knows a row that is neither in the result files nor in SEAD. It never marks such a row `insert` or `existing`.
+- `P-AC-7` A change request that uses the result files deploys while SIMS is unavailable, and the coverage check then finds no differences.
+- `P-AC-8` A rehearsal cannot write to the change request, and the token appears in no argument, output or result file.
 
 ## Planning Handoff
 
-- **Confirmed:** the tools are not part of the cutover. Until they exist, authors use the SIMS API; after security hardening, the proposed temporary operator CLI provides that access. Deploy scripts hold literal IDs and do not call SIMS.
-- **Security dependency:** the hardening proposal is approved and is a prerequisite; deployment is not yet verified. Coordinate client credential support and private access before enforcing authentication. Complete and validate hardening before these tools access the shared issuer; retire the temporary caller after the new CLI is verified. Do not restore anonymous access on rollback.
-- **Preserve:** SIMS alone allocates IDs. The tools use the API and do not write to the identity database. Rehearsal identities are never committed. Rejection of a proposed set remains available; do not invalidate an individual confirmed identity when a change is abandoned. The gate 7 test follows its own task plan, including stopping and reporting an unexpected result. Preserve batch atomicity, idempotency and shared-identity references.
-- **Expected validation:** the cases under Testing And Validation.
-- **Open questions:** all of the questions below, to resolve before a phase plan.
+- **Confirmed:** one operation; the package holds all rules; SEAD is checked before SIMS; approval comes before the request and there is no review of the response; the result files are the only source of IDs in a change request.
+- **Preserve:** SIMS alone issues IDs. The tool only reads from SEAD. Deployments never call SIMS. Rehearsal IDs are never committed.
+- **Change in the Authority Service:** its security hardening documents plan to retire `scripts/sims_operator.py` when this tool exists. The script should stay, because this tool has no commands to read binding sets.
+- **Expected size:** one phase. A task plan is probably enough.
 
 ## Open Questions
 
-- How can the CLI verify, using trusted configuration, that an endpoint uses the shared identity database rather than a rehearsal copy?
-- What exact source key format is approved for each supported entity type and scope?
-- Which entity types do hand-written changes need that the identity policy does not allow today?
-- How will operator credentials be provisioned, rotated and revoked, and which callers receive each all-scope grant?
-- What request limits will be chosen from representative workloads, and how will the CLI report them?
-- Do the administrative operations belong in the command-line tool, in the service, or both, and what separate grant does each need?
+Neither question blocks planning.
+
+- Which entity types are in the first key list, and what are the keys of those that cannot use the default? To be answered for each type before it is added.
+- Who gets a caller token? To be answered before the tool is used with the shared SIMS.
 
 ## Final Recommendation
 
-Build the command-line tool first, with Authority Service security hardening as a prerequisite for shared-issuer access. Add read-only administrative endpoints afterwards, starting with listing binding sets and showing their bindings. Defer individual identity invalidation and "never used" reports.
+Build the package with its single operation, start with the entity types that the next change requests need, and add the coverage check to the release procedure. Add more commands or SIMS endpoints only when real use shows the need.
