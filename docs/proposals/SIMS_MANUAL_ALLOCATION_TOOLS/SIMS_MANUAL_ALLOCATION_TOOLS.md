@@ -2,7 +2,7 @@
 
 ## Status
 
-- Approved 2026-12-30 as a follow-up to the SEAD identity cutover. Not implemented.
+- Approved 2026-12-30 as a follow-up to the SEAD identity cutover. Implemented and rehearsed 2026-12-30, see the [task plan](SIMS_MANUAL_ALLOCATION_TOOLS_TASK_PLAN.md). It cannot be used with the shared SIMS until its caller is added to the running service.
 - Tracked by [#509](https://github.com/humlab-sead/sead_change_control/issues/509). The issue also mentions administrative operations, which this proposal leaves out.
 - Scope: a Python package with one command, for authors of change requests and their scripts.
 - Goal: a change request gets its tracked IDs and UUIDs from the SEAD Identity Management System (SIMS) without hand-written API requests and without copying values by hand.

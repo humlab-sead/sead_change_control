@@ -117,7 +117,7 @@ SIMS issues the IDs and UUIDs of the tables listed in `tbl_tracked_entity_types`
 A new change request that adds or refers to tracked rows must:
 
 * Require that change: pass `-r sead_model:20261226_DML_SET_TRACKED_IDENTITIES` to `bin/add-change-request`.
-* Supply both the ID and the UUID of every tracked row that it adds. The columns have no default, so the insert fails without them.
+* Supply both the ID and the UUID of every tracked row that it adds. The columns have no default, so the insert fails without them. [Get them with `bin/sims-allocate`](#get-ids-and-uuids-for-tracked-rows); never make them up or copy them by hand.
 
 These rules apply when you edit a change request that comes before `20261226_DML_SET_TRACKED_IDENTITIES`:
 
@@ -129,6 +129,80 @@ These rules apply when you edit a change request that comes before `20261226_DML
   3. Rebuild the databases that are already deployed, or delete the rows there with a new change request.
 * Rows in `tbl_dataset_submissions` follow the same rules, because they become rows in the tracked table `tbl_submission_tasks`.
 * Text corrections, and edits that only affect other tables, are allowed. Databases that are already deployed do not get them.
+
+#### Get IDs and UUIDs for tracked rows
+
+[`bin/sims-allocate`](../bin/sims-allocate) gets the ID and UUID of every tracked row that a change request adds or refers to. It keeps them in one CSV file for each entity type, `deploy/<change>/sims_<entity type>.csv`, and the deploy script loads these files. Deployments read only the files and never contact SIMS.
+
+Create the change request first, and set up [access to SIMS](ACCESS.md#access-to-sims).
+
+1. List all tracked rows that the change request needs, new and existing, in a CSV file. It has a column `entity_type` and the key columns of all types in the file. Leave the cells of other types empty:
+
+   ```text
+   entity_type,type_name,unit_name
+   sample_type,Dating sample,
+   unit,,metres
+   unit,,pH
+   ```
+
+2. Check that no pending change from another source, for example a Shape Shifter delivery, adds the same rows. The command finds rows that are in `sead_staging`, and rows that were requested with this command. It cannot find others, and would get a second ID for them. It also compares the key values exactly, so another spelling is another row.
+3. Run the command. It shows which rows are already in SEAD and which need a new ID, and stops with exit code 1 if any row needs one:
+
+   ```bash
+   bin/sims-allocate <project>:<change> rows.csv
+   ```
+
+4. Check the listed rows and the database that was used. An ID that has been issued cannot be taken back. Then let SIMS issue the IDs:
+
+   ```bash
+   bin/sims-allocate <project>:<change> rows.csv --yes
+   ```
+
+5. Commit the result files together with the change request.
+
+The command can be run again at any time. Rows in the result files keep their values, so after adding rows to the list only those rows get new IDs. If a run is interrupted, repeat it with the same rows before you change the list.
+
+A script that generates a change request can call the same operation in Python. Run it from the repository root with `PYTHONPATH=src`:
+
+```python
+from sims_allocate import Row, allocate
+
+ids = allocate("<project>:<change>", [Row("unit", unit_name="metres"), Row("unit", unit_name="pH")], approve=True)
+unit = ids["unit", "pH"]  # unit.id, unit.uuid and unit.status
+```
+
+If a key contains the ID of another new row, call `allocate` for that row first.
+
+The status of a row tells the change request what to do with it:
+
+| Status | Source of the values | Change request |
+| --- | --- | --- |
+| `insert` | Issued by SIMS for this change | Inserts the row |
+| `existing` | Found in SEAD | Refers to the row and must not insert it |
+
+Load a file inside the transaction of the deploy script. The columns are the key columns, followed by the same four columns for every type:
+
+```sql
+create temporary table sims_unit (unit_name text, id int, uuid uuid, status text, binding_set_uuid uuid) on commit drop;
+\copy sims_unit from 'deploy/<change>/sims_unit.csv' with (format csv, header match)
+
+insert into tbl_units (unit_id, unit_uuid, unit_name)
+select id, uuid, unit_name from sims_unit where status = 'insert';
+```
+
+Rules for the result files:
+
+* Never edit a file, and never delete one after it is committed. SIMS remembers the rows, so the command would stop with an error for every row that is missing from the files.
+* `bin/rename-cr` changes the path in the SQL files, but does not rename the folder. Rename `deploy/<change>/` yourself. `bin/mv-cr` and `bin/rm-cr` move the folder.
+
+#### Add an entity type to the key list
+
+The command accepts only the entity types in [key_list.csv](../src/sims_allocate/key_list.csv). The file has one line for each key column, in key order. Add a type when a change request needs it:
+
+1. Start with the first unique column set of the type in Shape Shifter's [target model](https://github.com/humlab-sead/sead_shape_shifter/blob/dev/resources/target_models/sead_standard_model.yml).
+2. Confirm that the key identifies the real entity, and that it is unique and always filled in, in `sead_staging`. A key that is too general treats two entities as one, for example two sites with the same name.
+3. Add the lines. The value type is `number` for a numeric column in SEAD, and `string` for a text column.
+4. Have the key reviewed in the pull request. After it has been used, do not change its columns, their order or their value types: SIMS would treat the same row as a new one.
 
 ## 5. Review and Validation
 
