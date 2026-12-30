@@ -30,34 +30,28 @@ def read(folder: Path, entity_types: Iterable[str]) -> dict[Key, Identity]:
     return identities
 
 
-def write(folder: Path, added: Mapping[Key, Identity]) -> None:
-    """Adds rows to the result files. No file is changed until the new content of every file is on disk."""
-    keys_by_type: dict[str, list[Key]] = {}
-    for key in added:
-        keys_by_type.setdefault(key.entity_type, []).append(key)
-
-    temporary: dict[Path, Path] = {}  # temporary file -> result file
+def write(folder: Path, entity_type: str, added: Mapping[Key, Identity]) -> None:
+    """Adds rows of one entity type to its result file. Either all rows are added, or the file is not changed."""
+    path = _path(folder, entity_type)
+    temporary_path = path.with_name(f".{path.name}.tmp")
+    created = False
     try:
         folder.mkdir(exist_ok=True)
-        for entity_type, keys in keys_by_type.items():
-            path = _path(folder, entity_type)
-            text = _read_text(path) or _lines([_header(entity_type)])
-            if not text.endswith("\n"):
-                text += "\n"
-            text += _lines([*key.texts, *added[key]] for key in keys)
-            temporary_path = path.with_name(f".{path.name}.tmp")
-            with open(temporary_path, "w", encoding="utf-8", newline="") as file:
-                temporary[temporary_path] = path
-                file.write(text)
-                file.flush()
-                os.fsync(file.fileno())
-        for temporary_path, path in temporary.items():
-            os.replace(temporary_path, path)
+        text = _read_text(path) or _lines([_header(entity_type)])
+        if not text.endswith("\n"):
+            text += "\n"
+        text += _lines([*key.texts, *identity] for key, identity in added.items())
+        with open(temporary_path, "w", encoding="utf-8", newline="") as file:
+            created = True
+            file.write(text)
+            file.flush()
+            os.fsync(file.fileno())
+        os.replace(temporary_path, path)
     except OSError as error:
-        for temporary_path in temporary:
+        if created:
             temporary_path.unlink(missing_ok=True)
         raise AllocationError(
-            f"Could not write the result files in {folder}: {error}. "
+            f"Could not write {path}: {error}. "
             "Solve this and repeat the same request, with the same rows. SIMS then gives the same IDs and UUIDs"
         ) from error
 

@@ -75,6 +75,8 @@ Use [bin/deploy-staging.md](../bin/deploy-staging.md) for command details and [O
 
 [`bin/sims-allocate`](../bin/sims-allocate) gets IDs and UUIDs for tracked rows, see [Tracked Tables](CHANGE-LIFECYCLE.md#get-ids-and-uuids-for-tracked-rows). It reads SEAD with `psql`, and connects to SIMS on `127.0.0.1` only, with a token of its own. [Caller Access](https://github.com/humlab-sead/sead_authority_service/blob/dev/docs/OPERATIONS.md#caller-access) in the Authority Service describes how a token is issued, replaced and revoked.
 
+The shared SIMS does not accept the tool yet (2026-12-30). Its caller, `sims-allocate-1`, must first be enabled in the running service, see [sead_authority_service#194](https://github.com/humlab-sead/sead_authority_service/pull/194).
+
 | Setting | Normal use | With `--rehearsal` |
 | --- | --- | --- |
 | Token file, mode `600` | `~/.config/sead/sims-allocate-token` | `~/.config/sead/sims-allocate-rehearsal-token` |

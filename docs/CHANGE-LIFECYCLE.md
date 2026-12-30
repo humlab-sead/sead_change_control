@@ -118,6 +118,7 @@ A new change request that adds or refers to tracked rows must:
 
 * Require that change: pass `-r sead_model:20261226_DML_SET_TRACKED_IDENTITIES` to `bin/add-change-request`.
 * Supply both the ID and the UUID of every tracked row that it adds. The columns have no default, so the insert fails without them. [Get them with `bin/sims-allocate`](#get-ids-and-uuids-for-tracked-rows); never make them up or copy them by hand.
+* [Check in its verify script](#check-the-rows-in-the-verify-script) that every tracked row that it adds is in the database with its ID and UUID.
 
 These rules apply when you edit a change request that comes before `20261226_DML_SET_TRACKED_IDENTITIES`:
 
@@ -133,6 +134,8 @@ These rules apply when you edit a change request that comes before `20261226_DML
 #### Get IDs and UUIDs for tracked rows
 
 [`bin/sims-allocate`](../bin/sims-allocate) gets the ID and UUID of every tracked row that a change request adds or refers to. It keeps them in one CSV file for each entity type, `deploy/<change>/sims_<entity type>.csv`, and the deploy script loads these files. Deployments read only the files and never contact SIMS.
+
+> **New IDs are not available yet (2026-12-30).** The shared SIMS refuses this command until its own caller, `sims-allocate-1`, is enabled in the running service. That needs [sead_authority_service#194](https://github.com/humlab-sead/sead_authority_service/pull/194), a deployment, and a token for each author. Until then, the command can only find rows that are already in SEAD, and be tried out with [`--rehearsal`](ACCESS.md#access-to-sims).
 
 Create the change request first, and set up [access to SIMS](ACCESS.md#access-to-sims).
 
@@ -158,9 +161,9 @@ Create the change request first, and set up [access to SIMS](ACCESS.md#access-to
    bin/sims-allocate <project>:<change> rows.csv --yes
    ```
 
-5. Commit the result files together with the change request.
+5. Commit the result files together with the change request, and [check the rows in its verify script](#check-the-rows-in-the-verify-script).
 
-The command can be run again at any time. Rows in the result files keep their values, so after adding rows to the list only those rows get new IDs. If a run is interrupted, repeat it with the same rows before you change the list.
+The command can be run again at any time. Rows in the result files keep their values, so after adding rows to the list only those rows get new IDs. If a run is interrupted, repeat it with the same rows before you change the list. The command finishes one entity type before the next, so the files of some types can already be complete. Keep them.
 
 A script that generates a change request can call the same operation in Python. Run it from the repository root with `PYTHONPATH=src`:
 
@@ -190,7 +193,38 @@ insert into tbl_units (unit_id, unit_uuid, unit_name)
 select id, uuid, unit_name from sims_unit where status = 'insert';
 ```
 
-Rules for the result files:
+#### Check the rows in the verify script
+
+The verify script of the change request must fail when a row with the status `insert` is not in the database with its ID and UUID. The [coverage check](OPERATIONS.md#check-the-tracked-identities) cannot find such a row: SIMS also has IDs for changes that are not deployed yet, so it only reports the row as `sims_only` and ends with exit code 0.
+
+Load the files in the same way as the deploy script, also when the deploy script contains generated SQL:
+
+```sql
+begin;
+
+create temporary table sims_unit (unit_name text, id int, uuid uuid, status text, binding_set_uuid uuid) on commit drop;
+\copy sims_unit from 'deploy/<change>/sims_unit.csv' with (format csv, header match)
+
+do $$
+declare
+    v_missing text;
+begin
+    select string_agg(format('%s (ID %s)', s.unit_name, s.id), ', ' order by s.id) into v_missing
+    from sims_unit s
+    where s.status = 'insert'
+      and not exists (select 1 from tbl_units t where t.unit_id = s.id and t.unit_uuid = s.uuid);
+
+    if v_missing is not null then
+        raise exception 'units in the result file that are not in the database: %', v_missing;
+    end if;
+end $$;
+
+rollback;
+```
+
+`bin/deploy-staging` does not run verify scripts. Run the script after you deploy the change to a test database, as described in [Check the tracked identities](OPERATIONS.md#check-the-tracked-identities). The release procedure runs it again.
+
+#### Rules for the result files
 
 * Never edit a file, and never delete one after it is committed. SIMS remembers the rows, so the command would stop with an error for every row that is missing from the files.
 * `bin/rename-cr` changes the path in the SQL files, but does not rename the folder. Rename `deploy/<change>/` yourself. `bin/mv-cr` and `bin/rm-cr` move the folder.

@@ -15,8 +15,7 @@ KNOWN_ROWS_HELP = """\
 Any new rows in the request were written. Each row above has one of these causes:
 - Another change that is not deployed yet has the row. Add a dependency on that change, and leave the row out of this request.
 - A result file of this change is missing or was edited. Get it back from Git (git restore).
-- An earlier request was interrupted, and was changed before it was repeated. First repeat the original request, with the same
-  rows. If that also ends with this error, undo the uncommitted changes to the result files and repeat the original request."""
+- An earlier request was interrupted, and was changed before it was repeated. Repeat the original request, with the same rows."""
 
 
 class Identities(Mapping[tuple[str, ...], Identity]):
@@ -64,22 +63,31 @@ def allocate(change: str, rows: Iterable[Row], *, approve: bool = False, rehears
 
 
 def _get_missing(change: str, folder: Path, missing: list[Key], *, approve: bool, rehearsal: bool) -> dict[Key, Identity]:
-    """Gets rows that are not in the result files from SEAD or SIMS, and adds them to the result files."""
-    identities = sead.lookup(missing, rehearsal=rehearsal)
-    unknown = [key for key in missing if key not in identities]
-    known: dict[Key, Identity] = {}
-    if unknown:
-        if not approve:
-            raise AllocationError(_approval_message(identities, unknown))
-        connection = sims.connect(rehearsal=rehearsal)
-        batch = sims.resolve(connection, change, unknown)
-        sims.confirm(connection, batch.uuid)
-        identities = {**identities, **batch.new}
-        known = batch.known
+    """Gets rows that are not in the result files from SEAD or SIMS, and adds them to the result files.
 
-    added = {key: identities[key] for key in missing if key in identities}
-    if added:
-        result_files.write(folder, added)
+    Finishes one entity type before the next: one batch, its confirmation and one file. If the run stops, the rows of a
+    type are therefore either all in its file or all missing, and the same request sends the same batches again.
+    """
+    found = sead.lookup(missing, rehearsal=rehearsal)
+    unknown = [key for key in missing if key not in found]
+    if unknown and not approve:
+        raise AllocationError(_approval_message(found, unknown))
+    connection = sims.connect(rehearsal=rehearsal) if unknown else None
+
+    added: dict[Key, Identity] = {}
+    known: dict[Key, Identity] = {}
+    for entity_type in dict.fromkeys(key.entity_type for key in missing):
+        identities = {key: identity for key, identity in found.items() if key.entity_type == entity_type}
+        wanted = [key for key in unknown if key.entity_type == entity_type]
+        if connection and wanted:
+            batch = sims.resolve(connection, change, wanted)
+            sims.confirm(connection, batch.uuid)
+            identities.update(batch.new)
+            known.update(batch.known)
+        if identities:
+            identities = {key: identities[key] for key in missing if key in identities}
+            result_files.write(folder, entity_type, identities)
+            added.update(identities)
     if known:
         rows = "\n".join(f"  {key}: ID {identity.id}, UUID {identity.uuid}" for key, identity in known.items())
         raise AllocationError(f"SIMS already knows these rows, but they are neither in the result files nor in SEAD:\n{rows}\n{KNOWN_ROWS_HELP}")

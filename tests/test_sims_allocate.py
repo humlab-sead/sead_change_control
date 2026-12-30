@@ -61,7 +61,8 @@ class FakeSims:
         self.runs = {}  # run ID -> (body that is compared, response)
         self.confirmed = set()  # binding sets
         self.issued = {}  # (entity type, source key) -> (binding set, ID, UUID)
-        self.lose_connection = None  # "before" or "after" the next confirmation
+        self.lose_connection = None  # "before" or "after" a confirmation
+        self.good_confirmations = 0  # confirmations that still succeed before the connection is lost
         self.answer = None  # (status, body) for every request, in place of the normal answer
         fake = self
 
@@ -127,7 +128,11 @@ class FakeSims:
         return 200, response
 
     def confirm(self, binding_set):
-        lost, self.lose_connection = self.lose_connection, None
+        lost = None
+        if self.lose_connection and self.good_confirmations:
+            self.good_confirmations -= 1
+        else:
+            lost, self.lose_connection = self.lose_connection, None
         if lost != "before":
             self.confirmed.add(binding_set)
         return None if lost else (200, {"binding_set_uuid": binding_set, "lifecycle_state": "confirmed"})
@@ -578,9 +583,12 @@ class StepsTest(AllocateTestCase):
     def test_new_rows(self):
         ids = self.allocate([*self.units("pH", "Röd"), Row("sample_type", type_name="Core")])
 
-        self.assertEqual(len(self.sims.requests), 2)
-        batch = next(iter(self.sims.confirmed))
+        self.assertEqual(self.sent_keys(0), ["Röd", "pH"])
+        self.assertEqual(self.sent_keys(1), ["Core"])
         red, ph = ids["unit", "Röd"], ids["unit", "pH"]
+        batch = ph.binding_set_uuid
+        self.assertEqual(self.sims.confirmed, {batch, ids["sample_type", "Core"].binding_set_uuid})
+        self.assertEqual(len(self.sims.requests), 4)
         self.assertEqual((ph.status, red.status), ("insert", "insert"))
         self.assertNotEqual(ph.id, red.id)
         self.assertEqual(
@@ -634,7 +642,7 @@ class StepsTest(AllocateTestCase):
 
         self.assertEqual(dict(second.items()), dict(first.items()))
         self.assertEqual(self.files(), files)
-        self.assertEqual(len(self.sims.requests), 2)
+        self.assertEqual(len(self.sims.requests), 4)
 
     def test_added_row_leaves_the_other_lines_unchanged(self):
         self.allocate([*self.units("pH", "Röd"), Row("sample_type", type_name="Core")])
@@ -679,6 +687,18 @@ class StepsTest(AllocateTestCase):
                 self.sims.answer = status, {"detail": f"reason {status}"}
                 self.assert_refused(self.units("pH"), f"HTTP {status}", f"reason {status}")
                 self.assertEqual(self.files(), {})
+
+    def test_refusal_of_a_later_type_keeps_the_finished_type(self):
+        self.allocate(self.units("pH"))
+        self.make_root("repository", "general:20261230_DML_OTHER")
+        self.sims.lose_connection = "before"
+        with self.assertRaises(AllocationError):
+            allocate("general:20261230_DML_OTHER", [Row("sample_type", type_name="Core")], approve=True)
+
+        self.assert_refused([*self.units("pH", "Röd"), Row("sample_type", type_name="Core")], "HTTP 409")
+
+        self.assertEqual(set(self.files()), {"sims_unit.csv"})
+        self.assertEqual([line.split(",")[0] for line in self.files()["sims_unit.csv"].splitlines()[1:]], ["pH", "Röd"])
 
     def test_wrong_response_is_not_confirmed_or_written(self):
         self.sims.answer = 200, {"binding_set": {"binding_set_uuid": UUID_1}, "outcomes": []}
@@ -726,20 +746,57 @@ class StepsTest(AllocateTestCase):
 
 
 class InterruptionTest(AllocateTestCase):
+    """The request has two entity types. Units are first, so they are finished before the sample type is sent."""
+
     def setUp(self):
         super().setUp()
         self.rows = [*self.units("pH", "Röd"), Row("sample_type", type_name="Core")]
 
-    def assert_repeated_request_completes(self):
-        self.assertEqual(self.files(), {})
+    def assert_repeated_request_completes(self, *finished):
+        """Repeats the request without any other action. Only the files of the finished types may exist before that."""
+        before = self.files()
+        self.assertEqual(set(before), set(finished))
         issued = {number for _, number, _ in self.sims.issued.values()}
-        self.assertEqual(len(issued), 3)
 
         ids = self.allocate(self.rows)
 
-        self.assertEqual({identity.id for identity in ids.values()}, issued)
+        self.assertLessEqual(issued, {identity.id for identity in ids.values()})
+        self.assertEqual(len(self.sims.issued), 3)
         self.assertEqual({identity.status for identity in ids.values()}, {"insert"})
-        self.assertEqual(set(self.files()), {"sims_unit.csv", "sims_sample_type.csv"})
+        self.assertEqual({name: len(text.splitlines()) for name, text in self.files().items()}, {"sims_unit.csv": 3, "sims_sample_type.csv": 2})
+        for name, text in before.items():
+            self.assertEqual(self.files()[name], text)
+
+    def test_request_that_stops_after_any_step_is_completed_by_repeating_it(self):
+        # Each round adds rows, so the files also have rows of earlier runs that are not committed.
+        steps = ((sims, "resolve"), (sims, "confirm"), (os, "replace"))
+        for last in range(1, 2 * len(steps) + 1):
+            rows = [*self.units(f"unit {last}", f"other {last}"), Row("sample_type", type_name=f"type {last}")]
+            done = []
+
+            def stopping(function):
+                def step(*arguments):
+                    result = function(*arguments)
+                    done.append(function.__name__)
+                    if len(done) == last:
+                        raise KeyboardInterrupt
+                    return result
+
+                return step
+
+            with self.subTest(last=last):
+                with contextlib.ExitStack() as patches:
+                    for module, name in steps:
+                        patches.enter_context(mock.patch.object(module, name, stopping(getattr(module, name))))
+                    self.assertRaises(KeyboardInterrupt, self.allocate, rows)
+                self.assertEqual(len(done), last)
+
+                ids = self.allocate(rows)
+
+                self.assertEqual({identity.status for identity in ids.values()}, {"insert"})
+                self.assertEqual(len(self.sims.issued), 3 * last)
+                self.assertEqual(len(self.files()["sims_unit.csv"].splitlines()), 1 + 2 * last)
+                self.assertEqual(len(self.files()["sims_sample_type.csv"].splitlines()), 1 + last)
 
     def test_connection_is_lost_before_the_confirmation(self):
         self.sims.lose_connection = "before"
@@ -753,15 +810,20 @@ class InterruptionTest(AllocateTestCase):
         self.assertEqual(len(self.sims.confirmed), 1)
         self.assert_repeated_request_completes()
 
+    def test_connection_is_lost_at_the_second_type(self):
+        self.sims.lose_connection, self.sims.good_confirmations = "after", 1
+        self.assert_refused(self.rows, "same request")
+        self.assertEqual(len(self.sims.confirmed), 2)
+        self.assert_repeated_request_completes("sims_unit.csv")
+
     def test_writing_fails_after_the_confirmation(self):
         # A folder with the temporary name of the second file makes only that file fail.
-        blocker = self.folder() / ".sims_unit.csv.tmp"
+        blocker = self.folder() / ".sims_sample_type.csv.tmp"
         blocker.mkdir(parents=True)
-        self.assert_refused([self.rows[2], *self.rows[:2]], "same request")
-        self.assertEqual(len(self.sims.confirmed), 1)
-        self.assertEqual([path.name for path in self.folder().iterdir()], [blocker.name])
+        self.assert_refused(self.rows, "same request")
+        self.assertEqual(len(self.sims.confirmed), 2)
         blocker.rmdir()
-        self.assert_repeated_request_completes()
+        self.assert_repeated_request_completes("sims_unit.csv")
 
     def test_changed_request_is_refused_until_the_first_one_is_repeated(self):
         self.sims.lose_connection = "before"
@@ -776,30 +838,15 @@ class InterruptionTest(AllocateTestCase):
         self.assert_refused(self.rows)
         changed = [*self.rows, *self.units("new")]
 
-        self.assert_refused(changed, 'unit_name="pH"', 'unit_name="Röd"', 'type_name="Core"', "repeat the original request")
+        message = self.assert_refused(changed, 'unit_name="pH"', 'unit_name="Röd"', "Repeat the original request")
+        self.assertNotIn("Core", message)
+        self.assertNotIn("undo", message)
         added = self.allocate(self.units("new"), approve=False)
         self.allocate(self.rows)
 
         ids = self.allocate(changed, approve=False)
         self.assertEqual({identity.id for identity in ids.values()}, {number for _, number, _ in self.sims.issued.values()})
         self.assertEqual(ids["unit", "new"], added["unit", "new"])
-
-    def test_run_that_stops_between_two_files_is_completed_after_undoing_the_first_file(self):
-        real_replace, replaced = os.replace, []
-
-        def replace(source, target):
-            if replaced:
-                raise OSError(5, "Input/output error")
-            replaced.append(Path(target))
-            real_replace(source, target)
-
-        with mock.patch.object(os, "replace", replace):
-            self.assert_refused(self.rows, "same request")
-        self.assertEqual(list(self.files()), [replaced[0].name])
-
-        self.assert_refused(self.rows, "undo the uncommitted changes")
-        replaced[0].unlink()
-        self.assert_repeated_request_completes()
 
 
 class RehearsalTest(AllocateTestCase):
@@ -877,7 +924,7 @@ class CommandTest(AllocateTestCase):
         self.allocate([Row("sample_type", type_name="Core"), *self.units("pH", "Röd")])
 
         self.assertEqual(self.files(), written)
-        self.assertEqual(len(self.sims.runs), 1)
+        self.assertEqual(len(self.sims.runs), 2)
 
     def test_error_gives_exit_code_1(self):
         status, out, err = self.run_main()

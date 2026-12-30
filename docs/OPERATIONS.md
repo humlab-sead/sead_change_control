@@ -108,7 +108,18 @@ Release tags should follow the `@YYYY.MM` format.
 
 ### Check the tracked identities
 
-After a deployment to staging, compare every tracked ID and UUID in the database with SIMS. The coverage check in the [Authority Service](https://github.com/humlab-sead/sead_authority_service) does this, and writes to neither database. It applies to databases that include `sead_model:20261226_DML_SET_TRACKED_IDENTITIES`.
+After a deployment to staging, do both checks. They apply to databases that include `sead_model:20261226_DML_SET_TRACKED_IDENTITIES`.
+
+**1. Every allocated row is in the database.** `bin/deploy-staging` deploys with `--no-verify`, so run the verify scripts of the changes that have SIMS result files. List these files, and run the command for each change that is part of the release:
+
+```bash
+ls */deploy/*/sims_*.csv
+sqitch -C <project> verify --target db:pg://<user>@<staging host>:<port>/<deployed database> --from <change> --to <change>
+```
+
+The scripts create temporary tables and roll back. Use a database user that may create them. Stop the release if the command fails: the change does not add all rows that it has IDs for, or adds them with other values. Correct the change. Also stop if it warns that the verify script does not exist, because then nothing was checked. [Check the rows in the verify script](CHANGE-LIFECYCLE.md#check-the-rows-in-the-verify-script) shows what the script must contain.
+
+**2. Every tracked ID and UUID in the database is the one in SIMS.** The coverage check in the [Authority Service](https://github.com/humlab-sead/sead_authority_service) compares them, and writes to neither database.
 
 Put the two connections in a file outside the repositories, with mode `600`:
 
@@ -139,7 +150,7 @@ It first prints both connections. Confirm that they are the intended databases.
 | 1 | An ID or UUID in the database differs from SIMS, or is unknown there. | Stop the release. Find the change that added the rows named in the output, and correct it. |
 | 2 | The check could not run. | Stop the release. Fix the cause and run the check again. |
 
-Lines with `sims_only` do not change the exit code. They list IDs that SIMS has issued but that are not in the database, which is normal for changes that are not deployed yet. [Backfill and Coverage Check](https://github.com/humlab-sead/sead_authority_service/blob/dev/docs/SIMS/OPERATIONS.md#backfill-and-coverage-check) explains the other codes.
+Lines with `sims_only` do not change the exit code. They list IDs that SIMS has issued but that are not in the database, which is normal for changes that are not deployed yet. A row that a deployed change should have added gives the same line, which is why the verify scripts are run first. [Backfill and Coverage Check](https://github.com/humlab-sead/sead_authority_service/blob/dev/docs/SIMS/OPERATIONS.md#backfill-and-coverage-check) explains the other codes.
 
 This check also finds IDs from a rehearsal copy of SIMS that were committed by mistake.
 
