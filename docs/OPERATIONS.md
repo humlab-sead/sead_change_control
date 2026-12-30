@@ -19,8 +19,9 @@ For normal deployment and release-validation work, the path is:
 3. Create or refresh a staging database.
 4. Run `bin/deploy-staging` with the appropriate source and tag options.
 5. Inspect deployment logs and errors.
-6. Run smoke checks and acceptance checks.
-7. Record release notes or follow-up actions.
+6. [Check the tracked identities](#check-the-tracked-identities).
+7. Run smoke checks and acceptance checks.
+8. Record release notes or follow-up actions.
 
 If a deployment question does not clearly require lower-level commands, start with `bin/deploy-staging` and consult [bin/deploy-staging.md](../bin/deploy-staging.md) before proposing alternatives.
 
@@ -104,6 +105,62 @@ Release tags should follow the `@YYYY.MM` format.
 * It locks the tracked tables while it runs, about 5 seconds in the rehearsal. Tell the users of the database first.
 * Do not use `--sync-sequences` on a database that includes it. The option makes the sequence of an empty table return 2 instead of 1.
 * To see if a database includes it, look for the change in `sqitch.changes`. The tag `@2027.01` is not enough: a deployment to `@2026.12` can record that tag too.
+
+### Check the tracked identities
+
+After a deployment to staging, do both checks. They apply to databases that include `sead_model:20261226_DML_SET_TRACKED_IDENTITIES`.
+
+**1. Every allocated row is in the database.** `bin/deploy-staging` deploys with `--no-verify`, so run the verify scripts of the changes that have SIMS result files. First list these files, and see if the verify script of the change loads them:
+
+```bash
+ls */deploy/*/sims_*.csv | while read -r file; do
+  change=$(basename "$(dirname "$file")")
+  grep -qsF "${file#*/}" "${file%%/*}/verify/$change.sql" && echo "loaded      $file" || echo "NOT LOADED  $file"
+done
+```
+
+Then run the verify script of each listed change that is part of the release:
+
+```bash
+sqitch -C <project> verify --target db:pg://<user>@<staging host>:<port>/<deployed database> --from <change> --to <change>
+```
+
+The scripts create temporary tables and roll back. Use a database user that may create them. Stop the release if the command fails: the change does not add all rows that it has IDs for, or adds them with other values. Correct the change. Also stop if a file of the release is `NOT LOADED`: its rows are not checked, but `sqitch verify` still ends with exit code 0. This happens when the verify script is missing, or is still the empty one that `bin/add-change-request` created. [Check the rows in the verify script](CHANGE-LIFECYCLE.md#check-the-rows-in-the-verify-script) shows what the script must contain.
+
+**2. Every tracked ID and UUID in the database is the one in SIMS.** The coverage check in the [Authority Service](https://github.com/humlab-sead/sead_authority_service) compares them, and writes to neither database.
+
+Put the two connections in a file outside the repositories, with mode `600`:
+
+```text
+SEAD_AUTHORITY_OPTIONS_DATABASE_HOST=<staging host>
+SEAD_AUTHORITY_OPTIONS_DATABASE_PORT=<staging port>
+SEAD_AUTHORITY_OPTIONS_DATABASE_DBNAME=<deployed database>
+SEAD_AUTHORITY_OPTIONS_DATABASE_USER=<read-only user>
+SEAD_AUTHORITY_OPTIONS_DATABASE_PASSWORD=
+SEAD_AUTHORITY_OPTIONS_IDENTITY_DATABASE_HOST=<identity host>
+SEAD_AUTHORITY_OPTIONS_IDENTITY_DATABASE_PORT=<identity port>
+SEAD_AUTHORITY_OPTIONS_IDENTITY_DATABASE_DBNAME=<identity database>
+SEAD_AUTHORITY_OPTIONS_IDENTITY_DATABASE_USER=<read-only user>
+SEAD_AUTHORITY_OPTIONS_IDENTITY_DATABASE_PASSWORD=
+```
+
+An empty password makes the check use `~/.pgpass`. Then run the check from a checkout of `sead_authority_service`:
+
+```bash
+CONFIG_FILE=config/config.yml ENV_FILE=<connection file> uv run python -m src.scripts.check_identity_coverage
+```
+
+It first prints both connections. Confirm that they are the intended databases.
+
+| Exit code | Meaning | Action |
+| --- | --- | --- |
+| 0 | No differences. | Continue. |
+| 1 | An ID or UUID in the database differs from SIMS, or is unknown there. | Stop the release. Find the change that added the rows named in the output, and correct it. |
+| 2 | The check could not run. | Stop the release. Fix the cause and run the check again. |
+
+Lines with `sims_only` do not change the exit code. They list IDs that SIMS has issued but that are not in the database, which is normal for changes that are not deployed yet. A row that a deployed change should have added gives the same line, which is why the verify scripts are run first. [Backfill and Coverage Check](https://github.com/humlab-sead/sead_authority_service/blob/dev/docs/SIMS/OPERATIONS.md#backfill-and-coverage-check) explains the other codes.
+
+This check also finds IDs from a rehearsal copy of SIMS that were committed by mistake.
 
 ## When to Use Lower-Level Commands
 
@@ -192,8 +249,9 @@ The normal monthly release-validation flow is:
 2. Tag the relevant projects.
 3. Create a fresh staging database.
 4. Deploy pending changes to the target tag.
-5. Run acceptance and smoke checks.
-6. Update release notes with notable change requests and caveats.
+5. [Check the tracked identities](#check-the-tracked-identities).
+6. Run acceptance and smoke checks.
+7. Update release notes with notable change requests and caveats.
 
 The release checklist in [docs/RELEASE-NOTES.md](RELEASE-NOTES.md) remains the release-facing companion to this operations guide.
 

@@ -71,6 +71,30 @@ The deploy script runs `psql` with `--no-password`, so password-based authentica
 
 Use [bin/deploy-staging.md](../bin/deploy-staging.md) for command details and [OPERATIONS.md](OPERATIONS.md) for the standard deployment path.
 
+## Access To SIMS
+
+[`bin/sims-allocate`](../bin/sims-allocate) gets IDs and UUIDs for tracked rows, see [Tracked Tables](CHANGE-LIFECYCLE.md#get-ids-and-uuids-for-tracked-rows). It reads SEAD with `psql`, and connects to SIMS on `127.0.0.1` only, with a token of its own. [Caller Access](https://github.com/humlab-sead/sead_authority_service/blob/dev/docs/OPERATIONS.md#caller-access) in the Authority Service describes how a token is issued, replaced and revoked.
+
+The shared SIMS does not accept the tool yet (2026-12-30). Its caller, `sims-allocate-1`, must first be enabled in the running service, see [sead_authority_service#194](https://github.com/humlab-sead/sead_authority_service/pull/194).
+
+| Setting | Normal use | With `--rehearsal` |
+| --- | --- | --- |
+| Token file, mode `600` | `~/.config/sead/sims-allocate-token` | `~/.config/sead/sims-allocate-rehearsal-token` |
+| Local port of SIMS | `SIMS_PORT` | `SIMS_REHEARSAL_PORT` |
+| SEAD connection | `PGHOST`, `PGPORT`, `PGUSER`, and the password in `~/.pgpass`. Use a read-only user. | The same |
+| SEAD database, `PGDATABASE` | `sead_staging`, which is the default. Other names are refused. | Any database |
+
+Open an SSH tunnel to the host of the Authority Service in another terminal, and set the port to its local end:
+
+```bash
+ssh -N -L <local port>:localhost:<service port> <user>@<host>
+export SIMS_PORT=<local port>
+```
+
+The port and token are read only when SIMS has to issue an ID, and the SEAD connection only when a row is not in the result files yet.
+
+`--rehearsal <folder>` tries out a change request with a copy of SIMS. The folder is a clone of this repository, and the result files are written there. A folder inside this repository is refused. IDs from a rehearsal must never reach a release, so never commit from the clone, and never put the token hashes of the shared SIMS on a copy.
+
 ## Safe Practices
 
 - Do not commit `.env` files or hard-coded connection strings.

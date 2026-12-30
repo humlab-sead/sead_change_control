@@ -73,6 +73,7 @@ Use [`workflow/create_change_pr.py`](workflow/create_change_pr.py) to stage name
 
 | Script | Purpose |
 | --- | --- |
+| [`sims-allocate`](sims-allocate) | Gets the IDs and UUIDs of the tracked rows in a CR from SEAD and SIMS, and writes them to files next to the CR. See [Tracked Tables](../docs/CHANGE-LIFECYCLE.md#get-ids-and-uuids-for-tracked-rows). |
 | [`check_bugs_ledger.py`](check_bugs_ledger.py) | Read-only check of the Bugs site links. Run it before a full Bugs import. |
 | [`import-geonames`](import-geonames) | Loads a GeoNames file into a database table. |
 | [`import_gadm_data.sh`](import_gadm_data.sh) | Loads GADM administrative boundaries into the `gadm` schema. |

@@ -2,7 +2,8 @@
 
 ## Status
 
-- Approved 2026-12-30 as a follow-up to the SEAD identity cutover. Not implemented.
+- Approved 2026-12-30 as a follow-up to the SEAD identity cutover. Implemented and rehearsed 2026-12-30, see the [task plan](SIMS_MANUAL_ALLOCATION_TOOLS_TASK_PLAN.md). Changed 2026-12-30 after the review of [#536](https://github.com/humlab-sead/sead_change_control/pull/536): one batch for each entity type, and a check in the verify script. These changes were rehearsed the same day (`T4.4` in the task plan).
+- **Not available with the shared SIMS yet.** The tool's own caller, `sims-allocate-1`, must first be enabled in the running service. That needs [sead_authority_service#194](https://github.com/humlab-sead/sead_authority_service/pull/194), a deployment, and a token for each author.
 - Tracked by [#509](https://github.com/humlab-sead/sead_change_control/issues/509). The issue also mentions administrative operations, which this proposal leaves out.
 - Scope: a Python package with one command, for authors of change requests and their scripts.
 - Goal: a change request gets its tracked IDs and UUIDs from the SEAD Identity Management System (SIMS) without hand-written API requests and without copying values by hand.
@@ -11,7 +12,7 @@
 
 Add a small Python package to `sead_change_control` with one operation, `allocate`, that can also be run from the command line. It takes a list of rows, finds those that already exist in SEAD, gets IDs and UUIDs from SIMS for the others, and writes all of them to files that are committed with the change request. Deploy scripts load these files, or a script uses the values to generate SQL.
 
-The [SEAD identity cutover](https://github.com/humlab-sead/sead_shape_shifter/blob/dev/docs/proposals/done/CUTOVER_AND_DEPLOYMENT/SEAD_IDENTITY_CUTOVER_SUMMARY.md) left this tool to a follow-up (decision `D8`). Its only prerequisite, caller authentication in the Authority Service, has been in production since 2026-12-29.
+The [SEAD identity cutover](https://github.com/humlab-sead/sead_shape_shifter/blob/dev/docs/proposals/done/CUTOVER_AND_DEPLOYMENT/SEAD_IDENTITY_CUTOVER_SUMMARY.md) left this tool to a follow-up (decision `D8`). It needs caller authentication in the Authority Service, which has been in production since 2026-12-29. The caller for this tool is not enabled there yet, see [Status](#status).
 
 ## Problem
 
@@ -51,7 +52,7 @@ Checked against the `sead_authority_service` code and `sead_staging` on 2026-12-
 
 ### Using the tool
 
-The names are proposals.
+The names are proposals. With the shared SIMS, these calls work only after the caller of the tool is enabled, see [Status](#status).
 
 ```python
 ids = allocate("general:<change>", approve=True,
@@ -72,8 +73,8 @@ The caller gives the qualified Sqitch change name and all rows that the change r
 1. **Reuse.** Rows that are already in the result files of the change keep their values.
 2. **Look in SEAD.** The tool looks up the key columns of the other rows in `sead_staging`, with read-only access. If one row matches, the tool takes its ID and UUID from SEAD. If several rows match, or the lookup cannot run, it stops.
 3. **Ask for approval.** If rows remain, they need new IDs. Without `--yes` or `approve=True`, the tool prints what it found and which rows would get new IDs, and stops with an error. This is also the dry run.
-4. **Get IDs.** The tool sends the remaining rows to SIMS in one batch and confirms the binding set.
-5. **Write.** The tool adds the rows to the result files.
+4. **Get IDs.** The tool sends the remaining rows of one entity type to SIMS in one batch and confirms the binding set.
+5. **Write.** The tool adds the rows of this entity type to its result file. Then it repeats steps 4 and 5 for the next entity type.
 
 A run in which every row is found in step 1 contacts neither SIMS nor SEAD. Scripts can therefore be run again at any time, and adding rows gives new IDs only to those rows. If the key of a row contains the ID of a new parent row, the script calls `allocate` for the parent first.
 
@@ -88,6 +89,8 @@ Each entity type has one CSV file in `deploy/<change>/`. It contains the key col
 
 A deploy or verify script loads the file with `\copy` and joins it on the key columns. A generator script gets the values from the package. Nobody types or copies an ID or UUID. Deployments and builds from empty use only the committed files and never call SIMS.
 
+The verify script of the change request loads the same files. It fails when a row with the status `insert` is not in the database with its ID and UUID.
+
 ### Keys
 
 - **Key list.** A committed file lists the supported entity types and the key columns of each. The tool refuses other entity types, and rows with an empty key value.
@@ -97,8 +100,8 @@ A deploy or verify script loads the file with `\copy` and joins it on the key co
 
 ### Errors and interrupted runs
 
-- **SIMS refuses the batch.** The tool shows the reason and writes nothing.
-- **The run is interrupted.** The author runs the same request again. The run ID comes from the change name and the rows sent, so SIMS returns the same IDs and the tool completes the remaining steps. If the request was changed in the meantime, SIMS refuses it until the original request has been repeated.
+- **SIMS refuses a batch.** The tool shows the reason and writes nothing for this entity type. The files of entity types that are already finished stay.
+- **The run is interrupted.** The author runs the same request again. The run ID comes from the change name and the rows sent, so SIMS returns the same IDs and the tool completes the remaining steps. Each entity type has its own batch and its own file, and the file is replaced in one operation. An entity type is therefore either finished or sent again with the same rows. If the request was changed in the meantime, SIMS refuses it until the original request has been repeated.
 - **SIMS knows a key, but the row is neither in the result files nor in SEAD.** Either another change that is not deployed yet has the row, or the result file is missing, or an interrupted request was changed before it was repeated. The tool still writes the new rows of the batch, names the known row with its ID and UUID, and stops with an error. The author adds a dependency on the other change, restores the file from Git, or repeats the original request.
 
 ### Access and rehearsals
@@ -110,6 +113,8 @@ IDs from a rehearsal copy of SIMS must not reach a release. Three things guard a
 - Each SIMS instance has its own tokens. The token hashes of the shared SIMS are never put on a copy, so a copy refuses the normal token.
 - `--rehearsal` uses a separate address and token, and writes the result files outside the repository.
 - After a deployment to staging, the Authority Service's coverage check compares every tracked ID and UUID in SEAD with SIMS. This check becomes a step in the release procedure in `docs/OPERATIONS.md`.
+
+The coverage check does not fail for a row that has an ID in SIMS but is missing in SEAD, because that is normal for changes that are not deployed yet. The verify scripts find these rows, and the release procedure runs them before the coverage check.
 
 ## Alternatives Considered
 
@@ -133,7 +138,8 @@ IDs from a rehearsal copy of SIMS must not reach a release. Three things guard a
 
 - Against a disposable identity database and SEAD database: new, existing and mixed rows; several matches; a second run without and with added rows; a missing approval; an interrupted run; a key that only SIMS knows; and a refused batch.
 - Run the same request through Python and the command, and compare the result files.
-- Deploy two change requests with SIMS unavailable: one loads the result files, and one uses generated SQL. Then run the coverage check.
+- Stop a request with two entity types after each step, and repeat it.
+- Deploy two change requests with SIMS unavailable: one loads the result files, and one uses generated SQL. Then run their verify scripts and the coverage check. A verify script must fail when one of its rows is missing.
 - Check that a rehearsal instance refuses the normal token.
 
 ## Acceptance Criteria
@@ -144,7 +150,7 @@ IDs from a rehearsal copy of SIMS must not reach a release. Three things guard a
 - `P-AC-4` Without approval, no new ID is issued. The tool shows which rows would get one and ends with an error.
 - `P-AC-5` Repeating an interrupted request gives the same IDs and UUIDs and completes the result files.
 - `P-AC-6` The tool ends with an error that names the cause when an entity type is not in the key list, a key value is empty, SIMS refuses the batch, or SIMS knows a row that is neither in the result files nor in SEAD. It never marks such a row `insert` or `existing`.
-- `P-AC-7` A change request that uses the result files deploys while SIMS is unavailable, and the coverage check then finds no differences.
+- `P-AC-7` A change request that uses the result files deploys while SIMS is unavailable. Its verify script then confirms that every row with the status `insert` is in the database with its ID and UUID, and the coverage check finds no differences.
 - `P-AC-8` A rehearsal cannot write to the change request, and the token appears in no argument, output or result file.
 
 ## Planning Handoff
