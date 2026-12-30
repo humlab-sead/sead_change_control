@@ -20,9 +20,9 @@ Acceptance criteria:
 2. [x] `PH1-AC-2` (from `P-AC-2`) Rows in the result files keep their values. A run without other rows needs no approval and contacts neither SIMS nor SEAD.
 3. [x] `PH1-AC-3` (from `P-AC-3`) A row found in SEAD gets its values from there and the status `existing`, and is not sent to SIMS. With several matches or a failed lookup, nothing is sent.
 4. [x] `PH1-AC-4` (from `P-AC-4`) Without approval, no ID is issued, the rows that need one are shown, and the run ends with an error.
-5. [ ] `PH1-AC-5` (from `P-AC-5`) Repeating an interrupted request gives the same IDs and UUIDs and completes the result files. Changed after the review; `T4.4` remains.
+5. [x] `PH1-AC-5` (from `P-AC-5`) Repeating an interrupted request gives the same IDs and UUIDs and completes the result files.
 6. [x] `PH1-AC-6` (from `P-AC-6`) The run ends with an error that names the cause for an entity type outside the key list, an empty key value, a refused batch, and a row that only SIMS knows. Such a row is never written to a result file.
-7. [ ] `PH1-AC-7` (from `P-AC-7`) Change requests that use the results deploy while SIMS is stopped. Their verify scripts then confirm that every `insert` row is in the database with its ID and UUID, and the coverage check finds no differences. The verify scripts were added after the review; `T4.4` remains.
+7. [x] `PH1-AC-7` (from `P-AC-7`) Change requests that use the results deploy while SIMS is stopped. Their verify scripts then confirm that every `insert` row is in the database with its ID and UUID, and the coverage check finds no differences.
 8. [x] `PH1-AC-8` (from `P-AC-8`) A rehearsal cannot write to the repository, and the token appears in no argument, output or result file.
 
 ## Repository Findings
@@ -261,7 +261,7 @@ Acceptance criteria:
   * **Validation:** `podman ps -a` does not list the container, and `git status` in both repositories shows no rehearsal files.
   * **Done 2026-12-30.** The container, the clone, the copy of the identity database, the configuration and the token are deleted.
 
-* [ ] `T4.4` **Change:** Rehearse what the review of [#536](https://github.com/humlab-sead/sead_change_control/pull/536) changed. The run of `T4.2` used one batch for all entity types, and had no verify scripts.
+* [x] `T4.4` **Change:** Rehearse what the review of [#536](https://github.com/humlab-sead/sead_change_control/pull/536) changed. The run of `T4.2` used one batch for all entity types, and had no verify scripts.
   * **Implementation:** Prepare the copies as in `T4.1`, run the steps below, record the results here, and remove the copies as in `T4.3`. This needs a new approval of the container and the two databases.
 
     | Step | Action | Expected result |
@@ -272,6 +272,18 @@ Acceptance criteria:
     | 4 | Delete one of the new units from the copy, and run `sqitch verify` and the coverage check | `sqitch verify` fails and names the unit. The coverage check shows `sims_only` and exits with 0. |
 
   * **Validation:** every step has its expected result.
+  * **Result 2026-12-30**, with the approval of Roger Mähler: every step had its expected result. The SEAD database was built from empty to `@2027.01`, and the identity database was copied the same day.
+
+    | Step | Result |
+    | --- | --- |
+    | 1 | The Python run ended with an error and left no file. SIMS had issued two units and no sample type. The command then ended with exit code 0, and the units had the same IDs and UUIDs. |
+    | 2 | After the Python run, only `sims_unit.csv` had a new line. The command then ended with exit code 0 and added the sample type. The lines of step 1 were unchanged. The files had exactly the five rows that SIMS had issued in both steps. |
+    | 3 | The change deployed with the service stopped. `sqitch verify` and the coverage check ended with exit code 0, and there was no `sims_only` line. |
+    | 4 | `sqitch verify` ended with exit code 2 and named the unit with its ID. The coverage check showed `sims_only: unit` and ended with exit code 0. |
+
+    Also checked: `sqitch verify` fails for a row with the right ID and another UUID. The token was in no output, log or file.
+  * **Correction 2026-12-30:** `sqitch verify` ends with exit code 0 when the verify script is missing, and also when it is the empty one from `bin/add-change-request`, without a warning. The release procedure now first lists the result files that no verify script loads. This was tried with a complete script, one that loads only one of two files, an empty one and a missing one.
+  * **Removed 2026-12-30:** the container, both clones, the copy of the identity database, the settings and the token.
 
 **Completion evidence:** every step of `V-5` has its expected result, recorded under `T4.2`, and every step of `T4.4`.
 
@@ -312,7 +324,7 @@ Commands run from the `sead_change_control` root unless another repository is na
 | `V-5` | Pass. The result of each step is under `T4.2`. |
 | `V-6` | Pass. The link from the Authority Service to `docs/ACCESS.md` works when this branch is in `dev`. |
 
-**After the changes from the review, 2026-12-30:** `V-1` passes with 74 tests and `V-2` with 109. The query in the documented verify script was run read-only in `sead_staging` with values in place of the file: it accepts a row that exists, and names a missing row and a row with another UUID. `V-5` was not repeated; `T4.4` has the steps that remain.
+**After the changes from the review, 2026-12-30:** `V-1` passes with 74 tests and `V-2` with 109. The query in the documented verify script was run read-only in `sead_staging` with values in place of the file: it accepts a row that exists, and names a missing row and a row with another UUID. The changed parts were rehearsed again; the results are under `T4.4`.
 
 ### `V-1` Test cases
 
@@ -378,12 +390,12 @@ Use `--rehearsal "$clone"`, with `PG*` set to `sead_staging_sims_allocate`. `FIL
 | Area 1: Package and command | Done | None | `V-1`, `V-2`, `V-3` and `V-5` pass |
 | Area 2: Documentation | Done | Area 1 | `V-5` and `V-6` pass. The verify script and its release step are rehearsed in `T4.4`. |
 | Area 3: Caller in the Authority Service | Done | None | `V-4` passes. [sead_authority_service#194](https://github.com/humlab-sead/sead_authority_service/pull/194) is open |
-| Area 4: Rehearsal | In progress | Areas 1–3, approval | `V-5` passes, and the copies are deleted. `T4.4` needs a new approval. |
+| Area 4: Rehearsal | Done | Areas 1–3, approval | `V-5` and `T4.4` pass, and the copies are deleted |
 
 ## Definition Of Done
 
-* [ ] Every criterion has the evidence in the coverage table. `T4.4` remains.
-* [ ] All deliverables exist, and the tracker says Done for every area. `T4.4` remains.
+* [x] Every criterion has the evidence in the coverage table.
+* [x] All deliverables exist, and the tracker says Done for every area.
 * [x] `V-1` to `V-6` pass, and `V-2` shows no change in existing tests.
 * [ ] The first key list is approved in the review of the pull request.
 * [x] The rehearsal copies and tokens are deleted, and no rehearsal value is in the repository.
@@ -392,10 +404,10 @@ Use `--rehearsal "$clone"`, with `PG*` set to `sead_staging_sims_allocate`. `FIL
 
 ## After This Phase
 
-The tool cannot reach the shared SIMS until the service operator has added the caller to the running service, as described under Caller Access. Finish `T4.4` and decide who gets a token before that. When the caller is enabled, remove the notes that say it is not: in `docs/CHANGE-LIFECYCLE.md`, `docs/ACCESS.md`, `docs/proposals/README.md` and the proposal.
+The tool cannot reach the shared SIMS until the service operator has added the caller to the running service, as described under Caller Access. Before that, decide who gets a token. When the caller is enabled, remove the notes that say it is not: in `docs/CHANGE-LIFECYCLE.md`, `docs/ACCESS.md`, `docs/proposals/README.md` and the proposal.
 
 ## Risks And Open Questions
 
-- **Row that is allocated but never inserted.** The verify script finds it only if the author wrote the check and the operator runs it. The release procedure says to stop when a change with result files has no verify script.
+- **Row that is allocated but never inserted.** The verify script finds it only if the author wrote the check and the operator runs it. The release procedure lists the result files that no verify script loads, and says to stop for them. It does not check what the script does with the rows; that is part of the review of the change.
 - **Same row under another key.** `Dating sample` was requested by hand with the key `type_name=Dating sample`. The tool would get a second ID for it if SEAD did not have the row. `sead_staging` has it (ID 23), so the lookup finds it. It is the only row requested by hand.
 - **Lookup in an old copy.** A database named `sead_staging` that is not up to date would give too few matches. The tool prints the connection before the lookup, and the author checks it when approving.

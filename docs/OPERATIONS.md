@@ -110,14 +110,22 @@ Release tags should follow the `@YYYY.MM` format.
 
 After a deployment to staging, do both checks. They apply to databases that include `sead_model:20261226_DML_SET_TRACKED_IDENTITIES`.
 
-**1. Every allocated row is in the database.** `bin/deploy-staging` deploys with `--no-verify`, so run the verify scripts of the changes that have SIMS result files. List these files, and run the command for each change that is part of the release:
+**1. Every allocated row is in the database.** `bin/deploy-staging` deploys with `--no-verify`, so run the verify scripts of the changes that have SIMS result files. First list these files, and see if the verify script of the change loads them:
 
 ```bash
-ls */deploy/*/sims_*.csv
+ls */deploy/*/sims_*.csv | while read -r file; do
+  change=$(basename "$(dirname "$file")")
+  grep -qsF "${file#*/}" "${file%%/*}/verify/$change.sql" && echo "loaded      $file" || echo "NOT LOADED  $file"
+done
+```
+
+Then run the verify script of each listed change that is part of the release:
+
+```bash
 sqitch -C <project> verify --target db:pg://<user>@<staging host>:<port>/<deployed database> --from <change> --to <change>
 ```
 
-The scripts create temporary tables and roll back. Use a database user that may create them. Stop the release if the command fails: the change does not add all rows that it has IDs for, or adds them with other values. Correct the change. Also stop if it warns that the verify script does not exist, because then nothing was checked. [Check the rows in the verify script](CHANGE-LIFECYCLE.md#check-the-rows-in-the-verify-script) shows what the script must contain.
+The scripts create temporary tables and roll back. Use a database user that may create them. Stop the release if the command fails: the change does not add all rows that it has IDs for, or adds them with other values. Correct the change. Also stop if a file of the release is `NOT LOADED`: its rows are not checked, but `sqitch verify` still ends with exit code 0. This happens when the verify script is missing, or is still the empty one that `bin/add-change-request` created. [Check the rows in the verify script](CHANGE-LIFECYCLE.md#check-the-rows-in-the-verify-script) shows what the script must contain.
 
 **2. Every tracked ID and UUID in the database is the one in SIMS.** The coverage check in the [Authority Service](https://github.com/humlab-sead/sead_authority_service) compares them, and writes to neither database.
 

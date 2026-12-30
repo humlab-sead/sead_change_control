@@ -2,7 +2,7 @@
 
 ## Status
 
-- Approved 2026-12-30 as a follow-up to the SEAD identity cutover. Implemented and rehearsed 2026-12-30, see the [task plan](SIMS_MANUAL_ALLOCATION_TOOLS_TASK_PLAN.md). Changed 2026-12-30 after the review of [#536](https://github.com/humlab-sead/sead_change_control/pull/536): one batch for each entity type, and a check in the verify script. These changes are tested but not rehearsed yet (`T4.4` in the task plan).
+- Approved 2026-12-30 as a follow-up to the SEAD identity cutover. Implemented and rehearsed 2026-12-30, see the [task plan](SIMS_MANUAL_ALLOCATION_TOOLS_TASK_PLAN.md). Changed 2026-12-30 after the review of [#536](https://github.com/humlab-sead/sead_change_control/pull/536): one batch for each entity type, and a check in the verify script. These changes were rehearsed the same day (`T4.4` in the task plan).
 - **Not available with the shared SIMS yet.** The tool's own caller, `sims-allocate-1`, must first be enabled in the running service. That needs [sead_authority_service#194](https://github.com/humlab-sead/sead_authority_service/pull/194), a deployment, and a token for each author.
 - Tracked by [#509](https://github.com/humlab-sead/sead_change_control/issues/509). The issue also mentions administrative operations, which this proposal leaves out.
 - Scope: a Python package with one command, for authors of change requests and their scripts.
