@@ -397,7 +397,7 @@ Use `--rehearsal "$clone"`, with `PG*` set to `sead_staging_sims_allocate`. `FIL
 * [x] Every criterion has the evidence in the coverage table.
 * [x] All deliverables exist, and the tracker says Done for every area.
 * [x] `V-1` to `V-6` pass, and `V-2` shows no change in existing tests.
-* [ ] The first key list is approved in the review of the pull request.
+* [x] The first key list is approved in the review of the pull request. Roger Mähler approved `unit` (`unit_name`) and `sample_type` (`type_name`) on 2026-12-30.
 * [x] The rehearsal copies and tokens are deleted, and no rehearsal value is in the repository.
 * [x] Deviations are recorded under their task.
 * [x] The proposal and its row in `docs/proposals/README.md` say that the tool is implemented.
